@@ -1,0 +1,94 @@
+# 04 — Data Model (main entities)
+
+Conceptual model only — not a database script. `*` = required, `→` = link to another entity.
+
+## Catalogue
+
+**Article**
+- id, code_interne*, designation*, famille →, sous_famille →, marque_fabricant →
+- etat* (`NEUF` | `ECHANGE_STANDARD` | `OCCASION`), unite, code_barres
+- garantie_mois, poids_kg, photo, notes (emplacements: see **Locations** below)
+- prix_achat_dernier, pmp, prix_detail, prix_garage, prix_revendeur, taux_tva →
+- montant_consigne (0 if none), est_kit (bool)
+- stock_qte, stock_min, stock_max, actif
+
+**ArticleReference** — many per article
+- article →, type* (`OE` | `AFTERMARKET` | `FOURNISSEUR` | `ANCIENNE`), marque* (Renault Trucks, MAN, Volvo, Febi…), numero*, numero_normalise* (indexed, for search)
+
+**ArticleCompatibilite** — many per article
+- article →, modele_vehicule →, annee_debut, annee_fin, note
+
+**KitComposant**: kit (article) →, composant (article) →, quantite
+
+**Famille / SousFamille**, **MarqueFabricant** (ZF, Knorr-Bremse, WABCO, Bosch, Sachs…)
+
+**MarqueVehicule** (Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco)
+→ **ModeleVehicule** (Premium, Magnum, Kerax, T, C, K / FH, FM, FMX / TGA, TGS, TGX / Actros… ; moteur, puissance)
+
+## Tiers
+
+**Client**: code*, type*, nom*, contacts, adresse, ville, identifiants_fiscaux (JSON / configurable fields),
+niveau_prix*, remise_pct, plafond_credit, delai_paiement_jours, bloque, solde (computed)
+
+**VehiculeClient**: client →, modele_vehicule →, vin, immatriculation, numero_parc, annee
+
+**ClientFavori**: client →, article →
+
+**Fournisseur**: code*, nom*, contacts, adresse, pays, devise, delai_livraison_jours,
+conditions_paiement, identifiants_fiscaux, solde (computed)
+
+**ArticleFournisseur**: article →, fournisseur →, reference_fournisseur, dernier_prix, devise, prefere (bool)
+
+## Documents (one generic structure)
+
+**Document**: id, type* (`TICKET` | `DEVIS` | `PROFORMA` | `BC_CLIENT` | `BL` | `FACTURE` | `FACTURE_ACOMPTE` | `AVOIR` | `FACTURE_RECTIFICATIVE` | `RETOUR_CLIENT` | `CONSIGNE` | `RETOUR_CONSIGNE` | `BC_FOURNISSEUR` | `RECEPTION` | `FACTURE_FOURNISSEUR` | `RETOUR_FOURNISSEUR` | `TRANSFERT` | `SORTIE`),
+numero* (unique per type+year, given at validation), date*, tiers →, vehicule_client → (optional), utilisateur →, depot →,
+statut (`BROUILLON` | `VALIDE` | `PAYE` | `ANNULE` | `ABANDONNE`), document_origine →, documents_lies (e.g. BLs of a facture récapitulative),
+chiffre (bool, for BL), date_validite (devis/proforma), date_echeance, nb_impressions,
+total_ht, total_remise, total_tva, total_consigne, total_ttc, montant_en_lettres, note
+(all types and rules: [08-document-types.md](08-document-types.md))
+
+**LigneDocument**: document →, article →, designation (copied), reference_affichee, quantite, prix_unitaire,
+remise_pct, taux_tva, montant_consigne, cout_unitaire (for margin), total
+
+**FraisApproche**: reception →, type (transport, douane, transitaire, banque), montant, mode_repartition
+
+## Locations (rayons) — details in [09-rayons-emplacements.md](09-rayons-emplacements.md)
+
+**Depot**: code*, nom, adresse, actif
+
+**Zone**: depot →, code*, nom, type (`RAYONNAGE` | `COMPTOIR` | `SOL` | `EXTERIEUR` | `RESERVE` | `RECEPTION` | `QUARANTAINE` | `CONSIGNES`), vendable (bool)
+
+**Emplacement**: depot →, zone →, code* (unique per depot, e.g. `A-03-2-05`), allee, travee, niveau, casier, ordre_parcours, poids_max, actif, notes
+
+**StockEmplacement**: article →, emplacement →, quantite
+
+**ArticleEmplacement**: article →, emplacement →, principal (bool)
+
+## Stock & Money
+
+**MouvementStock**: article →, date, quantite (+/−), type (vente, achat, retour, ajustement, inventaire, casse, transfert), document →, emplacement_source →, emplacement_destination →, cout_unitaire, utilisateur →
+
+**Inventaire** + **LigneInventaire** (article, qte_theorique, qte_comptee, ecart)
+
+**Reglement**: date, tiers →, sens (encaissement / décaissement), mode (espèces, chèque, virement, carte), montant, numero_cheque, banque, date_echeance, statut_cheque
+
+**AffectationReglement**: reglement →, document →, montant (allows partial and multi-document payments)
+
+**Consigne**: client →, article →, document_vente →, montant, statut (`OUVERTE` | `RETOURNEE` | `PERDUE`), date_retour
+
+**SessionCaisse**: utilisateur, ouverture (date, fond), cloture (date, compté, attendu, écart)
+
+**Depense**: date, categorie, montant, mode, note
+
+## System
+
+**Utilisateur**, **Role**, **Permission**, **JournalAudit** (date, utilisateur, action, entité, avant, après),
+**Parametre** (key/value: société, TVA, numbering, printers), **Compteur** (numbering sequences)
+
+## Key rules
+
+- `solde client` = Σ factures/BL non facturés validés − Σ avoirs − Σ règlements.
+- `PMP` recalculated at each reception: (stock×PMP + qté_reçue×coût_revient) / (stock + qté_reçue).
+- Stock never changes without a **MouvementStock** row (full traceability).
+- Validated documents are never deleted — only cancelled (`ANNULE`) with audit trail.

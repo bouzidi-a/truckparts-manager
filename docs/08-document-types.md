@@ -1,0 +1,255 @@
+# 08 — Document Types (factures, bons, tickets…)
+
+The store prints many different documents. They differ in **what they do** to stock,
+to the client's balance, and in whether they are a **legal invoice**. This file is the
+reference for all of them.
+
+> Sources for this file: the invoice types in Dolibarr and Odoo (open-source ERPs),
+> the European invoice type codes (EN 16931 / UNTDID 1001), and the Algerian décret
+> exécutif n° 05-468 (as an example country; to confirm, see [07-open-questions.md](07-open-questions.md)).
+> Full links are at the end.
+
+---
+
+## 1. Overview: 26 documents in 6 families
+
+| # | Document | Family | Format | Prefix | Moves stock? | Changes client/supplier balance? | Legal invoice? | v1? |
+|---|----------|--------|--------|--------|--------------|-----------------------------------|----------------|-----|
+| 1 | **Ticket de caisse** | Vente comptoir | 80 mm | `TK` | Yes (out) | No (paid at once) — Yes if à crédit | No | ✅ |
+| 2 | **Devis** | Avant-vente | A4 | `DV` | No | No | No | ✅ |
+| 3 | **Facture proforma** | Avant-vente | A4 | `PF` | No | No | No | ✅ |
+| 4 | **Bon de commande client** | Avant-vente | A4 | `BCC` | No (reserves) | No | No | Later |
+| 5 | **Bon de livraison (BL)** chiffré / non chiffré | Livraison | A4 / A5 | `BL` | Yes (out) | Yes (debit) | No | ✅ |
+| 6 | **Facture** (standard) | Facturation | A4 | `FA` | Yes if direct, No if from BL | Yes (debit) | **Yes** | ✅ |
+| 7 | **Facture récapitulative** (groupe de BL) | Facturation | A4 | `FA` | No (BL already did) | No (BL already did) | **Yes** | ✅ |
+| 8 | **Facture d'acompte** | Facturation | A4 | `FAC` | No | Yes (credit when paid) | **Yes** | Later |
+| 9 | **Facture d'avoir** (avoir) | Correction | A4 | `AV` | Yes (in) if goods return | Yes (credit) | **Yes** | ✅ |
+| 10 | **Facture rectificative** (remplacement) | Correction | A4 | `FA` | Same as original | Replaces original | **Yes** | Later |
+| 11 | **Bon de retour client** | Retours | A4 / 80 mm | `BRC` | Yes (in) | Via avoir | No | ✅ |
+| 12 | **Reçu de consigne** | Consignes | 80 mm / A5 | `CS` | No | Yes (deposit) | No | ✅ |
+| 13 | **Bon de retour consigne** | Consignes | 80 mm / A5 | `RCS` | Old part → zone Consignes | Yes (refund) | No | ✅ |
+| 14 | **Certificat / bon de garantie** | Après-vente | A5 | `GR` | No | No | No | Later |
+| 15 | **Reçu de paiement** (bon de versement) | Trésorerie | 80 mm / A5 | `RG` | No | Yes (credit) | No | ✅ |
+| 16 | **Relevé de compte client** | Trésorerie | A4 | — | No | No (report) | No | ✅ |
+| 17 | **Lettre de relance** | Trésorerie | A4 | — | No | No | No | Later |
+| 18 | **Rapport de clôture de caisse (Z)** | Trésorerie | 80 mm / A4 | `Z` | No | No | No | ✅ |
+| 19 | **Bon de commande fournisseur** | Achats | A4 | `BCF` | No (en commande) | No | No | ✅ |
+| 20 | **Bon de réception** | Achats | A4 | `BR` | Yes (in) | Yes (we owe) | No | ✅ |
+| 21 | **Bon de retour fournisseur** | Achats | A4 | `BRF` | Yes (out) | Yes (they owe) | No | ✅ |
+| 22 | **Bon de transfert** (entre dépôts) | Stock | A4 | `BT` | Yes (move) | No | No | Later |
+| 23 | **Bon de sortie** (casse, usage interne) | Stock | A4 | `BS` | Yes (out) | No | No | ✅ |
+| 24 | **Bon de préparation** (picking list) | Stock | A4 / 80 mm | — | No | No | No | ✅ |
+| 25 | **Fiche d'inventaire** (feuille de comptage) | Stock | A4 | `INV` | On validation | No | No | ✅ |
+| 26 | **Étiquettes** (article / emplacement) | Stock | Label 50×25 / 100×50 | — | No | No | No | ✅ |
+
+**v1 = 19 documents.** The 7 "Later" documents are designed now but built in Stage 7.
+
+---
+
+## 2. The sales flow (how documents turn into each other)
+
+```
+                    ┌──────────► Facture proforma (PF) ──┐
+                    │                                     │ client accepts
+ Devis (DV) ────────┤                                     ▼
+                    └──────────► Bon de commande (BCC) ──► Bon de livraison (BL) ──┐
+                                                          │                         │ several BL
+                                                          ▼                         ▼
+ Ticket (TK) ──── "facture sur ticket" ──────────►   Facture (FA)  ◄──  Facture récapitulative (FA)
+                                                          │
+                                       error before payment│ error after payment / return
+                                                          ▼                ▼
+                                          Facture rectificative     Facture d'avoir (AV)
+```
+
+**One click converts** a document into the next one. Lines are copied, and the new
+document remembers its origin (`document_origine`).
+
+**Rule against double counting:** stock and balance move **once**, at the first document
+that represents the real delivery:
+- Ticket or BL → moves stock and balance.
+- Facture made from a BL / ticket → moves **nothing** again, it only becomes the legal document.
+- Facture made directly (no BL) → moves stock and balance itself.
+
+---
+
+## 3. Each document in detail
+
+### 3.1 Ticket de caisse `TK` — the everyday counter sale
+- Printed on the **80 mm thermal printer**, in under a second.
+- Content: store header, date/time, ticket number, clerk name, lines (code, short
+  désignation, qty, price, total), total TTC, payment mode, cash given, change (rendu),
+  short footer (return policy, "merci").
+- If the client asks for an invoice later → **"Facture sur ticket"**: creates a facture
+  linked to the ticket, no new stock movement. A ticket can be invoiced **only once**.
+
+### 3.2 Devis `DV`
+- A price offer with a **validity date** (default 15 days, configurable).
+- Optional: reserve stock for the devis (off by default).
+- Status: brouillon → envoyé → accepté / refusé / expiré.
+
+### 3.3 Facture proforma `PF`
+- Looks like an invoice, titled **"FACTURE PROFORMA"**, with the mention
+  *"Document sans valeur comptable"*.
+- Used by companies and public bodies to get budget approval or to pay **before** delivery.
+- Has its own numbering (`PF-2026-00001`), never mixed with real invoices.
+- Converts into BL or Facture when the client pays/orders.
+
+### 3.4 Bon de livraison `BL` — chiffré or non chiffré
+- Proof that the goods left the store. Signed by the client (signature box + name + date).
+- **Chiffré** (with prices) or **non chiffré** (quantities only — e.g., when the driver
+  of a transport company collects the parts and the boss should see prices only on the invoice).
+- Shows the **emplacement** (rayon) of each line on the internal copy, to help preparation.
+- Moves stock and adds to the client balance.
+- Legal note (Algeria example): between businesses a facture is the rule. Under décret 05-468
+  a BL may **replace** the invoice only for regular, repeated sales to the same client
+  (at least 3 per week) and with prior authorisation from the Direction de wilaya du commerce.
+  Otherwise the BLs must end in a facture (often the monthly facture récapitulative).
+
+### 3.5 Facture `FA` — the legal invoice
+- Continuous numbering **without gaps** per year: `FA-2026-00001`, `FA-2026-00002`…
+- Once validated it is **locked**: no edit, no delete. Corrections only via avoir or rectificative.
+- Shows: all mandatory fields (§4), lines with **OE reference** if wanted, totals HT / TVA
+  by rate / TTC, **total TTC in words** ("Arrêtée la présente facture à la somme de…"),
+  payment mode and due date, amounts already paid, rest to pay.
+- Print copies: **Original** + **Copie** (configurable). Reprints say **"DUPLICATA"**.
+
+### 3.6 Facture récapitulative `FA` (groupe de BL)
+- For garages and transport companies that take parts all month: at month end, select the
+  client's non-invoiced BL → one facture listing them (grouped by BL number and date, or merged).
+- It's a normal legal invoice (same `FA` numbering); it only references BLs.
+
+### 3.7 Facture d'acompte `FAC` *(later)*
+- When a client pays an advance (e.g., an ordered gearbox). The final facture deducts it.
+
+### 3.8 Facture d'avoir `AV`
+- Cancels all or part of a facture: return of goods, price error after payment, commercial gesture.
+- Always linked to the original facture.
+- The credit can be **refunded** (cash) or **kept as a credit** on the client account.
+
+### 3.9 Facture rectificative `FA` *(later)*
+- Replaces an invoice that has an error **and no payment yet** (like Dolibarr's "replacement invoice").
+  The original becomes "abandonnée". After payment → use an avoir instead.
+
+### 3.10 Bon de retour client `BRC`
+- Records what came back, why (erreur de référence, défectueux, non monté…), and where it goes:
+  back to its **rayon** (resaleable) or to the **Quarantaine** zone (defective → supplier warranty).
+- Generates an avoir or a cash refund (owner right needed for cash refunds).
+
+### 3.11 Reçu de consigne `CS` & Bon de retour consigne `RCS`
+- Exchange parts (échange standard: injectors, starters, compressors, clutches, gearboxes…)
+  carry a **deposit**. The sale prints the deposit amount separately from the part price.
+- When the old part comes back: inspection result (bon / incomplet / refusé), refunded amount,
+  and the old part goes to the **Consignes** zone, waiting to be sent to the supplier.
+
+### 3.12 Certificat de garantie `GR` *(later)*
+- For expensive parts: article, serial number (if any), date, warranty months, conditions.
+
+### 3.13 Reçu de paiement `RG`
+- Every payment received from a client: amount, mode (espèces, chèque n°/banque/échéance,
+  virement), which documents it pays, new balance.
+
+### 3.14 Relevé de compte client
+- Statement for a period: opening balance, every document and payment, closing balance,
+  aging (0–30 / 31–60 / 61–90 / >90 days).
+
+### 3.15 Lettre de relance *(later)*
+- Payment reminder for overdue amounts, 3 levels (amicale, ferme, mise en demeure).
+
+### 3.16 Rapport de clôture de caisse `Z`
+- Opening float, sales by payment mode, cash in/out, expenses, expected cash, counted cash,
+  difference (écart), clerk signature.
+
+### 3.17 Bon de commande fournisseur `BCF`
+- Lines with **the supplier's reference** (not ours), quantities, last price, currency.
+- Can be sent as PDF.
+
+### 3.18 Bon de réception `BR`
+- What arrived vs what was ordered (partial reception allowed), with **destination emplacement**
+  per line → prints the labels to put on the parts. Frais d'approche for imports.
+
+### 3.19 Bon de retour fournisseur `BRF`
+- Defective/warranty parts or consignes (old cores) sent back to the supplier.
+
+### 3.20 Bon de transfert `BT` *(later)*
+- Moves stock between two **dépôts** (e.g., store → second store or warehouse). Both
+  sides sign. (The Algerian décret 05-468 names "bon de transfert" as a regulated document.)
+
+### 3.21 Bon de sortie `BS`
+- Stock out with no sale: casse, perte, usage interne (store's own truck), échantillon.
+  Reason is mandatory; owner right needed.
+
+### 3.22 Bon de préparation (picking list)
+- For a BL or a big order: lines **sorted by emplacement order** (allée → travée → niveau),
+  so the storekeeper walks the store once. See [09-rayons-emplacements.md](09-rayons-emplacements.md).
+
+### 3.23 Fiche d'inventaire `INV`
+- Count sheet by allée/zone, sorted by emplacement, with blank "quantité comptée" column
+  (theoretical quantity hidden by default for honest counting).
+
+### 3.24 Étiquettes
+- **Article label**: code, short désignation, OE ref, emplacement, price (optional), barcode.
+- **Emplacement label**: emplacement code in big letters + barcode. See file 09.
+
+---
+
+## 4. Mandatory fields (country pack)
+
+Mandatory mentions are **configured, not hard-coded**, so the app works in any country.
+They're printed on legal documents (Facture, Avoir, Rectificative, Acompte) and optionally on others.
+
+**Seller (store) block** — common base:
+raison sociale / nom, forme juridique, capital social, activité, adresse, téléphone, email,
+bank (RIB), plus the country's identifiers.
+
+**Buyer (client) block**: name / raison sociale, forme juridique, activité, adresse, + identifiers
+(when the client is a business).
+
+**Invoice block**: number, date, payment mode, payment date/due date, désignation & quantity,
+unit price HT, total HT, tax nature and rate, total TTC **in figures and in words**.
+
+| Country pack (example) | Seller/buyer identifiers | Tax notes |
+|------------------------|--------------------------|-----------|
+| 🇩🇿 Algeria | RC, NIF, NIS, Article d'imposition (AI) | TVA (19 % normal), droit de timbre on cash payments — **rates to confirm with the accountant**. Décret 05-468 governs facture, BL, bon de transfert and facture récapitulative. |
+| 🇲🇦 Morocco | ICE, IF, RC, Patente, CNSS | TVA 20 % normal |
+| 🇹🇳 Tunisia | Matricule fiscal, RC | TVA 19 % normal, timbre fiscal |
+| 🇪🇺 EU (France, etc.) | SIREN/SIRET, TVA intracom | EN 16931 e-invoicing (Factur-X) — only if one day needed |
+
+> These are starting points. The store's accountant validates the final list before Stage 4.
+
+---
+
+## 5. Common rules for all documents
+
+1. **Numbering**: `PREFIX-YEAR-NNNNN`, one counter per type and per year, never reused.
+   Legal invoices: no gaps — a cancelled draft never takes a number (numbers are given at validation).
+2. **Draft → Validated → (Paid) → (Cancelled)**. Only drafts can be edited or deleted.
+3. **Nothing validated is ever deleted.** Cancellation = a linked correcting document + audit log.
+4. **Prices are frozen** in the document (later price changes don't modify old documents).
+5. **Reprint** of a validated document prints "DUPLICATA" and is logged.
+6. **Language**: French by default; Arabic version of the template possible later (RTL).
+7. **Templates**: logo, colours, header/footer text, columns to show (OE ref, emplacement,
+   remise, TVA per line), number of copies, paper size — all set in Paramètres › Impression.
+8. **Export**: PDF for every document; email/WhatsApp sending later.
+9. **EU code mapping** (for a future e-invoice export): Facture = 380, Avoir = 381,
+   Rectificative = 384, Acompte = 386, Proforma = 325.
+
+---
+
+## 6. What each module prints (quick map)
+
+| Module | Documents |
+|--------|-----------|
+| Vente comptoir | Ticket, BL, Facture, Reçu de consigne, Reçu de paiement |
+| Ventes | Devis, Proforma, BCC, BL, Facture, Facture récapitulative, Avoir, Bon de retour client |
+| Achats | BCF, Bon de réception, Bon de retour fournisseur |
+| Stock | Bon de sortie, Bon de transfert, Bon de préparation, Fiche d'inventaire, Étiquettes |
+| Trésorerie | Reçu de paiement, Relevé, Relance, Rapport Z |
+
+---
+
+## Sources
+- Dolibarr customer invoice types (standard, replacement, credit note, deposit): [Dolibarr wiki – Customers Invoices](https://wiki.dolibarr.org/index.php/Customers_Invoices), [Dolibarr wiki – Suppliers Invoices](https://wiki.dolibarr.org/index.php/Suppliers_Invoices)
+- EU invoice type codes 380/381/384/386/389: [i-effect – UNTDID 1001](https://manual.i-effect.com/en/i-effect-manual/latest/untdid-1001-invoice-type-code-bt-3), [Peppol BIS 3.0 – InvoiceTypeCode](https://docs.peppol.eu/poacc/billing/3.0/syntax/ubl-invoice/cbc-InvoiceTypeCode), [Factur-X DocumentTypeCode](https://jsr.io/@stackforge-eu/factur-x/doc/~/DocumentTypeCode)
+- Factur-X (Franco-German hybrid PDF invoice): [FNFE-MPE – Factur-X](https://fnfe-mpe.org/factur-x/factur-x_en/)
+- Algeria décret 05-468 (facture, BL, bon de transfert, facture récapitulative): [Ministère du Commerce – recueil](https://commerce.gov.dz/fr/reglementation/recueil/conditions-et-modalites-d-etablissement-de-la-facture), [Ministère du Commerce – FAQ facture](https://commerce.gov.dz/fr/questions-frequentes/themes/facture), [Legal Doctrine – summary](https://legal-doctrine.com/edition/quelles-sont-les-conditions-et-modalites-detablissement-dune-facture-en-algerie)

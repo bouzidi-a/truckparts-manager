@@ -1,0 +1,29 @@
+# TruckParts Manager — Gestion de magasin de pièces poids lourds
+
+A desktop application for managing a store that sells spare parts for European trucks:
+**Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco**, plus
+component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi**.
+
+> Status: **specification phase**. No code yet. These documents describe what we
+> will build, how it will look, and in what order.
+
+## Documents
+
+| # | File | What it covers |
+|---|------|----------------|
+| 1 | [docs/01-vision.md](docs/01-vision.md) | Goal, users, scope, what is *in* and *out* |
+| 2 | [docs/02-industry-research.md](docs/02-industry-research.md) | What Renault Trucks, Volvo, MAN, ZF and TecDoc teach us, and the features that follow |
+| 3 | [docs/03-modules.md](docs/03-modules.md) | Every module ("window") in detail: Articles, Clients, Fournisseurs, Vente comptoir, Achats, Caisse, Rapports… |
+| 4 | [docs/04-data-model.md](docs/04-data-model.md) | Main entities and their fields |
+| 5 | [docs/05-ui-guidelines.md](docs/05-ui-guidelines.md) | Layout, navigation, keyboard shortcuts, printing |
+| 6 | [docs/06-roadmap-stages.md](docs/06-roadmap-stages.md) | Build stages (Stage 0 → Stage 7) with deliverables and "done" criteria |
+| 7 | [docs/07-open-questions.md](docs/07-open-questions.md) | Decisions we still need from the owner |
+| 8 | [docs/08-document-types.md](docs/08-document-types.md) | All 26 printed documents (ticket, devis, proforma, BL, facture, récapitulative, avoir…), their flow, legal fields, numbering |
+| 9 | [docs/09-rayons-emplacements.md](docs/09-rayons-emplacements.md) | Rayons and storage locations: location codes, zones, store map, labels, put-away rules |
+| 10 | [docs/10-open-source-research.md](docs/10-open-source-research.md) | European open-source ERP/POS projects (Odoo, Dolibarr, Tryton, Axelor, metasfresh, iDempiere…), what we borrow, licences, build vs adopt |
+
+## One-sentence summary
+
+A fast, offline-first, multi-window desktop app where the counter clerk can find a truck
+part by **any** reference (internal, OE Renault/Volvo/MAN, aftermarket, barcode, or
+vehicle), sell it in seconds, and where the owner sees stock, debts, and margins at a glance.
