@@ -17,6 +17,8 @@ public static class Permissions
     public const string CreditDepasser = "credit.depasser";
     public const string DocumentsAnnuler = "documents.annuler";
     public const string StockAjuster = "stock.ajuster";
+    public const string ArticlesGerer = "articles.gerer";
+    public const string ArticlesImporter = "articles.importer";
 
     public static IReadOnlyList<PermissionInfo> Toutes { get; } =
     [
@@ -30,6 +32,8 @@ public static class Permissions
         new(CreditDepasser, "Dépasser le plafond de crédit d'un client", "Ventes"),
         new(DocumentsAnnuler, "Annuler des documents validés (par avoir)", "Ventes"),
         new(StockAjuster, "Ajuster le stock (casse, inventaire)", "Stock"),
+        new(ArticlesGerer, "Créer et modifier les articles, familles, marques et emplacements", "Stock"),
+        new(ArticlesImporter, "Importer des articles depuis Excel", "Stock"),
     ];
 
     /// <summary>Droits donnés par défaut à chaque rôle à la création de la base.</summary>
@@ -37,7 +41,7 @@ public static class Permissions
     {
         RoleCodes.Admin => Toutes.Select(p => p.Code).ToList(),
         RoleCodes.Gerant => Toutes.Select(p => p.Code).Where(c => c != UtilisateursGerer).ToList(),
-        RoleCodes.Magasinier => [StockAjuster],
+        RoleCodes.Magasinier => [StockAjuster, ArticlesGerer],
         _ => [],
     };
 }

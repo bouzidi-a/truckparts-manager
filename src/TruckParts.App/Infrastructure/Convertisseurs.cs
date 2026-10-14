@@ -93,3 +93,26 @@ public sealed class TailleFichier : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>
+/// Nombre ↔ texte français avec espaces simples : « 2 400,50 » (montants, paramètre « 2 ») ou « 12,5 » (quantités, « 3 »).
+/// À la saisie, accepte aussi « 2400.5 », « 2.400,50 » ou « 2 400 DA ». Un champ vide donne null (ou 0 si non nullable).
+/// </summary>
+public sealed class NombreFrancais : IValueConverter
+{
+    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = " " };
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not decimal d) return "";
+        return parameter as string == "2" ? d.ToString("#,0.00", Format) : d.ToString("#,0.###", Format);
+    }
+
+    public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var texte = value as string;
+        if (string.IsNullOrWhiteSpace(texte))
+            return Nullable.GetUnderlyingType(targetType) is not null ? null : 0m;
+        return TruckParts.Services.Catalogue.ImportArticlesService.LireNombre(texte) is { } d ? d : DependencyProperty.UnsetValue;
+    }
+}

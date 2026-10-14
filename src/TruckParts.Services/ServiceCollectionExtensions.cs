@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using TruckParts.Services.Catalogue;
+using TruckParts.Services.Etiquettes;
 using TruckParts.Services.Securite;
+using TruckParts.Services.Stock;
 
 namespace TruckParts.Services;
 
@@ -16,6 +19,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ParametresService>();
         services.AddSingleton<SauvegardeService>();
         services.AddSingleton<NumerotationService>();
+        services.AddSingleton<ReferentielService>();
+        services.AddSingleton<ArticleService>();
+        services.AddSingleton<StockService>();
+        services.AddSingleton<EmplacementService>();
+        services.AddSingleton<ImportArticlesService>();
+        services.AddSingleton<EtiquetteService>();
         return services;
     }
 }

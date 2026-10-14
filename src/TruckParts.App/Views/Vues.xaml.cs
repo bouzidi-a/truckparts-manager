@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Input;
 using TruckParts.App.ViewModels;
 
 namespace TruckParts.App.Views;
@@ -61,4 +62,60 @@ public partial class UtilisateursView : UserControl
     }
 
     private void Effacer(object? sender, EventArgs e) => ChampMotDePasse.Clear();
+}
+
+public partial class ArticlesView : UserControl
+{
+    public ArticlesView()
+    {
+        InitializeComponent();
+        // La case de recherche a le curseur dès que l'onglet s'affiche ; flèche bas → la liste.
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) Dispatcher.BeginInvoke(() => ChampRecherche.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        };
+        ChampRecherche.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down) return;
+            Grille.Focus();
+            e.Handled = true;
+        };
+        // La grille utilise Entrée pour passer à la ligne suivante : on l'intercepte pour ouvrir la fiche.
+        Grille.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Return || DataContext is not ArticlesViewModel vm) return;
+            vm.OuvrirCommand.Execute(null);
+            e.Handled = true;
+        };
+    }
+}
+
+public partial class FicheArticleView : UserControl
+{
+    public FicheArticleView() => InitializeComponent();
+}
+
+public partial class ReferentielsView : UserControl
+{
+    public ReferentielsView() => InitializeComponent();
+}
+
+public partial class MouvementsView : UserControl
+{
+    public MouvementsView() => InitializeComponent();
+}
+
+public partial class EmplacementsView : UserControl
+{
+    public EmplacementsView() => InitializeComponent();
+}
+
+public partial class EtiquettesView : UserControl
+{
+    public EtiquettesView() => InitializeComponent();
+}
+
+public partial class ImportArticlesView : UserControl
+{
+    public ImportArticlesView() => InitializeComponent();
 }

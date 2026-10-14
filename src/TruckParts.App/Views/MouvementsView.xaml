@@ -1,0 +1,75 @@
+<UserControl x:Class="TruckParts.App.Views.MouvementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="Mouvements de stock" Style="{StaticResource Titre}"/>
+            <TextBlock Style="{StaticResource Secondaire}"
+                       Text="Chaque entrée et sortie de stock. Pour ajuster le stock d'un article (comptage, casse), ouvrez sa fiche, onglet « Stock »."/>
+        </StackPanel>
+
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Du" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                <DatePicker SelectedDate="{Binding Du}" Width="140"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Au" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                <DatePicker SelectedDate="{Binding Au}" Width="140"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Type" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                <ComboBox ItemsSource="{Binding Types}" DisplayMemberPath="Libelle" SelectedItem="{Binding Type}" Width="170"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Article, document ou motif" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                <TextBox Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" Width="240">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding RechercherCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+            </StackPanel>
+            <Button Content="Rechercher" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Bottom" Margin="0,0,0,4"
+                    Command="{Binding RechercherCommand}"/>
+            <Border Style="{StaticResource BandeauMessage}" Margin="16,0,0,4" VerticalAlignment="Bottom">
+                <TextBlock Text="{Binding Message}"/>
+            </Border>
+        </WrapPanel>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Lignes}" SelectedItem="{Binding Selection}">
+            <DataGrid.InputBindings>
+                <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OuvrirArticleCommand}"/>
+                <KeyBinding Key="Return" Command="{Binding OuvrirArticleCommand}"/>
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Date" Width="130" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                <DataGridTextColumn Header="Code" Width="110" Binding="{Binding ArticleCode}" FontWeight="SemiBold"/>
+                <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding ArticleDesignation}"/>
+                <DataGridTextColumn Header="Mouvement" Width="120" Binding="{Binding TypeLibelle}"/>
+                <DataGridTemplateColumn Header="Quantité" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock x:Name="Qte" Text="{Binding Quantite, Converter={StaticResource Nombre}}" HorizontalAlignment="Right"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource B.Danger}"/>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding EstEntree}" Value="True">
+                                    <Setter TargetName="Qte" Property="Foreground" Value="{DynamicResource B.Succes}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Stock après" Width="90" Binding="{Binding StockApres, Converter={StaticResource Nombre}}"/>
+                <DataGridTextColumn Header="Document" Width="110" Binding="{Binding Document}"/>
+                <DataGridTextColumn Header="Motif" Width="*" Binding="{Binding Motif}"/>
+                <DataGridTextColumn Header="Par" Width="100" Binding="{Binding NomUtilisateur}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

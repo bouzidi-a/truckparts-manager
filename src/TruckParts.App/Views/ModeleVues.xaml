@@ -11,4 +11,11 @@
     <DataTemplate DataType="{x:Type vm:RolesViewModel}"><v:RolesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:JournalAuditViewModel}"><v:JournalAuditView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:SauvegardeViewModel}"><v:SauvegardeView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ArticlesViewModel}"><v:ArticlesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FicheArticleViewModel}"><v:FicheArticleView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReferentielsViewModel}"><v:ReferentielsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MouvementsViewModel}"><v:MouvementsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:EmplacementsViewModel}"><v:EmplacementsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:EtiquettesViewModel}"><v:EtiquettesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ImportArticlesViewModel}"><v:ImportArticlesView/></DataTemplate>
 </ResourceDictionary>

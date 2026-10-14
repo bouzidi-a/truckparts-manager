@@ -34,8 +34,8 @@ public sealed partial class TableauDeBordViewModel(
     [
         new("0", "Décisions et installation", "Terminée"),
         new("1", "Fondations : connexion, utilisateurs, paramètres, sauvegarde", "Terminée"),
-        new("2", "Articles et stock, rayons, recherche par références", "Prochaine"),
-        new("3", "Clients et fournisseurs", "À venir"),
+        new("2", "Articles et stock, rayons, recherche par références", "Terminée"),
+        new("3", "Clients et fournisseurs", "Prochaine"),
         new("4", "Vente en comptoir et documents de vente", "À venir"),
         new("4b", "Éditeur de factures complet", "À venir"),
         new("5", "Achats", "À venir"),

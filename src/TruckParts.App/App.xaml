@@ -20,6 +20,7 @@
             <infra:CheminVersImage x:Key="Image"/>
             <infra:DateUtcVersLocale x:Key="DateLocale"/>
             <infra:TailleFichier x:Key="Taille"/>
+            <infra:NombreFrancais x:Key="Nombre"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

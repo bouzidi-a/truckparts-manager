@@ -18,7 +18,8 @@ Decisions taken at Stage 0. They apply to all later stages.
 TruckParts.sln
 ├── src/TruckParts.Domain     Entities, permissions, settings sections, Resultat (no dependencies)
 ├── src/TruckParts.Data       EF Core DbContext, migrations, AppPaths, database initialiser
-├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering
+├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering,
+│                              catalogue (articles, référentiels, Excel import), stock, emplacements, labels
 ├── src/TruckParts.App        WPF application: windows, views, view models, themes
 └── tests/TruckParts.Tests    Unit tests of the services
 ```
@@ -69,8 +70,15 @@ Migrations are applied automatically when the app starts.
 - **Audit**: every sensitive change writes a line with `AuditService` (who, what, when, which PC).
 - **Passwords**: PBKDF2-SHA256, 600 000 iterations, random salt; never stored or logged in clear.
 - **Dates**: stored in UTC, shown in local time, French format (dd/MM/yyyy).
-- **Money (from Stage 2)**: `decimal` in C#. SQLite can't sum or sort `decimal` in SQL, so amounts will be
-  stored as integer **centimes** (`long`) through an EF value converter. Decide once, in Stage 2.
+- **Money (decided in Stage 2)**: `decimal` in C#, stored as integer **centimes** (`long`) by `CentimesConverter`,
+  applied to every `decimal` property by convention (so SQLite sums and sorts exactly). Rounding: nearest centime,
+  0.005 → 0.01. **Quantities and weights** are also `decimal`, stored as integer **thousandths** (`MilliemesConverter`,
+  3 decimals: 1.5 L of oil) — set per property in `TruckPartsDbContext`.
+- **Enums** (état, type de référence, zone, mouvement) are stored as their name (text), readable in the database.
+- **Search**: `Normalisation.Reference` (letters and digits only, uppercase, no accents) is stored next to every code
+  and reference number (`CodeNormalise`, `NumeroNormalise`, indexed); désignations are stored uppercase without accents.
+- **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
+  with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).
 - **Nothing validated is deleted**: users are deactivated, documents are cancelled by a correcting document.
 - **Git**: this repository commits as `bouzidi-a` (local git config). One commit per finished stage or feature.

@@ -44,4 +44,12 @@ public static class AuditActions
     public const string SauvegardeCreee = "Sauvegarde créée";
     public const string RestaurationProgrammee = "Restauration programmée";
     public const string RestaurationAppliquee = "Restauration appliquée";
+    public const string ArticleCree = "Article créé";
+    public const string ArticleModifie = "Article modifié";
+    public const string PrixModifies = "Prix modifiés";
+    public const string StockAjuste = "Stock ajusté";
+    public const string ArticlesImportes = "Articles importés";
+    public const string ReferentielModifie = "Référentiel modifié";
+    public const string EmplacementsCrees = "Emplacements créés";
+    public const string EmplacementModifie = "Emplacement modifié";
 }

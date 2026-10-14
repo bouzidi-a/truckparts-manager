@@ -12,6 +12,30 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<JournalAudit> JournalAudit => Set<JournalAudit>();
     public DbSet<Compteur> Compteurs => Set<Compteur>();
 
+    public DbSet<Famille> Familles => Set<Famille>();
+    public DbSet<MarqueFabricant> MarquesFabricants => Set<MarqueFabricant>();
+    public DbSet<MarqueVehicule> MarquesVehicules => Set<MarqueVehicule>();
+    public DbSet<ModeleVehicule> ModelesVehicules => Set<ModeleVehicule>();
+    public DbSet<Article> Articles => Set<Article>();
+    public DbSet<ArticleReference> ArticleReferences => Set<ArticleReference>();
+    public DbSet<ArticleCompatibilite> ArticleCompatibilites => Set<ArticleCompatibilite>();
+    public DbSet<KitComposant> KitComposants => Set<KitComposant>();
+    public DbSet<Depot> Depots => Set<Depot>();
+    public DbSet<Zone> Zones => Set<Zone>();
+    public DbSet<Emplacement> Emplacements => Set<Emplacement>();
+    public DbSet<ArticleEmplacement> ArticleEmplacements => Set<ArticleEmplacement>();
+    public DbSet<MouvementStock> MouvementsStock => Set<MouvementStock>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
+        configurationBuilder.Properties<decimal>().HaveConversion<CentimesConverter>();
+        configurationBuilder.Properties<EtatArticle>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeReference>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeZone>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeMouvement>().HaveConversion<string>().HaveMaxLength(20);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Utilisateur>(e =>
@@ -63,6 +87,154 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.ToTable("Compteurs");
             e.HasKey(x => new { x.TypeDocument, x.Annee });
             e.Property(x => x.TypeDocument).HasMaxLength(10);
+        });
+
+        ConfigurerCatalogue(modelBuilder);
+        ConfigurerStock(modelBuilder);
+    }
+
+    private static void ConfigurerCatalogue(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Famille>(e =>
+        {
+            e.ToTable("Familles");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => new { x.ParentId, x.Nom }).IsUnique();
+            e.HasOne(x => x.Parent).WithMany(x => x.SousFamilles).HasForeignKey(x => x.ParentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<MarqueFabricant>(e =>
+        {
+            e.ToTable("MarquesFabricants");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Nom).IsUnique();
+        });
+
+        modelBuilder.Entity<MarqueVehicule>(e =>
+        {
+            e.ToTable("MarquesVehicules");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Nom).IsUnique();
+            e.HasMany(x => x.Modeles).WithOne(x => x.MarqueVehicule).HasForeignKey(x => x.MarqueVehiculeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ModeleVehicule>(e =>
+        {
+            e.ToTable("ModelesVehicules");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired().UseCollation("NOCASE");
+            e.Property(x => x.Moteur).HasMaxLength(80);
+            e.Property(x => x.Puissance).HasMaxLength(40);
+            e.HasIndex(x => new { x.MarqueVehiculeId, x.Nom }).IsUnique();
+        });
+
+        modelBuilder.Entity<Article>(e =>
+        {
+            e.ToTable("Articles");
+            e.Property(x => x.Code).HasMaxLength(40).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Code).IsUnique();
+            e.Property(x => x.CodeNormalise).HasMaxLength(40).IsRequired();
+            e.HasIndex(x => x.CodeNormalise);
+            e.Property(x => x.Designation).HasMaxLength(200).IsRequired();
+            e.Property(x => x.DesignationRecherche).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Unite).HasMaxLength(10).IsRequired();
+            e.Property(x => x.CodeBarres).HasMaxLength(40);
+            e.HasIndex(x => x.CodeBarres);
+            e.Property(x => x.Photo).HasMaxLength(260);
+            e.Property(x => x.Notes).HasMaxLength(2000);
+            e.Property(x => x.StockQte).HasConversion<MilliemesConverter>();
+            e.Property(x => x.StockMin).HasConversion<MilliemesConverter>();
+            e.Property(x => x.StockMax).HasConversion<MilliemesConverter>();
+            e.Property(x => x.PoidsKg).HasConversion<MilliemesConverter>();
+            e.HasOne(x => x.Famille).WithMany().HasForeignKey(x => x.FamilleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.MarqueFabricant).WithMany().HasForeignKey(x => x.MarqueFabricantId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.References).WithOne().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Compatibilites).WithOne().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Composants).WithOne().HasForeignKey(x => x.KitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Emplacements).WithOne().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ArticleReference>(e =>
+        {
+            e.ToTable("ArticleReferences");
+            e.Property(x => x.Marque).HasMaxLength(80);
+            e.Property(x => x.Numero).HasMaxLength(60).IsRequired();
+            e.Property(x => x.NumeroNormalise).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.NumeroNormalise);
+        });
+
+        modelBuilder.Entity<ArticleCompatibilite>(e =>
+        {
+            e.ToTable("ArticleCompatibilites");
+            e.Property(x => x.Note).HasMaxLength(200);
+            e.HasOne(x => x.ModeleVehicule).WithMany().HasForeignKey(x => x.ModeleVehiculeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.ModeleVehiculeId);
+        });
+
+        modelBuilder.Entity<KitComposant>(e =>
+        {
+            e.ToTable("KitComposants");
+            e.HasKey(x => new { x.KitId, x.ComposantId });
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.HasOne(x => x.Composant).WithMany().HasForeignKey(x => x.ComposantId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+
+    private static void ConfigurerStock(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Depot>(e =>
+        {
+            e.ToTable("Depots");
+            e.Property(x => x.Code).HasMaxLength(10).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Code).IsUnique();
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Adresse).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<Zone>(e =>
+        {
+            e.ToTable("Zones");
+            e.Property(x => x.Code).HasMaxLength(10).IsRequired().UseCollation("NOCASE");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired();
+            e.HasIndex(x => new { x.DepotId, x.Code }).IsUnique();
+            e.HasOne(x => x.Depot).WithMany().HasForeignKey(x => x.DepotId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Emplacement>(e =>
+        {
+            e.ToTable("Emplacements");
+            e.Property(x => x.Code).HasMaxLength(30).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => new { x.DepotId, x.Code }).IsUnique();
+            e.Property(x => x.Allee).HasMaxLength(10);
+            e.Property(x => x.Travee).HasMaxLength(4);
+            e.Property(x => x.Niveau).HasMaxLength(4);
+            e.Property(x => x.Casier).HasMaxLength(4);
+            e.Property(x => x.PoidsMax).HasConversion<MilliemesConverter>();
+            e.Property(x => x.Notes).HasMaxLength(500);
+            e.HasOne(x => x.Depot).WithMany().HasForeignKey(x => x.DepotId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Zone).WithMany().HasForeignKey(x => x.ZoneId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ArticleEmplacement>(e =>
+        {
+            e.ToTable("ArticleEmplacements");
+            e.HasKey(x => new { x.ArticleId, x.EmplacementId });
+            e.HasOne(x => x.Emplacement).WithMany().HasForeignKey(x => x.EmplacementId).OnDelete(DeleteBehavior.Restrict);
+            // Un seul emplacement principal par article : vérifié par ArticleService (un index unique
+            // gênerait le déplacement de l'emplacement principal d'une ligne à l'autre dans la même sauvegarde).
+            e.HasIndex(x => x.EmplacementId);
+        });
+
+        modelBuilder.Entity<MouvementStock>(e =>
+        {
+            e.ToTable("MouvementsStock");
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.Property(x => x.StockApres).HasConversion<MilliemesConverter>();
+            e.Property(x => x.Document).HasMaxLength(40);
+            e.Property(x => x.Motif).HasMaxLength(200);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne(x => x.Article).WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.ArticleId, x.DateUtc });
+            e.HasIndex(x => x.DateUtc);
         });
     }
 }

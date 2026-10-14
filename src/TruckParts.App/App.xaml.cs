@@ -101,6 +101,13 @@ public partial class App : Application
         services.AddTransient<RolesViewModel>();
         services.AddTransient<JournalAuditViewModel>();
         services.AddTransient<SauvegardeViewModel>();
+        services.AddTransient<ArticlesViewModel>();
+        services.AddTransient<FicheArticleViewModel>();
+        services.AddTransient<ReferentielsViewModel>();
+        services.AddTransient<MouvementsViewModel>();
+        services.AddTransient<EmplacementsViewModel>();
+        services.AddTransient<EtiquettesViewModel>();
+        services.AddTransient<ImportArticlesViewModel>();
         return services.BuildServiceProvider();
     }
 
