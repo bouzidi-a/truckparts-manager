@@ -81,7 +81,7 @@ that represents the real delivery:
 ### 3.1 Ticket de caisse `TK` — the everyday counter sale
 - Printed on the **80 mm thermal printer**, in under a second.
 - Content: store header, date/time, ticket number, clerk name, lines (code, short
-  désignation, qty, price, total), total TTC, payment mode, cash given, change (rendu),
+  désignation, qty, price, total), total, payment mode, cash given, change (rendu),
   short footer (return policy, "merci").
 - If the client asks for an invoice later → **"Facture sur ticket"**: creates a facture
   linked to the ticket, no new stock movement. A ticket can be invoiced **only once**.
@@ -112,10 +112,13 @@ that represents the real delivery:
 ### 3.5 Facture `FA` — the legal invoice
 - Continuous numbering **without gaps** per year: `FA-2026-00001`, `FA-2026-00002`…
 - Once validated it is **locked**: no edit, no delete. Corrections only via avoir or rectificative.
-- Shows: all mandatory fields (§4), lines with **OE reference** if wanted, totals HT / TVA
-  by rate / TTC, **total TTC in words** ("Arrêtée la présente facture à la somme de…"),
-  payment mode and due date, amounts already paid, rest to pay.
+- Shows: all mandatory fields (§4), lines with **OE reference** if wanted, **Total** and
+  **Net à payer** (no TVA lines — the store doesn't charge TVA, see §4), **total in words**
+  ("Arrêtée la présente facture à la somme de…"), payment mode and due date, amounts already
+  paid, rest to pay.
 - Print copies: **Original** + **Copie** (configurable). Reprints say **"DUPLICATA"**.
+- Its look (logo, name, title, shape, columns, texts) is **designed by the owner** in the
+  invoice editor: [11-editeur-factures.md](11-editeur-factures.md). Always A4.
 
 ### 3.5b Variants of the facture (same `FA` numbering, different content)
 
@@ -125,11 +128,16 @@ of the client or the payment. The app picks the variant automatically.
 | Variant | When | What changes on the printed facture | v1? |
 |---------|------|-------------------------------------|-----|
 | **Facture sur ticket** | A walk-in client already paid with a ticket and comes back for an invoice | Mention *"Facture établie sur ticket n° TK-…"*; no new stock movement, no new payment; a ticket can be invoiced only once | ✅ |
-| **Facture exonérée de TVA** | The client has a valid TVA exemption (attestation / décision d'exonération), or sells under a special tax regime | TVA column = 0 and hidden; total HT = total TTC; mention *"Exonéré de TVA"* + exemption reference (number, date, issuing office) + legal article (from the country pack) | ✅ |
-| **Facture avec droit de timbre** | Paid **in cash**, when the country pack enables it (e.g., Algeria) | Extra line *"Droit de timbre"* after TTC, then *"Net à payer"*; rate and ceiling configured by the accountant | ✅ |
-| **Facture export / en devise** | Sale to a client abroad, priced in EUR or another currency | Currency, exchange rate and date; usually TVA exempt (export); Incoterm optional | Later |
+| **Facture exonérée de TVA** | *Only if the store switches to "Avec TVA" mode one day.* The client has a valid TVA exemption | TVA column = 0 and hidden; mention *"Exonéré de TVA"* + exemption reference | Off |
+| **Facture avec droit de timbre** | *Only if the accountant asks for it.* Paid in cash | Extra line *"Droit de timbre"* before *"Net à payer"* | Off |
+| **Facture export / en devise** | Sale to a client abroad, priced in EUR or another currency | Currency, exchange rate and date; Incoterm optional | Later |
 
-**Rules for the tax-free invoice (facture exonérée)**
+> **The store's case (confirmed): Algeria, no TVA.** The default settings are *Régime fiscal =
+> Sans TVA*: prices are final, invoices show **Total / Net à payer** only, and the two "Off"
+> variants are hidden. They stay in the design so a future change of tax regime is a setting,
+> not a rewrite.
+
+**Rules for the tax-free invoice (only in "Avec TVA" mode)**
 1. The exemption is stored on the **fiche client**: *exonéré TVA* (yes/no), attestation number,
    issue date, **end date**, scanned copy of the document.
 2. When the attestation is **expired or missing**, the app refuses the exemption and invoices
@@ -221,7 +229,24 @@ of the client or the payment. The app picks the variant automatically.
 
 ## 4. Mandatory fields (country pack)
 
-Mandatory mentions are **configured, not hard-coded**, so the app works in any country.
+**Confirmed for this store: 🇩🇿 Algeria, régime sans TVA.** The store doesn't charge TVA
+(this is typically the case of the *Impôt forfaitaire unique* — IFU — regime, which replaces
+TVA, IRG and TAP for small businesses; the accountant confirms the exact regime and any
+mention to print, such as "non assujetti à la TVA").
+
+Settings › Fiscalité therefore has:
+
+| Setting | Value for this store | Effect |
+|---------|----------------------|--------|
+| Pays | Algérie | Identifiers RC, NIF, NIS, AI; currency **DA** (dinar algérien) |
+| Régime fiscal | **Sans TVA** | No HT/TVA/TTC columns or lines; prices are final; totals = Total, Remise, Net à payer |
+| Mention fiscale (optional text) | empty — to fill if the accountant asks | Printed under the totals |
+| Droit de timbre | **Off** | Can be switched on later |
+
+The identifiers (RC, NIF, NIS, AI) are **not taxes**: they identify the store and the client
+and are still printed on invoices.
+
+Mandatory mentions are **configured, not hard-coded**, so the app keeps working if the regime changes.
 They're printed on legal documents (Facture, Avoir, Rectificative, Acompte) and optionally on others.
 
 **Seller (store) block** — common base:
@@ -232,11 +257,11 @@ bank (RIB), plus the country's identifiers.
 (when the client is a business).
 
 **Invoice block**: number, date, payment mode, payment date/due date, désignation & quantity,
-unit price HT, total HT, tax nature and rate, total TTC **in figures and in words**.
+unit price, total **in figures and in words** (+ tax nature and rate only in "Avec TVA" mode).
 
-| Country pack (example) | Seller/buyer identifiers | Tax notes |
+| Country pack | Seller/buyer identifiers | Tax notes |
 |------------------------|--------------------------|-----------|
-| 🇩🇿 Algeria | RC, NIF, NIS, Article d'imposition (AI) | TVA (19 % normal), droit de timbre on cash payments — **rates to confirm with the accountant**. Décret 05-468 governs facture, BL, bon de transfert and facture récapitulative. |
+| 🇩🇿 **Algeria (this store)** | RC, NIF, NIS, Article d'imposition (AI) | **Sans TVA** (confirmed by the owner). Décret 05-468 governs facture, BL, bon de transfert and facture récapitulative. |
 | 🇲🇦 Morocco | ICE, IF, RC, Patente, CNSS | TVA 20 % normal |
 | 🇹🇳 Tunisia | Matricule fiscal, RC | TVA 19 % normal, timbre fiscal |
 | 🇪🇺 EU (France, etc.) | SIREN/SIRET, TVA intracom | EN 16931 e-invoicing (Factur-X) — only if one day needed |
@@ -253,9 +278,10 @@ unit price HT, total HT, tax nature and rate, total TTC **in figures and in word
 3. **Nothing validated is ever deleted.** Cancellation = a linked correcting document + audit log.
 4. **Prices are frozen** in the document (later price changes don't modify old documents).
 5. **Reprint** of a validated document prints "DUPLICATA" and is logged.
-6. **Language**: French by default; Arabic version of the template possible later (RTL).
-7. **Templates**: logo, colours, header/footer text, columns to show (OE ref, emplacement,
-   remise, TVA per line), number of copies, paper size — all set in Paramètres › Impression.
+6. **Language**: French by default; Arabic text blocks (right-to-left) possible in templates.
+7. **Templates**: the owner designs every A4 document (logo, name, title, shape, colours, columns,
+   texts) in the **invoice editor** — see [11-editeur-factures.md](11-editeur-factures.md).
+   Number of copies and printer per document type in Paramètres › Impression.
 8. **Export**: PDF for every document; email/WhatsApp sending later.
 9. **EU code mapping** (for a future e-invoice export): Facture = 380, Avoir = 381,
    Rectificative = 384, Acompte = 386, Proforma = 325.
@@ -279,6 +305,10 @@ unit price HT, total HT, tax nature and rate, total TTC **in figures and in word
 All A4 documents share **one skeleton** (header, parties, lines, totals, footer). Only the title,
 the columns and the bottom block change. The example values are invented.
 
+These are the **default designs** delivered with the app. The owner can change everything
+(logo, name, title, shape, colours, columns, texts) in the invoice editor —
+[11-editeur-factures.md](11-editeur-factures.md). Invoices are always **A4**.
+
 ### 7.1 Facture A4 (also used by Proforma, Avoir, Rectificative, Acompte, Récapitulative)
 
 ```
@@ -295,16 +325,16 @@ the columns and the bottom block change. The example values are invented.
 │ Adresse …                        │ Vendeur : Ahmed                          │
 │ RC … · NIF … · NIS … · AI …      │ Mode de paiement : à crédit, 30 jours    │
 ├────┬──────────────┬──────────────────────────┬─────┬─────────┬─────┬────────┤
-│ N° │ Référence    │ Désignation              │ Qté │ P.U. HT │ Rem.│ Mt HT  │
+│ N° │ Référence    │ Désignation              │ Qté │ P.U.    │ Rem.│ Montant│
 ├────┼──────────────┼──────────────────────────┼─────┼─────────┼─────┼────────┤
 │ 1  │ 7422048719   │ Durite radiateur (Febi)  │  2  │ 4850,00 │ 5 % │ 9215,00│
 │ 2  │ 51.05501-7174│ Filtre à huile MAN D26   │  4  │ 2150,00 │ 5 % │ 8170,00│
 │ 3  │ 1316298056   │ Kit réparation ZF Ecospl.│  1  │38500,00 │ 5 % │36575,00│
 ├────┴──────────────┴──────────────────────────┴─────┴──┬──────┴─────┴────────┤
-│ Arrêtée la présente facture à la somme de :           │ Total HT  53 960,00 │
-│ soixante-quatre mille deux cent douze dinars          │ TVA 19 %  10 252,40 │
-│ et quarante centimes.                                 │ Total TTC 64 212,40 │
-│                                                       │ À payer   64 212,40 │
+│ Arrêtée la présente facture à la somme de :           │ Total     56 800,00 │
+│ cinquante-trois mille neuf cent soixante              │ Remise     2 840,00 │
+│ dinars algériens.                                     │ NET À PAYER         │
+│                                                       │        53 960,00 DA │
 ├───────────────────────────────────────────────────────┴─────────────────────┤
 │ Conditions : garantie selon article · retours sous 8 jours avec facture     │
 │ Cachet et signature                                                          │
@@ -318,9 +348,8 @@ What changes per type:
 | Proforma | FACTURE PROFORMA + *"Document sans valeur comptable"*, validity date | No "Net à payer", shows "Valable jusqu'au …" |
 | Avoir | FACTURE D'AVOIR + *"Avoir sur facture n° …"* | Amounts as credits; "Remboursé" or "Crédit client" |
 | Récapitulative | FACTURE (récapitulative) | Lines grouped under each BL number and date |
-| Exonérée | FACTURE + *"Exonéré de TVA"* | No TVA line; exemption reference under the client block |
-| Avec timbre | FACTURE | Line *Droit de timbre* between TTC and Net à payer |
 | Reprint | + diagonal watermark **DUPLICATA** | — |
+| *Avec TVA (only if the regime changes)* | FACTURE | Columns P.U. HT / Mt HT, lines Total HT, TVA, Total TTC |
 
 ### 7.2 Bon de livraison A4/A5 (chiffré or non chiffré)
 
@@ -359,7 +388,7 @@ Filtre à air FH13
 Ampoule H7 24V
   2 x   350,00            700,00
 --------------------------------
-TOTAL TTC               3 900,00
+TOTAL DA                3 900,00
 Espèces                 4 000,00
 Rendu                     100,00
 --------------------------------

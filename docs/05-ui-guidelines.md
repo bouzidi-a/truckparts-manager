@@ -64,6 +64,8 @@ Double-click → opens the fiche in a new tab.
 ## Printing
 
 Summary below; the complete list of 26 documents is in [08-document-types.md](08-document-types.md).
+The owner designs the look of every A4 document (invoice first) in the invoice editor:
+[11-editeur-factures.md](11-editeur-factures.md). Invoices are always A4.
 
 | Document | Format |
 |----------|--------|

@@ -14,7 +14,7 @@ Durations are rough estimates for one developer working with AI assistance.
 **Done when**: stack chosen, empty app opens with sidebar + tabs + login screen.
 
 ## Stage 1 — Foundation (≈ 2 weeks)
-- Database + migrations, users/roles/login, Paramètres société & TVA.
+- Database + migrations, users/roles/login, Paramètres société & fiscalité (Algérie, Sans TVA).
 - Main shell: sidebar, tabs, status bar, theme, keyboard shortcuts framework.
 - Audit log, automatic backup.
 
@@ -43,12 +43,23 @@ and the search result tells the clerk **where** it is.
 - Counter sale screen, payment dialog, parked sales, ticket printing.
 - The v1 sales documents of [08](08-document-types.md): Ticket, Devis, Proforma, BL (chiffré/non chiffré),
   Facture, Facture récapitulative, Avoir, Bon de retour client, Reçu de consigne, Retour consigne,
-  Reçu de paiement, Relevé, Rapport Z — conversions, numbering, country pack, A4/80 mm templates.
+  Reçu de paiement, Relevé, Rapport Z — conversions, numbering, Algeria pack (Sans TVA).
+- Print engine + the 3 starter invoice designs + **first invoice editor** (logo, name, title,
+  texts, show/hide/rename fields and columns, colours, fonts, positions) — [11](11-editeur-factures.md).
 - Credit limit control, retours clients, consignes.
 - Caisse: opening/closing, journal, dépenses.
 - Règlements clients (partial, multi-document, cheques).
 
 **Done when**: the store runs **a full real day** of sales on the app in parallel with the old method, and the cash count matches.
+
+## Stage 4b — Éditeur de factures complet (≈ 2 weeks)
+- Full A4 invoice editor: shapes and frames, layers, alignment tools, variables picker,
+  multi-page options, pre-printed paper mode, printer calibration, template versions,
+  import/export, Arabic right-to-left texts, legal-field warnings.
+- Reuse it for Proforma, Devis, Avoir, BL, Bon de commande, Relevé; simple ticket editor.
+
+**Done when**: the owner, alone, recreates the store's current paper invoice in the editor in
+under 30 minutes, prints it on A4, and it matches.
 
 ## Stage 5 — Achats (≈ 2 weeks)
 - Commande fournisseur, réception (partial), frais d'approche, PMP.
@@ -79,17 +90,18 @@ and the search result tells the clerk **where** it is.
 ## Timeline view
 
 ```
-Week:  1   3   5   7   9   11  13  15  17
+Week:  1   3   5   7   9   11  13  15  17  19
 S0     ■
 S1      ■■
 S2        ■■■
 S3           ■■
 S4             ■■■■
-S5                 ■■
-S6                   ■■
-S7                     ■■■ →
+S4b                ■■
+S5                   ■■
+S6                     ■■
+S7                       ■■■ →
 ```
-≈ 4 months to a complete v1.
+≈ 4½ months to a complete v1.
 
 ## Testing at each stage
 - Use **real** store data (anonymised if needed), not invented data.

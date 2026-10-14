@@ -45,7 +45,7 @@ conditions_paiement, identifiants_fiscaux, solde (computed)
 **Document**: id, type* (`TICKET` | `DEVIS` | `PROFORMA` | `BC_CLIENT` | `BL` | `FACTURE` | `FACTURE_ACOMPTE` | `AVOIR` | `FACTURE_RECTIFICATIVE` | `RETOUR_CLIENT` | `CONSIGNE` | `RETOUR_CONSIGNE` | `BC_FOURNISSEUR` | `RECEPTION` | `FACTURE_FOURNISSEUR` | `RETOUR_FOURNISSEUR` | `TRANSFERT` | `SORTIE`),
 numero* (unique per type+year, given at validation), date*, tiers →, vehicule_client → (optional), utilisateur →, depot →,
 statut (`BROUILLON` | `VALIDE` | `PAYE` | `ANNULE` | `ABANDONNE`), document_origine →, documents_lies (e.g. BLs of a facture récapitulative),
-chiffre (bool, for BL), date_validite (devis/proforma), date_echeance, nb_impressions,
+chiffre (bool, for BL), date_validite (devis/proforma), date_echeance, nb_impressions, modele_version → (template version of the first print),
 exonere_tva (bool) + exoneration_reference (copied from the client at validation), droit_timbre,
 devise, taux_change (export, later),
 total_ht, total_remise, total_tva, total_consigne, total_ttc, net_a_payer, montant_en_lettres, note
@@ -87,7 +87,17 @@ remise_pct, taux_tva, montant_consigne, cout_unitaire (for margin), total
 ## System
 
 **Utilisateur**, **Role**, **Permission**, **JournalAudit** (date, utilisateur, action, entité, avant, après),
-**Parametre** (key/value: société, TVA, numbering, printers), **Compteur** (numbering sequences)
+**Parametre** (key/value: société, fiscalité — pays `DZ`, régime `SANS_TVA` —, numbering, printers), **Compteur** (numbering sequences)
+
+## Print templates — details in [11-editeur-factures.md](11-editeur-factures.md)
+
+**ModeleImpression**: id, nom*, type_document*, format (`A4` | `TICKET_80`), par_defaut (bool), actif, version_courante
+
+**ModeleVersion**: modele →, numero_version, contenu (page settings + elements: type, position/size in mm, style, text with variables, visibility rules), cree_par →, cree_le
+
+**ImageModele**: id, nom, fichier (logo, cachet, signature, fond de page)
+
+**ClientModele** (optional): client →, type_document, modele → (default template for one client)
 
 ## Key rules
 

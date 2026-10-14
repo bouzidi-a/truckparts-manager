@@ -36,7 +36,7 @@ Tableau de bord
 │   ├── Règlements fournisseurs
 │   └── Dépenses
 ├── Rapports
-└── Paramètres (société, TVA, utilisateurs, impression, sauvegarde)
+└── Paramètres (société, fiscalité, utilisateurs, impression, modèles de documents, sauvegarde)
 ```
 
 ---
@@ -50,7 +50,7 @@ Tableau de bord
 | Général | Code interne, désignation, famille / sous-famille, marque fabricant (ZF, Knorr…), état (Neuf / Échange standard / Occasion), unité, code-barres, emplacement principal (e.g. `A-03-2-05`, see [09](09-rayons-emplacements.md)), garantie (mois), photo |
 | Références | List of references: type (OE / Aftermarket / Interne fournisseur), marque (Renault Trucks, Volvo, MAN, Febi…), numéro. Add/remove freely |
 | Compatibilité | Vehicles: marque camion, modèle (Premium, T, Magnum, FH, TGX…), moteur (DXi11, D26…), années |
-| Prix | Prix d'achat dernier, PMP (prix moyen pondéré), prix de vente: **Détail**, **Garage**, **Revendeur**; marge % calculated; TVA rate; consigne amount (if exchange part) |
+| Prix | Prix d'achat dernier, PMP (prix moyen pondéré), prix de vente: **Détail**, **Garage**, **Revendeur**; marge % calculated; consigne amount (if exchange part); TVA rate (hidden while the store is "Sans TVA") |
 | Stock | Quantité, stock min, stock max, réservé (on quotes/orders), en commande; quantity **per emplacement** (main, reserve, floor, other depot) |
 | Kit | If the article is a kit: list of component articles and quantities |
 | Historique | All movements: purchases, sales, adjustments, with dates and documents |
@@ -120,7 +120,8 @@ One screen, keyboard-first:
 2. **Search box** always focused. Type / scan → Enter adds the line.
 3. **Lines grid**: code, désignation, ref OE, qté, prix unitaire (from client price level),
    remise %, total, stock left. Edit qty/price/remise inline (price below cost → warning).
-4. **Totals**: HT, remise, TVA, TTC, consignes, **Net à payer**.
+4. **Totals**: total, remise, consignes, **Net à payer** (in DA; the store doesn't charge TVA —
+   HT/TVA/TTC appear only if the tax regime setting is changed one day).
 5. **Payment** (F9): Espèces / Chèque / Virement / Carte / **À crédit** / mixed.
    Shows *rendu monnaie* (change).
 6. **Document**: Ticket (80 mm thermal) or Bon de livraison (A4) or Facture (A4).
@@ -179,15 +180,19 @@ encaissements, articles en rupture, clients au-delà du plafond, chèques à enc
 - Créances clients (aging) & dettes fournisseurs
 - Journal de caisse, dépenses par catégorie
 - Achats par fournisseur, évolution des prix d'achat
-- TVA collectée / déductible (for the accountant)
+- Chiffre d'affaires by period for the accountant (TVA collectée / déductible only in "Avec TVA" mode)
 
 ## M10. Paramètres & Sécurité
 
 - **Société**: name, logo, address, identifiants fiscaux, footer text on documents.
-- **Fiscalité**: TVA rates, timbre/other taxes (configurable).
+- **Fiscalité**: pays = Algérie, **régime fiscal = Sans TVA** (default for this store), optional
+  fiscal mention text; TVA rates and droit de timbre exist but are switched off.
 - **Utilisateurs & rôles**: Admin, Gérant, Vendeur, Magasinier. Rights per action
   (e.g., vendeur cannot sell below cost, cannot see purchase prices, cannot delete).
 - **Journal d'audit**: who changed price / deleted / overrode credit, when.
-- **Impression**: printers for ticket, A4, labels; document templates.
+- **Impression**: printers for ticket, A4, labels; number of copies per document type.
+- **Modèles de documents** — the **invoice editor**: the owner designs the A4 facture (logo, name,
+  title, shape, colours, columns, texts, stamp, signature) and the other A4 documents, plus the
+  ticket header/footer. Full spec in [11-editeur-factures.md](11-editeur-factures.md).
 - **Sauvegarde**: automatic daily backup + manual backup/restore; copy to USB/cloud folder.
 - **Import**: articles, clients, fournisseurs from Excel (for the first data load).

@@ -21,6 +21,10 @@ component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, F
 | 8 | [docs/08-document-types.md](docs/08-document-types.md) | All 26 printed documents (ticket, devis, proforma, BL, facture, récapitulative, avoir…), their flow, legal fields, numbering |
 | 9 | [docs/09-rayons-emplacements.md](docs/09-rayons-emplacements.md) | Rayons and storage locations: location codes, zones, store map, labels, put-away rules |
 | 10 | [docs/10-open-source-research.md](docs/10-open-source-research.md) | European open-source ERP/POS projects (Odoo, Dolibarr, Tryton, Axelor, metasfresh, iDempiere…), what we borrow, licences, build vs adopt |
+| 11 | [docs/11-editeur-factures.md](docs/11-editeur-factures.md) | Invoice editor: the owner designs the A4 facture alone (logo, name, title, shape, columns, texts) |
+
+**Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,
+designed by the owner.
 
 ## One-sentence summary
 

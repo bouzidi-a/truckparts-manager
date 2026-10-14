@@ -1,9 +1,12 @@
 # 07 — Open Questions (to answer before Stage 1)
 
 ## Business
-1. **Country** of the store? This sets taxes and mandatory invoice fields
-   (e.g., Algeria: NIF, NIS, RC, Article d'imposition, TVA 19 %, timbre on cash payments;
-   Morocco: ICE, IF, RC, TVA 20 %; Tunisia: Matricule fiscal, TVA 19 %, timbre fiscal).
+1. ✅ **Country**: **Algeria**, and the store **doesn't charge TVA** (answered by the owner).
+   Invoices carry RC, NIF, NIS, AI and show Total / Net à payer in DA. Still to ask the
+   accountant: the exact tax regime name (probably IFU) and whether a fiscal mention must be
+   printed on invoices.
+   ✅ **Invoice design**: the owner must be able to design the invoice alone (logo, name, title,
+   shape), always A4 → [11-editeur-factures.md](11-editeur-factures.md).
 2. **Currency** and whether some suppliers are paid in EUR (imports).
 3. How many **price levels**? (Proposed: Détail, Garage, Revendeur.)
 4. Do you sell **exchange (reconditioned) parts with a consigne**? Same for batteries?
@@ -13,8 +16,9 @@
 8. Is there an **existing file** (Excel or old software) with articles/clients to import?
 
 ## Documents & rayons (see [08](08-document-types.md) and [09](09-rayons-emplacements.md))
-9. Bring **one sample of every document printed today** (ticket, BL, facture, proforma, avoir,
-   bon de commande…). We'll copy the layout the clients already know.
+9. Take a **photo of each paper the store prints or writes by hand today** (facture, bon de
+   livraison, ticket, proforma…). We'll turn it into the first invoice design, so the owner
+   starts from what the clients already know and then changes it in the editor.
 10. Which of the 26 documents in file 08 do you really use? Any missing (e.g., "bon de versement",
     "bon de sortie" with a special name)?
 11. Does the client sign the BL? Do some garages get **one invoice per month** (facture récapitulative)?

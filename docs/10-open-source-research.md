@@ -48,8 +48,8 @@ counter sales. **We borrow ideas and designs, not code** (see §4, licences).
 - **Infinite location tree**: see where products are, in arbitrarily complex locations, **at any date**.
 - Invoices can be generated **from the order or from the delivery**; parties can differ for
   shipping and invoicing; **net prices (HT) for B2B, gross (TTC) for B2C**.
-- **Lesson:** price display mode per client type (garages see HT, walk-in drivers see TTC);
-  "stock at a past date" report. → [03 M2, M9](03-modules.md)
+- **Lesson:** "stock at a past date" report. (The HT/TTC display per client type only matters
+  if the store charges TVA one day — today it doesn't.) → [03 M9](03-modules.md)
 
 ### Axelor (France)
 - **Minimum-stock rules** generate alerts and **purchase proposals** automatically.
