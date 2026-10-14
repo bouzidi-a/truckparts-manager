@@ -74,8 +74,13 @@ public static class CatalogueModules
         ]),
         ("Tiers", true,
         [
-            new("clients", "Clients", "", "3", "Fiches clients, parc de camions, plafond de crédit, relevés.", Raccourci: "F4"),
-            new("fournisseurs", "Fournisseurs", "", "3", "Fiches fournisseurs, articles fournis, soldes.", Raccourci: "F5"),
+            new("clients", "Clients", "", "3", "Fiches clients, parc de camions, conditions de vente, plafond de crédit, soldes.",
+                typeof(ClientsViewModel), Raccourci: "F4"),
+            new("fournisseurs", "Fournisseurs", "", "3", "Fiches fournisseurs, articles fournis, soldes.",
+                typeof(FournisseursViewModel), Raccourci: "F5"),
+            new("import-tiers", "Import Excel clients / fournisseurs", "\uE8B5", "3",
+                "Reprise des clients et fournisseurs existants depuis Excel, avec leurs soldes initiaux.",
+                typeof(ImportTiersViewModel), Permissions.TiersConditions),
         ]),
         ("Trésorerie", false,
         [

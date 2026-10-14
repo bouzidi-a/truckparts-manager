@@ -443,8 +443,31 @@
             </TabItem>
 
             <TabItem Header="Fournisseurs">
-                <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap"
-                           Text="Les fournisseurs de cet article, leurs références et leurs derniers prix arrivent avec les étapes 3 (Fournisseurs) et 5 (Achats)."/>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,0,0,10"
+                               Text="Les fournisseurs qui vendent cet article. Pour en ajouter un, ouvrez la fiche du fournisseur, onglet « Articles fournis ». Double-clic pour ouvrir le fournisseur."/>
+                    <DataGrid ItemsSource="{Binding Fournisseurs}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Fournisseur" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FournisseurNom}">
+                                            <TextBlock.InputBindings>
+                                                <MouseBinding Gesture="LeftDoubleClick"
+                                                              Command="{Binding DataContext.OuvrirFournisseurCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                              CommandParameter="{Binding}"/>
+                                            </TextBlock.InputBindings>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridCheckBoxColumn Header="Préféré" Width="70" Binding="{Binding Prefere, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Sa référence" Width="*" Binding="{Binding ReferenceFournisseur}" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="Dernier prix" Width="110" Binding="{Binding DernierPrix, Converter={StaticResource Nombre}, ConverterParameter=2, Mode=OneWay}"/>
+                            <DataGridTextColumn Header="Délai (j)" Width="70" Binding="{Binding DelaiJours, Mode=OneWay}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </TabItem>
         </TabControl>
     </Grid>

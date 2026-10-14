@@ -30,6 +30,9 @@ public static class Normalisation
     /// <summary>Nom de colonne ou de libellé réduit à ses lettres et chiffres (« Réf. OE » → « REFOE »).</summary>
     public static string Cle(string? texte) => Reference(texte);
 
+    /// <summary>Seulement les chiffres d'un numéro de téléphone (« +213 550 12-34-56 » → « 213550123456 »).</summary>
+    public static string Chiffres(string? texte) => string.Concat((texte ?? "").Where(char.IsAsciiDigit));
+
     public static string SansAccents(string texte)
     {
         var decompose = texte.Normalize(NormalizationForm.FormD);

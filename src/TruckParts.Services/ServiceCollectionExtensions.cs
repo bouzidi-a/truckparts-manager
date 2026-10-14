@@ -3,6 +3,7 @@ using TruckParts.Services.Catalogue;
 using TruckParts.Services.Etiquettes;
 using TruckParts.Services.Securite;
 using TruckParts.Services.Stock;
+using TruckParts.Services.Tiers;
 
 namespace TruckParts.Services;
 
@@ -25,6 +26,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<EmplacementService>();
         services.AddSingleton<ImportArticlesService>();
         services.AddSingleton<EtiquetteService>();
+        services.AddSingleton<ClientService>();
+        services.AddSingleton<FournisseurService>();
+        services.AddSingleton<ImportTiersService>();
         return services;
     }
 }

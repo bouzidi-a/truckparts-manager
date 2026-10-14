@@ -6,6 +6,7 @@ public static class ClesParametres
     public const string Societe = "societe";
     public const string Fiscalite = "fiscalite";
     public const string Sauvegarde = "sauvegarde";
+    public const string TarifsClients = "tarifs_clients";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -65,4 +66,27 @@ public sealed class SauvegardeConfig
     public int NombreAConserver { get; set; } = 30;
 
     public bool Automatique { get; set; } = true;
+}
+
+/// <summary>Conditions par défaut d'un type de client : niveau de prix et remise (docs/03 M2).</summary>
+public sealed class TarifTypeClient
+{
+    public Entities.TypeClient Type { get; set; }
+    public Entities.NiveauPrix NiveauPrix { get; set; }
+    public decimal RemisePct { get; set; }
+}
+
+/// <summary>Tarifs par type de client, appliqués à la création d'un client de ce type.</summary>
+public sealed class TarifsClients
+{
+    public List<TarifTypeClient> Types { get; set; } =
+    [
+        new() { Type = Entities.TypeClient.Particulier, NiveauPrix = Entities.NiveauPrix.Detail },
+        new() { Type = Entities.TypeClient.Garage, NiveauPrix = Entities.NiveauPrix.Garage },
+        new() { Type = Entities.TypeClient.Transporteur, NiveauPrix = Entities.NiveauPrix.Garage },
+        new() { Type = Entities.TypeClient.Revendeur, NiveauPrix = Entities.NiveauPrix.Revendeur },
+    ];
+
+    public TarifTypeClient Pour(Entities.TypeClient type) =>
+        Types.FirstOrDefault(t => t.Type == type) ?? new TarifTypeClient { Type = type, NiveauPrix = Entities.NiveauPrix.Detail };
 }

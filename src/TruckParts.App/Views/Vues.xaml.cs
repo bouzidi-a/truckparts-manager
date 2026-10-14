@@ -119,3 +119,60 @@ public partial class ImportArticlesView : UserControl
 {
     public ImportArticlesView() => InitializeComponent();
 }
+
+/// <summary>Liste de tiers : curseur dans la recherche, flèche bas → liste, Entrée dans la liste → fiche.</summary>
+internal static class ListeAvecRecherche
+{
+    public static void Brancher(UserControl vue, TextBox recherche, DataGrid grille, Func<object?, System.Windows.Input.ICommand?> commandeOuvrir)
+    {
+        vue.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) vue.Dispatcher.BeginInvoke(() => recherche.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        };
+        recherche.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down) return;
+            grille.Focus();
+            e.Handled = true;
+        };
+        grille.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Return || commandeOuvrir(vue.DataContext) is not { } commande) return;
+            commande.Execute(null);
+            e.Handled = true;
+        };
+    }
+}
+
+public partial class ClientsView : UserControl
+{
+    public ClientsView()
+    {
+        InitializeComponent();
+        ListeAvecRecherche.Brancher(this, ChampRecherche, Grille, dc => (dc as ClientsViewModel)?.OuvrirCommand);
+    }
+}
+
+public partial class FicheClientView : UserControl
+{
+    public FicheClientView() => InitializeComponent();
+}
+
+public partial class FournisseursView : UserControl
+{
+    public FournisseursView()
+    {
+        InitializeComponent();
+        ListeAvecRecherche.Brancher(this, ChampRecherche, Grille, dc => (dc as FournisseursViewModel)?.OuvrirCommand);
+    }
+}
+
+public partial class FicheFournisseurView : UserControl
+{
+    public FicheFournisseurView() => InitializeComponent();
+}
+
+public partial class ImportTiersView : UserControl
+{
+    public ImportTiersView() => InitializeComponent();
+}

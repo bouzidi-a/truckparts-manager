@@ -12,6 +12,7 @@ using TruckParts.Domain.Entities;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Securite;
 using TruckParts.Services.Stock;
+using TruckParts.Services.Tiers;
 
 namespace TruckParts.App.ViewModels;
 
@@ -233,6 +234,7 @@ public sealed partial class FicheArticleViewModel(
     ArticleService articles,
     ReferentielService referentiels,
     StockService stock,
+    FournisseurService fournisseurs,
     SessionUtilisateur session,
     AppPaths chemins,
     IServiceProvider services) : ModuleViewModel
@@ -257,6 +259,7 @@ public sealed partial class FicheArticleViewModel(
     public ObservableCollection<LigneCompatibilite> Compatibilites { get; } = [];
     public ObservableCollection<LigneComposant> Composants { get; } = [];
     public ObservableCollection<MouvementResume> Historique { get; } = [];
+    public ObservableCollection<ArticleFourni> Fournisseurs { get; } = [];
 
     // Général
     [ObservableProperty] private string _codeArticle = "";
@@ -390,6 +393,14 @@ public sealed partial class FicheArticleViewModel(
 
         Historique.Clear();
         foreach (var m in await stock.ListerAsync(new FiltreMouvements(ArticleId: id, Maximum: 500))) Historique.Add(m);
+        Fournisseurs.Clear();
+        foreach (var ligne in await fournisseurs.FournisseursDeLArticleAsync(id)) Fournisseurs.Add(ligne);
+    }
+
+    [RelayCommand]
+    private void OuvrirFournisseur(ArticleFourni? ligne)
+    {
+        if (ligne is not null) FournisseursViewModel.OuvrirFiche(services, ligne.FournisseurId, ligne.FournisseurCode);
     }
 
     [RelayCommand]

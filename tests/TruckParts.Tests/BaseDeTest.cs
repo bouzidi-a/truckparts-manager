@@ -5,6 +5,7 @@ using TruckParts.Services;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Etiquettes;
 using TruckParts.Services.Stock;
+using TruckParts.Services.Tiers;
 using TruckParts.Services.Securite;
 
 namespace TruckParts.Tests;
@@ -48,6 +49,9 @@ public sealed class BaseDeTest : IDisposable
         Emplacements = new EmplacementService(Fabrique_, Session, Audit);
         Import = new ImportArticlesService(Fabrique_, Session, Audit, Horloge);
         Etiquettes = new EtiquetteService(Fabrique_);
+        Clients = new ClientService(Fabrique_, Session, Audit, Parametres, Horloge);
+        Fournisseurs = new FournisseurService(Fabrique_, Session, Audit, Horloge);
+        ImportTiers = new ImportTiersService(Fabrique_, Session, Audit, Parametres, Horloge);
     }
 
     public string Dossier { get; }
@@ -68,6 +72,9 @@ public sealed class BaseDeTest : IDisposable
     public EmplacementService Emplacements { get; }
     public ImportArticlesService Import { get; }
     public EtiquetteService Etiquettes { get; }
+    public ClientService Clients { get; }
+    public FournisseurService Fournisseurs { get; }
+    public ImportTiersService ImportTiers { get; }
 
     public TruckPartsDbContext Db() => Fabrique_.CreateDbContext();
 

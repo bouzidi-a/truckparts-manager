@@ -1,16 +1,13 @@
-using System.Globalization;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
 using TruckParts.Data;
 using TruckParts.Domain;
 using TruckParts.Domain.Entities;
+using TruckParts.Services.Excel;
 using TruckParts.Services.Securite;
 using TruckParts.Services.Stock;
 
 namespace TruckParts.Services.Catalogue;
-
-/// <summary>Une colonne que l'import sait lire, avec les en-têtes acceptés (comparés sans accents ni espaces).</summary>
-public sealed record ColonneImport(string Cle, string EnTete, string Exemple, params string[] Synonymes);
 
 /// <summary>Une ligne du fichier Excel, lue et vérifiée.</summary>
 public sealed class LigneImport
@@ -100,48 +97,27 @@ public sealed class ImportArticlesService(
     ];
 
     /// <summary>Crée un fichier Excel vide avec les bons en-têtes et une ligne d'exemple.</summary>
-    public static void CreerModele(string chemin)
-    {
-        using var classeur = new XLWorkbook();
-        var feuille = classeur.Worksheets.Add("Articles");
-        for (var i = 0; i < Colonnes.Count; i++)
-        {
-            feuille.Cell(1, i + 1).Value = Colonnes[i].EnTete;
-            feuille.Cell(2, i + 1).Value = Colonnes[i].Exemple;
-        }
-        feuille.Row(1).Style.Font.Bold = true;
-        feuille.Row(2).Style.Font.Italic = true;
-        feuille.Columns().AdjustToContents();
-        classeur.SaveAs(chemin);
-    }
+    public static void CreerModele(string chemin) => LecteurExcel.CreerModele(chemin, "Articles", Colonnes);
 
     /// <summary>Lit le fichier et vérifie chaque ligne, sans rien enregistrer.</summary>
     public async Task<Resultat<ApercuImport>> AnalyserAsync(string chemin)
     {
         if (!session.Peut(Permissions.ArticlesImporter)) return Resultat<ApercuImport>.Echec("Vous n'avez pas le droit d'importer des articles.");
-        if (!File.Exists(chemin)) return Resultat<ApercuImport>.Echec("Fichier introuvable.");
-        if (!Path.GetExtension(chemin).Equals(".xlsx", StringComparison.OrdinalIgnoreCase))
-            return Resultat<ApercuImport>.Echec("Le fichier doit être au format Excel .xlsx (dans Excel : Fichier › Enregistrer sous › Classeur Excel).");
+        var lecture = LecteurExcel.Lire(chemin, Colonnes, ["Designation", "Code"], MaximumLignes);
+        if (!lecture.Ok) return Resultat<ApercuImport>.Echec(lecture.Erreur!);
+        var feuille = lecture.Valeur!;
 
-        List<LigneImport> lignes;
-        List<string> reconnues, ignorees;
-        try
+        var lignes = new List<LigneImport>();
+        var codesVus = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var ligneExcel in feuille.Lignes)
         {
-            // Lecture partagée : le fichier peut rester ouvert dans Excel.
-            await using var flux = new FileStream(chemin, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var classeur = new XLWorkbook(flux);
-            var feuille = classeur.Worksheets.First();
-            var lecture = Lire(feuille);
-            if (!lecture.Ok) return Resultat<ApercuImport>.Echec(lecture.Erreur!);
-            (lignes, reconnues, ignorees) = lecture.Valeur;
-        }
-        catch (IOException ex)
-        {
-            return Resultat<ApercuImport>.Echec($"Impossible de lire le fichier : {ex.Message}");
-        }
-        catch (Exception ex) when (ex is InvalidDataException or FormatException or ArgumentException)
-        {
-            return Resultat<ApercuImport>.Echec("Ce fichier n'est pas un classeur Excel valide.");
+            var ligne = Analyser(ligneExcel.Numero, ligneExcel.Valeurs);
+            if (ligne.Code is not null)
+            {
+                if (codesVus.TryGetValue(ligne.Code, out var premiere)) ligne.Erreurs.Add($"Code déjà présent à la ligne {premiere}.");
+                else codesVus[ligne.Code] = ligne.NumeroLigne;
+            }
+            lignes.Add(ligne);
         }
 
         await using var db = await fabrique.CreateDbContextAsync();
@@ -153,7 +129,7 @@ public sealed class ImportArticlesService(
                 ligne.Erreurs.Add("Désignation obligatoire pour un nouvel article.");
         }
 
-        return Resultat<ApercuImport>.Succes(new ApercuImport(Path.GetFileName(chemin), reconnues, ignorees, lignes));
+        return Resultat<ApercuImport>.Succes(new ApercuImport(Path.GetFileName(chemin), feuille.ColonnesReconnues, feuille.ColonnesIgnorees, lignes));
     }
 
     /// <summary>Enregistre les lignes valides. Les articles existants sont mis à jour seulement si demandé.</summary>
@@ -316,61 +292,7 @@ public sealed class ImportArticlesService(
 
     // ---------- Lecture du fichier ----------
 
-    private static Resultat<(List<LigneImport>, List<string>, List<string>)> Lire(IXLWorksheet feuille)
-    {
-        var derniereLigne = feuille.LastRowUsed()?.RowNumber() ?? 0;
-        var derniereColonne = feuille.LastColumnUsed()?.ColumnNumber() ?? 0;
-        if (derniereLigne == 0) return Resultat<(List<LigneImport>, List<string>, List<string>)>.Echec("La première feuille du fichier est vide.");
-
-        // La ligne d'en-têtes est la première (parmi les 10 premières) qui contient « Désignation » ou « Code ».
-        Dictionary<int, ColonneImport>? colonnes = null;
-        var ligneEnTetes = 0;
-        var ignorees = new List<string>();
-        for (var r = 1; r <= Math.Min(10, derniereLigne) && colonnes is null; r++)
-        {
-            var trouvees = new Dictionary<int, ColonneImport>();
-            var autres = new List<string>();
-            for (var c = 1; c <= derniereColonne; c++)
-            {
-                var texte = Texte(feuille.Cell(r, c).Value);
-                if (texte is null) continue;
-                var cle = Normalisation.Cle(texte);
-                var colonne = Colonnes.FirstOrDefault(col => col.Synonymes.Contains(cle));
-                if (colonne is not null && trouvees.Values.All(v => v.Cle != colonne.Cle)) trouvees[c] = colonne;
-                else autres.Add(texte);
-            }
-            if (trouvees.Values.Any(v => v.Cle is "Designation" or "Code"))
-            {
-                colonnes = trouvees;
-                ligneEnTetes = r;
-                ignorees = autres;
-            }
-        }
-        if (colonnes is null)
-            return Resultat<(List<LigneImport>, List<string>, List<string>)>.Echec(
-                "Aucune ligne d'en-têtes trouvée : la première ligne doit contenir au moins « Code » ou « Désignation ». Utilisez le modèle Excel proposé.");
-        if (derniereLigne - ligneEnTetes > MaximumLignes)
-            return Resultat<(List<LigneImport>, List<string>, List<string>)>.Echec($"Le fichier dépasse {MaximumLignes} lignes : découpez-le en plusieurs fichiers.");
-
-        var lignes = new List<LigneImport>();
-        var codesVus = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        for (var r = ligneEnTetes + 1; r <= derniereLigne; r++)
-        {
-            var valeurs = colonnes.ToDictionary(kv => kv.Value.Cle, kv => feuille.Cell(r, kv.Key).Value);
-            if (valeurs.Values.All(v => Texte(v) is null)) continue;
-            var ligne = Analyser(r, valeurs);
-            if (ligne.Code is not null)
-            {
-                if (codesVus.TryGetValue(ligne.Code, out var premiere)) ligne.Erreurs.Add($"Code déjà présent à la ligne {premiere}.");
-                else codesVus[ligne.Code] = r;
-            }
-            lignes.Add(ligne);
-        }
-        return Resultat<(List<LigneImport>, List<string>, List<string>)>.Succes(
-            (lignes, colonnes.Values.Select(c => c.Cle).ToList(), ignorees));
-    }
-
-    private static LigneImport Analyser(int numero, Dictionary<string, XLCellValue> v)
+    private static LigneImport Analyser(int numero, IReadOnlyDictionary<string, XLCellValue> v)
     {
         var l = new LigneImport { NumeroLigne = numero };
         string? T(string cle) => v.TryGetValue(cle, out var x) ? Texte(x) : null;
@@ -423,40 +345,12 @@ public sealed class ImportArticlesService(
         return l;
     }
 
-    /// <summary>Texte d'une cellule (les nombres entiers gardent tous leurs chiffres : 7420541379).</summary>
-    private static string? Texte(XLCellValue valeur)
-    {
-        string? texte = valeur.Type switch
-        {
-            XLDataType.Blank => null,
-            XLDataType.Number => valeur.GetNumber().ToString("0.##########", CultureInfo.InvariantCulture),
-            XLDataType.Text => valeur.GetText(),
-            XLDataType.Boolean => valeur.GetBoolean() ? "Oui" : "Non",
-            XLDataType.DateTime => valeur.GetDateTime().ToString("dd/MM/yyyy", CultureInfo.InvariantCulture),
-            _ => valeur.ToString(CultureInfo.InvariantCulture),
-        };
-        return string.IsNullOrWhiteSpace(texte) ? null : texte.Trim();
-    }
+    private static string? Texte(XLCellValue valeur) => LecteurExcel.Texte(valeur);
 
-    private static decimal? Nombre(XLCellValue valeur) =>
-        valeur.Type == XLDataType.Number ? Math.Round((decimal)valeur.GetNumber(), 3) : LireNombre(Texte(valeur));
+    private static decimal? Nombre(XLCellValue valeur) => LecteurExcel.Nombre(valeur);
 
     /// <summary>Lit « 1 250,50 », « 1250.50 », « 1.250,50 », « 2 400 DA ».</summary>
-    public static decimal? LireNombre(string? texte)
-    {
-        if (string.IsNullOrWhiteSpace(texte)) return null;
-        var t = new string(texte.Where(c => !char.IsWhiteSpace(c) && c != ' ' && c != ' ').ToArray()).ToUpperInvariant();
-        foreach (var suffixe in new[] { "DZD", "DA" })
-            if (t.EndsWith(suffixe)) t = t[..^suffixe.Length];
-        var virgule = t.LastIndexOf(',');
-        var point = t.LastIndexOf('.');
-        if (virgule >= 0 && point >= 0)
-            t = virgule > point ? t.Replace(".", "").Replace(',', '.') : t.Replace(",", "");
-        else if (virgule >= 0)
-            t = t.Replace(',', '.');
-        return decimal.TryParse(t, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var d)
-            ? Math.Round(d, 3) : null;
-    }
+    public static decimal? LireNombre(string? texte) => LecteurExcel.LireNombre(texte);
 
     private static IEnumerable<string> Decouper(string? liste) =>
         (liste ?? "").Split([';', '|', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

@@ -19,7 +19,8 @@ TruckParts.sln
 ├── src/TruckParts.Domain     Entities, permissions, settings sections, Resultat (no dependencies)
 ├── src/TruckParts.Data       EF Core DbContext, migrations, AppPaths, database initialiser
 ├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering,
-│                              catalogue (articles, référentiels, Excel import), stock, emplacements, labels
+│                              catalogue (articles, référentiels, Excel import), stock, emplacements, labels,
+│                              tiers (clients, fournisseurs, tarifs par type, Excel import)
 ├── src/TruckParts.App        WPF application: windows, views, view models, themes
 └── tests/TruckParts.Tests    Unit tests of the services
 ```
@@ -77,6 +78,9 @@ Migrations are applied automatically when the app starts.
 - **Enums** (état, type de référence, zone, mouvement) are stored as their name (text), readable in the database.
 - **Search**: `Normalisation.Reference` (letters and digits only, uppercase, no accents) is stored next to every code
   and reference number (`CodeNormalise`, `NumeroNormalise`, indexed); désignations are stored uppercase without accents.
+- **Excel imports** share `Excel/LecteurExcel` (header row detection with synonyms, number parsing, template).
+- **Balances (from Stage 3)**: clients and suppliers carry a `SoldeInitial`; the displayed balance is the
+  opening balance until documents and payments are added (Stage 4 for clients, Stage 5 for suppliers).
 - **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
   with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).

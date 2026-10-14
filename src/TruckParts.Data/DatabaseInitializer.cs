@@ -68,6 +68,29 @@ public static class DatabaseInitializer
         DonnerNouveauxDroits(db, baseNeuve);
         // Le dépôt n'existe pas encore la première fois que l'étape 2 démarre : on crée alors les données de départ.
         if (CreerDepotParDefaut(db)) CreerReferentielsParDefaut(db);
+        CreerClientComptoir(db);
+    }
+
+    public const string CodeClientComptoir = "COMPTOIR";
+
+    /// <summary>Le client « Comptoir » des ventes anonymes au comptant (docs/03 M2).</summary>
+    private static void CreerClientComptoir(TruckPartsDbContext db)
+    {
+        if (db.Clients.Any(c => c.EstComptoir)) return;
+        var maintenant = DateTime.UtcNow;
+        db.Clients.Add(new Client
+        {
+            Code = CodeClientComptoir,
+            Nom = "Client comptoir",
+            NomRecherche = "CLIENT COMPTOIR",
+            Type = TypeClient.Particulier,
+            NiveauPrix = NiveauPrix.Detail,
+            EstComptoir = true,
+            Notes = "Ventes au comptant sans nom de client.",
+            CreeLeUtc = maintenant,
+            ModifieLeUtc = maintenant,
+        });
+        db.SaveChanges();
     }
 
     /// <summary>Marques et modèles de camions courants en Algérie (modifiables ensuite).</summary>

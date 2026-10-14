@@ -26,6 +26,12 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<ArticleEmplacement> ArticleEmplacements => Set<ArticleEmplacement>();
     public DbSet<MouvementStock> MouvementsStock => Set<MouvementStock>();
 
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<VehiculeClient> VehiculesClients => Set<VehiculeClient>();
+    public DbSet<ClientFavori> ClientFavoris => Set<ClientFavori>();
+    public DbSet<Fournisseur> Fournisseurs => Set<Fournisseur>();
+    public DbSet<ArticleFournisseur> ArticleFournisseurs => Set<ArticleFournisseur>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -34,6 +40,8 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<TypeReference>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeZone>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeMouvement>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeClient>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<NiveauPrix>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -91,6 +99,94 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
 
         ConfigurerCatalogue(modelBuilder);
         ConfigurerStock(modelBuilder);
+        ConfigurerTiers(modelBuilder);
+    }
+
+    private static void ConfigurerTiers(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Client>(e =>
+        {
+            e.ToTable("Clients");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Code).IsUnique();
+            e.Property(x => x.Nom).HasMaxLength(150).IsRequired();
+            e.Property(x => x.NomRecherche).HasMaxLength(150).IsRequired();
+            e.HasIndex(x => x.NomRecherche);
+            e.Property(x => x.FormeJuridique).HasMaxLength(40);
+            e.Property(x => x.Activite).HasMaxLength(100);
+            e.Property(x => x.Contact).HasMaxLength(100);
+            e.Property(x => x.Telephone).HasMaxLength(30);
+            e.Property(x => x.Telephone2).HasMaxLength(30);
+            e.Property(x => x.TelephonesRecherche).HasMaxLength(70);
+            e.Property(x => x.Email).HasMaxLength(100);
+            e.Property(x => x.Adresse).HasMaxLength(200);
+            e.Property(x => x.Ville).HasMaxLength(80);
+            e.Property(x => x.Rc).HasMaxLength(30);
+            e.Property(x => x.Nif).HasMaxLength(30);
+            e.Property(x => x.Nis).HasMaxLength(30);
+            e.Property(x => x.Ai).HasMaxLength(30);
+            e.Property(x => x.Notes).HasMaxLength(2000);
+            e.HasMany(x => x.Vehicules).WithOne().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Favoris).WithOne().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<VehiculeClient>(e =>
+        {
+            e.ToTable("VehiculesClients");
+            e.Property(x => x.Immatriculation).HasMaxLength(30);
+            e.Property(x => x.ImmatriculationRecherche).HasMaxLength(30).IsRequired();
+            e.HasIndex(x => x.ImmatriculationRecherche);
+            e.Property(x => x.Vin).HasMaxLength(30);
+            e.Property(x => x.NumeroParc).HasMaxLength(20);
+            e.Property(x => x.Moteur).HasMaxLength(60);
+            e.Property(x => x.Notes).HasMaxLength(200);
+            e.HasOne(x => x.ModeleVehicule).WithMany().HasForeignKey(x => x.ModeleVehiculeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ClientFavori>(e =>
+        {
+            e.ToTable("ClientFavoris");
+            e.HasKey(x => new { x.ClientId, x.ArticleId });
+            e.HasOne(x => x.Article).WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Fournisseur>(e =>
+        {
+            e.ToTable("Fournisseurs");
+            e.Property(x => x.Code).HasMaxLength(20).IsRequired().UseCollation("NOCASE");
+            e.HasIndex(x => x.Code).IsUnique();
+            e.Property(x => x.Nom).HasMaxLength(150).IsRequired();
+            e.Property(x => x.NomRecherche).HasMaxLength(150).IsRequired();
+            e.HasIndex(x => x.NomRecherche);
+            e.Property(x => x.Contact).HasMaxLength(100);
+            e.Property(x => x.Telephone).HasMaxLength(30);
+            e.Property(x => x.Telephone2).HasMaxLength(30);
+            e.Property(x => x.TelephonesRecherche).HasMaxLength(70);
+            e.Property(x => x.Email).HasMaxLength(100);
+            e.Property(x => x.Adresse).HasMaxLength(200);
+            e.Property(x => x.Ville).HasMaxLength(80);
+            e.Property(x => x.Pays).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Devise).HasMaxLength(5).IsRequired();
+            e.Property(x => x.ConditionsPaiement).HasMaxLength(200);
+            e.Property(x => x.Rc).HasMaxLength(30);
+            e.Property(x => x.Nif).HasMaxLength(30);
+            e.Property(x => x.Nis).HasMaxLength(30);
+            e.Property(x => x.Ai).HasMaxLength(30);
+            e.Property(x => x.Rib).HasMaxLength(40);
+            e.Property(x => x.Notes).HasMaxLength(2000);
+        });
+
+        modelBuilder.Entity<ArticleFournisseur>(e =>
+        {
+            e.ToTable("ArticleFournisseurs");
+            e.HasKey(x => new { x.ArticleId, x.FournisseurId });
+            e.Property(x => x.ReferenceFournisseur).HasMaxLength(60);
+            e.Property(x => x.ReferenceNormalisee).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.ReferenceNormalisee);
+            e.HasIndex(x => x.FournisseurId);
+            e.HasOne(x => x.Article).WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Fournisseur).WithMany().HasForeignKey(x => x.FournisseurId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerCatalogue(ModelBuilder modelBuilder)

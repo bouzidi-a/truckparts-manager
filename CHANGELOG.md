@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.0 — Stage 3: Clients & Fournisseurs (2026-10-14)
+
+- **Clients** (F4): search by name (any word order, accents ignored), phone (with or without spaces),
+  registration number of one of the client's trucks, code or NIF; filters by type, blocked, with a balance.
+- **Fiche client** in its own tab: Identité (type Particulier / Garage / Transporteur / Revendeur, name,
+  contact, phones, address, wilaya, RC, NIF, NIS, AI, notes), Conditions (price level, discount, credit limit,
+  payment delay, blocked, **opening balance**), Parc véhicules (model, registration, VIN, fleet number, year,
+  engine), Favoris (parts the client buys often, at the client's price), Situation (balance and credit limit).
+  Automatic code `CLI-00001` if empty. A built-in **« Client comptoir »** for anonymous cash sales
+  (cannot be deactivated or blocked).
+- **Tarifs par type de client**: default price level and discount per client type, applied to new clients.
+  Price for a client = his price level (falls back to prix détail if empty) minus his discount.
+- **Fournisseurs** (F5) and **fiche fournisseur**: identity, local / import, currency, delivery delay, payment
+  terms, RC/NIF/NIS/AI/RIB, opening balance (what the store owes), **articles fournis** with the supplier's
+  reference, last price, delay and one preferred supplier per article. The fiche article now lists its
+  suppliers, and the article search also finds a part by a **supplier's reference**.
+- **Import Excel** of clients or suppliers with their opening balances: template, flexible column names
+  (« Raison sociale », « Tél », « Wilaya », « Solde »…), preview with errors and the total of balances,
+  known clients found by code or, without a code, by name (no duplicates on re-import).
+- Rights: new « tiers.gerer » (create / edit clients and suppliers — given to Gérant, Vendeur and Magasinier)
+  and « tiers.conditions » (conditions, opening balances, tarifs, import — Gérant). Changes to conditions and
+  opening balances are written separately to the audit journal.
+- Excel reading shared between all imports. 112 automated tests (18 new).
+
 ## 0.2.0 — Stage 2: Articles & Stock (2026-10-14)
 
 - **Articles** (F3): one search box for code, désignation, **all references** (OE, aftermarket, supplier, old)

@@ -56,6 +56,52 @@ public static class Libelles
         _ => type.ToString(),
     };
 
+    public static string Client(TypeClient type) => type switch
+    {
+        TypeClient.Particulier => "Particulier / chauffeur",
+        TypeClient.Garage => "Garage / atelier",
+        TypeClient.Transporteur => "Transporteur / flotte",
+        TypeClient.Revendeur => "Revendeur",
+        _ => type.ToString(),
+    };
+
+    public static string Niveau(NiveauPrix niveau) => niveau switch
+    {
+        NiveauPrix.Detail => "Prix détail",
+        NiveauPrix.Garage => "Prix garage",
+        NiveauPrix.Revendeur => "Prix revendeur",
+        _ => niveau.ToString(),
+    };
+
+    public static IReadOnlyList<Choix<TypeClient>> TypesClient { get; } =
+        Enum.GetValues<TypeClient>().Select(t => new Choix<TypeClient>(t, Client(t))).ToList();
+
+    public static IReadOnlyList<Choix<NiveauPrix>> NiveauxPrix { get; } =
+        Enum.GetValues<NiveauPrix>().Select(n => new Choix<NiveauPrix>(n, Niveau(n))).ToList();
+
+    /// <summary>Lit un type de client écrit à la main (« garage », « Transport », « grossiste »…).</summary>
+    public static TypeClient? LireTypeClient(string? texte)
+    {
+        var cle = Normalisation.Cle(texte);
+        if (cle.Length == 0) return null;
+        if (cle.StartsWith("PART") || cle.StartsWith("CHAUF")) return TypeClient.Particulier;
+        if (cle.StartsWith("GAR") || cle.StartsWith("ATEL") || cle.StartsWith("MECA")) return TypeClient.Garage;
+        if (cle.StartsWith("TRANS") || cle.StartsWith("FLOT")) return TypeClient.Transporteur;
+        if (cle.StartsWith("REV") || cle.StartsWith("GROS")) return TypeClient.Revendeur;
+        return null;
+    }
+
+    /// <summary>Lit un niveau de prix écrit à la main (« détail », « garage », « revendeur », « gros »).</summary>
+    public static NiveauPrix? LireNiveauPrix(string? texte)
+    {
+        var cle = Normalisation.Cle(texte).Replace("PRIX", "");
+        if (cle.Length == 0) return null;
+        if (cle.StartsWith("DET")) return NiveauPrix.Detail;
+        if (cle.StartsWith("GAR")) return NiveauPrix.Garage;
+        if (cle.StartsWith("REV") || cle.StartsWith("GROS")) return NiveauPrix.Revendeur;
+        return null;
+    }
+
     public static IReadOnlyList<Choix<EtatArticle>> Etats { get; } =
         Enum.GetValues<EtatArticle>().Select(e => new Choix<EtatArticle>(e, Etat(e))).ToList();
 

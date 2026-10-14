@@ -52,4 +52,12 @@ public static class AuditActions
     public const string ReferentielModifie = "Référentiel modifié";
     public const string EmplacementsCrees = "Emplacements créés";
     public const string EmplacementModifie = "Emplacement modifié";
+    public const string ClientCree = "Client créé";
+    public const string ClientModifie = "Client modifié";
+    public const string ConditionsClientModifiees = "Conditions client modifiées";
+    public const string FournisseurCree = "Fournisseur créé";
+    public const string FournisseurModifie = "Fournisseur modifié";
+    public const string SoldeInitialModifie = "Solde initial modifié";
+    public const string TarifsModifies = "Tarifs par type de client modifiés";
+    public const string TiersImportes = "Tiers importés";
 }

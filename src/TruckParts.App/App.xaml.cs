@@ -108,6 +108,11 @@ public partial class App : Application
         services.AddTransient<EmplacementsViewModel>();
         services.AddTransient<EtiquettesViewModel>();
         services.AddTransient<ImportArticlesViewModel>();
+        services.AddTransient<ClientsViewModel>();
+        services.AddTransient<FicheClientViewModel>();
+        services.AddTransient<FournisseursViewModel>();
+        services.AddTransient<FicheFournisseurViewModel>();
+        services.AddTransient<ImportTiersViewModel>();
         return services.BuildServiceProvider();
     }
 

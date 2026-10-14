@@ -82,7 +82,7 @@ public sealed class ArticleService(
     public const string PrefixeCodeAutomatique = "ART-";
 
     /// <summary>
-    /// Recherche dans le code, la désignation, toutes les références et le code-barres.
+    /// Recherche dans le code, la désignation, toutes les références (y compris celles des fournisseurs) et le code-barres.
     /// Les numéros sont comparés sans espaces ni séparateurs, n'importe où dans le numéro ;
     /// les mots de la désignation peuvent être dans n'importe quel ordre, sans tenir compte des accents.
     /// Les correspondances exactes passent en premier.
@@ -113,7 +113,8 @@ public sealed class ArticleService(
                 var idsReference = db.Articles
                     .Where(a => a.CodeNormalise.Contains(reference)
                         || (a.CodeBarres != null && a.CodeBarres.Contains(reference))
-                        || a.References.Any(r => r.NumeroNormalise.Contains(reference)))
+                        || a.References.Any(r => r.NumeroNormalise.Contains(reference))
+                        || db.ArticleFournisseurs.Any(af => af.ArticleId == a.Id && af.ReferenceNormalisee.Contains(reference)))
                     .Select(a => a.Id);
                 requete = requete.Where(a => idsReference.Contains(a.Id) || idsDesignation.Contains(a.Id));
             }
@@ -127,7 +128,8 @@ public sealed class ArticleService(
         {
             Article = a,
             Rang = reference.Length == 0 ? 2
-                : a.CodeNormalise == reference || a.CodeBarres == reference || a.References.Any(r => r.NumeroNormalise == reference) ? 0
+                : a.CodeNormalise == reference || a.CodeBarres == reference || a.References.Any(r => r.NumeroNormalise == reference)
+                    || db.ArticleFournisseurs.Any(af => af.ArticleId == a.Id && af.ReferenceNormalisee == reference) ? 0
                 : a.CodeNormalise.StartsWith(reference) || a.References.Any(r => r.NumeroNormalise.StartsWith(reference)) ? 1
                 : 2,
         });
