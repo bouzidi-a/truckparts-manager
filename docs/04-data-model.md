@@ -28,7 +28,8 @@ Conceptual model only — not a database script. `*` = required, `→` = link to
 ## Tiers
 
 **Client**: code*, type*, nom*, contacts, adresse, ville, identifiants_fiscaux (JSON / configurable fields),
-niveau_prix*, remise_pct, plafond_credit, delai_paiement_jours, bloque, solde (computed)
+niveau_prix*, remise_pct, plafond_credit, delai_paiement_jours, bloque, solde (computed),
+exonere_tva (bool), exoneration_numero, exoneration_date_debut, exoneration_date_fin, exoneration_document (scan)
 
 **VehiculeClient**: client →, modele_vehicule →, vin, immatriculation, numero_parc, annee
 
@@ -45,7 +46,9 @@ conditions_paiement, identifiants_fiscaux, solde (computed)
 numero* (unique per type+year, given at validation), date*, tiers →, vehicule_client → (optional), utilisateur →, depot →,
 statut (`BROUILLON` | `VALIDE` | `PAYE` | `ANNULE` | `ABANDONNE`), document_origine →, documents_lies (e.g. BLs of a facture récapitulative),
 chiffre (bool, for BL), date_validite (devis/proforma), date_echeance, nb_impressions,
-total_ht, total_remise, total_tva, total_consigne, total_ttc, montant_en_lettres, note
+exonere_tva (bool) + exoneration_reference (copied from the client at validation), droit_timbre,
+devise, taux_change (export, later),
+total_ht, total_remise, total_tva, total_consigne, total_ttc, net_a_payer, montant_en_lettres, note
 (all types and rules: [08-document-types.md](08-document-types.md))
 
 **LigneDocument**: document →, article →, designation (copied), reference_affichee, quantite, prix_unitaire,

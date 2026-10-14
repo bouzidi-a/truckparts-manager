@@ -44,6 +44,9 @@ reference for all of them.
 
 **v1 = 19 documents.** The 7 "Later" documents are designed now but built in Stage 7.
 
+The **Facture** also has 4 **variants** (§3.5b): facture sur ticket, **facture exonérée de TVA**,
+facture avec droit de timbre, facture export. The printed layouts are in §7.
+
 ---
 
 ## 2. The sales flow (how documents turn into each other)
@@ -113,6 +116,29 @@ that represents the real delivery:
   by rate / TTC, **total TTC in words** ("Arrêtée la présente facture à la somme de…"),
   payment mode and due date, amounts already paid, rest to pay.
 - Print copies: **Original** + **Copie** (configurable). Reprints say **"DUPLICATA"**.
+
+### 3.5b Variants of the facture (same `FA` numbering, different content)
+
+A variant is **not a new document type**: it's a normal facture whose content changes because
+of the client or the payment. The app picks the variant automatically.
+
+| Variant | When | What changes on the printed facture | v1? |
+|---------|------|-------------------------------------|-----|
+| **Facture sur ticket** | A walk-in client already paid with a ticket and comes back for an invoice | Mention *"Facture établie sur ticket n° TK-…"*; no new stock movement, no new payment; a ticket can be invoiced only once | ✅ |
+| **Facture exonérée de TVA** | The client has a valid TVA exemption (attestation / décision d'exonération), or sells under a special tax regime | TVA column = 0 and hidden; total HT = total TTC; mention *"Exonéré de TVA"* + exemption reference (number, date, issuing office) + legal article (from the country pack) | ✅ |
+| **Facture avec droit de timbre** | Paid **in cash**, when the country pack enables it (e.g., Algeria) | Extra line *"Droit de timbre"* after TTC, then *"Net à payer"*; rate and ceiling configured by the accountant | ✅ |
+| **Facture export / en devise** | Sale to a client abroad, priced in EUR or another currency | Currency, exchange rate and date; usually TVA exempt (export); Incoterm optional | Later |
+
+**Rules for the tax-free invoice (facture exonérée)**
+1. The exemption is stored on the **fiche client**: *exonéré TVA* (yes/no), attestation number,
+   issue date, **end date**, scanned copy of the document.
+2. When the attestation is **expired or missing**, the app refuses the exemption and invoices
+   with normal TVA (owner can override with a password — logged in the audit journal).
+3. The exemption reference is **copied into the facture** at validation, so later changes on the
+   client don't change old invoices.
+4. Exempt sales are reported separately in the TVA report (for the accountant).
+5. An exempt client can still buy with TVA (e.g., parts not covered by the exemption):
+   the clerk can switch the exemption off **for one document**.
 
 ### 3.6 Facture récapitulative `FA` (groupe de BL)
 - For garages and transport companies that take parts all month: at month end, select the
@@ -245,6 +271,106 @@ unit price HT, total HT, tax nature and rate, total TTC **in figures and in word
 | Achats | BCF, Bon de réception, Bon de retour fournisseur |
 | Stock | Bon de sortie, Bon de transfert, Bon de préparation, Fiche d'inventaire, Étiquettes |
 | Trésorerie | Reçu de paiement, Relevé, Relance, Rapport Z |
+
+---
+
+## 7. Print layouts
+
+All A4 documents share **one skeleton** (header, parties, lines, totals, footer). Only the title,
+the columns and the bottom block change. The example values are invented.
+
+### 7.1 Facture A4 (also used by Proforma, Avoir, Rectificative, Acompte, Récapitulative)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ [LOGO]  SARL EXEMPLE PIÈCES PL                          FACTURE             │
+│         Pièces de rechange poids lourds                 N° FA-2026-00153    │
+│         Zone industrielle, lot 12 — Ville               Date : 14/10/2026   │
+│         Tél. 000 00 00 00                               Page 1/1   ORIGINAL │
+│         RC … · NIF … · NIS … · AI … · RIB …                                 │
+├──────────────────────────────────┬──────────────────────────────────────────┤
+│ CLIENT                           │ RÉFÉRENCES                               │
+│ TRANSPORTS SALAH (SARL)          │ BL n° BL-2026-00412 du 12/10/2026        │
+│ Transport de marchandises        │ Véhicule : Renault Premium 420 · VF6…    │
+│ Adresse …                        │ Vendeur : Ahmed                          │
+│ RC … · NIF … · NIS … · AI …      │ Mode de paiement : à crédit, 30 jours    │
+├────┬──────────────┬──────────────────────────┬─────┬─────────┬─────┬────────┤
+│ N° │ Référence    │ Désignation              │ Qté │ P.U. HT │ Rem.│ Mt HT  │
+├────┼──────────────┼──────────────────────────┼─────┼─────────┼─────┼────────┤
+│ 1  │ 7422048719   │ Durite radiateur (Febi)  │  2  │ 4850,00 │ 5 % │ 9215,00│
+│ 2  │ 51.05501-7174│ Filtre à huile MAN D26   │  4  │ 2150,00 │ 5 % │ 8170,00│
+│ 3  │ 1316298056   │ Kit réparation ZF Ecospl.│  1  │38500,00 │ 5 % │36575,00│
+├────┴──────────────┴──────────────────────────┴─────┴──┬──────┴─────┴────────┤
+│ Arrêtée la présente facture à la somme de :           │ Total HT  53 960,00 │
+│ soixante-quatre mille deux cent douze dinars          │ TVA 19 %  10 252,40 │
+│ et quarante centimes.                                 │ Total TTC 64 212,40 │
+│                                                       │ À payer   64 212,40 │
+├───────────────────────────────────────────────────────┴─────────────────────┤
+│ Conditions : garantie selon article · retours sous 8 jours avec facture     │
+│ Cachet et signature                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+What changes per type:
+
+| Type | Title | Bottom block |
+|------|-------|--------------|
+| Proforma | FACTURE PROFORMA + *"Document sans valeur comptable"*, validity date | No "Net à payer", shows "Valable jusqu'au …" |
+| Avoir | FACTURE D'AVOIR + *"Avoir sur facture n° …"* | Amounts as credits; "Remboursé" or "Crédit client" |
+| Récapitulative | FACTURE (récapitulative) | Lines grouped under each BL number and date |
+| Exonérée | FACTURE + *"Exonéré de TVA"* | No TVA line; exemption reference under the client block |
+| Avec timbre | FACTURE | Line *Droit de timbre* between TTC and Net à payer |
+| Reprint | + diagonal watermark **DUPLICATA** | — |
+
+### 7.2 Bon de livraison A4/A5 (chiffré or non chiffré)
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ [LOGO] SARL EXEMPLE PIÈCES PL              BON DE LIVRAISON   │
+│                                            N° BL-2026-00412   │
+│ Client : TRANSPORTS SALAH                  Date : 12/10/2026  │
+│ Enlevé par : chauffeur ……………  Véhicule : ………………              │
+├────┬──────────────┬───────────────────────────┬─────┬─────────┤
+│ N° │ Référence    │ Désignation               │ Qté │ Empl.*  │
+├────┼──────────────┼───────────────────────────┼─────┼─────────┤
+│ 1  │ 7422048719   │ Durite radiateur (Febi)   │  2  │B-04-2-05│
+│ 2  │ 51.05501-7174│ Filtre à huile MAN D26    │  4  │A-02-3-01│
+├────┴──────────────┴───────────────────────────┴─────┴─────────┤
+│ Nombre d'articles : 6                                          │
+│ Signature magasin               Signature et nom du client     │
+└───────────────────────────────────────────────────────────────┘
+ * Empl. (emplacement) printed only on the internal copy.
+   "Chiffré" adds the P.U., Mt HT and totals columns.
+```
+
+### 7.3 Ticket 80 mm
+
+```
+      SARL EXEMPLE PIÈCES PL
+   Pièces poids lourds — Ville
+       Tél. 000 00 00 00
+--------------------------------
+Ticket TK-2026-08841
+14/10/2026 10:42   Caisse 1
+Vendeur : Ahmed
+--------------------------------
+Filtre à air FH13
+  1 x 3 200,00          3 200,00
+Ampoule H7 24V
+  2 x   350,00            700,00
+--------------------------------
+TOTAL TTC               3 900,00
+Espèces                 4 000,00
+Rendu                     100,00
+--------------------------------
+Facture sur demande avec ce ticket
+Retour sous 8 jours, emballage
+d'origine. Merci de votre visite.
+        ||| |||| || |||
+         TK-2026-08841
+```
+
+The barcode at the bottom lets the clerk scan the ticket for a return or a "facture sur ticket".
 
 ---
 
