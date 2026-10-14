@@ -4,8 +4,19 @@ A desktop application for managing a store that sells spare parts for European t
 **Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco**, plus
 component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi**.
 
-> Status: **specification phase**. No code yet. These documents describe what we
-> will build, how it will look, and in what order.
+> Status: **Stages 0 and 1 done** (foundations: login, users and rights, store settings,
+> audit journal, backups). Next: **Stage 2 — Articles & Stock**. See [CHANGELOG.md](CHANGELOG.md).
+
+## Run the application
+
+Requires the **.NET 10 SDK** on Windows.
+
+```
+dotnet run --project src/TruckParts.App
+```
+
+On first launch the app asks for the store name and creates the administrator account.
+Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](docs/12-architecture.md).
 
 ## Documents
 
@@ -22,6 +33,7 @@ component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, F
 | 9 | [docs/09-rayons-emplacements.md](docs/09-rayons-emplacements.md) | Rayons and storage locations: location codes, zones, store map, labels, put-away rules |
 | 10 | [docs/10-open-source-research.md](docs/10-open-source-research.md) | European open-source ERP/POS projects (Odoo, Dolibarr, Tryton, Axelor, metasfresh, iDempiere…), what we borrow, licences, build vs adopt |
 | 11 | [docs/11-editeur-factures.md](docs/11-editeur-factures.md) | Invoice editor: the owner designs the A4 facture alone (logo, name, title, shape, columns, texts) |
+| 12 | [docs/12-architecture.md](docs/12-architecture.md) | Stack (.NET 10, WPF, SQLite), projects, data folder, commands, coding conventions |
 
 **Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,
 designed by the owner.

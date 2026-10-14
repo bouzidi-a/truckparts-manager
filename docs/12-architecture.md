@@ -1,0 +1,80 @@
+# 12 — Architecture & conventions (Stage 0)
+
+Decisions taken at Stage 0. They apply to all later stages.
+
+## Stack
+
+| Choice | Value | Why |
+|--------|-------|-----|
+| Language / runtime | **C# on .NET 10 (LTS, supported until Nov. 2028)** | Long-term support, fast, native Windows |
+| Interface | **WPF** (Windows desktop) | Rich forms and grids, strong printing for A4 invoices and tickets |
+| Pattern | **MVVM** with CommunityToolkit.Mvvm | Screens stay thin; logic is testable |
+| Database | **SQLite** file (one PC) through **Entity Framework Core 10** | Zero installation; EF Core lets us move to PostgreSQL for several PCs later |
+| Tests | **xUnit**, run on a real temporary SQLite file | Same engine as production |
+
+## Projects
+
+```
+TruckParts.sln
+├── src/TruckParts.Domain     Entities, permissions, settings sections, Resultat (no dependencies)
+├── src/TruckParts.Data       EF Core DbContext, migrations, AppPaths, database initialiser
+├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering
+├── src/TruckParts.App        WPF application: windows, views, view models, themes
+└── tests/TruckParts.Tests    Unit tests of the services
+```
+
+Dependencies only go downwards: App → Services → Data → Domain. The services never reference WPF.
+
+## Where the data lives
+
+`%LOCALAPPDATA%\TruckPartsManager\`
+
+| Item | Path |
+|------|------|
+| Database | `truckparts.db` |
+| Automatic backups (default) | `Sauvegardes\truckparts_AAAA-MM-JJ_hh-mm-ss.db` |
+| Logo and images | `Images\` |
+| Error log | `Journaux\erreurs_AAAA-MM.log` |
+| Pending restore | `restauration_en_attente.db` (applied at next start) |
+
+For tests or trials, the environment variable `TRUCKPARTS_DATA_DIR` points the app to another folder.
+
+## Commands
+
+Build and run:
+```
+dotnet build TruckParts.sln
+dotnet run --project src/TruckParts.App
+```
+
+Run the tests:
+```
+dotnet test
+```
+
+Add a database migration after changing an entity (tool installed locally by `dotnet tool restore`):
+```
+dotnet tool run dotnet-ef migrations add NomDeLaMigration -p src/TruckParts.Data -s src/TruckParts.Data -o Migrations
+```
+Migrations are applied automatically when the app starts.
+
+## Conventions
+
+- **Language**: code identifiers and UI texts in **French** (the domain is French: facture, avoir, consigne…);
+  docs in English.
+- **Errors for the user**: services return `Resultat` (Ok / message in French); exceptions are only for bugs,
+  and are written to the error log.
+- **Rights**: every sensitive service method checks `SessionUtilisateur.Peut(permission)` itself,
+  even if the screen is hidden — the UI is never the only protection.
+- **Audit**: every sensitive change writes a line with `AuditService` (who, what, when, which PC).
+- **Passwords**: PBKDF2-SHA256, 600 000 iterations, random salt; never stored or logged in clear.
+- **Dates**: stored in UTC, shown in local time, French format (dd/MM/yyyy).
+- **Money (from Stage 2)**: `decimal` in C#. SQLite can't sum or sort `decimal` in SQL, so amounts will be
+  stored as integer **centimes** (`long`) through an EF value converter. Decide once, in Stage 2.
+- **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).
+- **Nothing validated is deleted**: users are deactivated, documents are cancelled by a correcting document.
+- **Git**: this repository commits as `bouzidi-a` (local git config). One commit per finished stage or feature.
+
+## Third-party packages
+
+See [LICENSES.md](../LICENSES.md). Only permissive licences (MIT, Apache-2.0, BSD) are allowed.

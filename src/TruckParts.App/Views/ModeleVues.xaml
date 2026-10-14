@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:TruckParts.App.ViewModels"
+                    xmlns:v="clr-namespace:TruckParts.App.Views">
+    <!-- Chaque type d'onglet (ViewModel) est affiché par sa vue. -->
+    <DataTemplate DataType="{x:Type vm:TableauDeBordViewModel}"><v:TableauDeBordView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ModuleAVenirViewModel}"><v:ModuleAVenirView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SocieteViewModel}"><v:SocieteView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FiscaliteViewModel}"><v:FiscaliteView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:UtilisateursViewModel}"><v:UtilisateursView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:RolesViewModel}"><v:RolesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:JournalAuditViewModel}"><v:JournalAuditView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SauvegardeViewModel}"><v:SauvegardeView/></DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,180 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Windows;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using TruckParts.App.Infrastructure;
+using TruckParts.App.ViewModels;
+using TruckParts.App.Views;
+using TruckParts.Data;
+using TruckParts.Domain.Entities;
+using TruckParts.Services;
+using TruckParts.Services.Securite;
+
+namespace TruckParts.App;
+
+public partial class App : Application
+{
+    private ServiceProvider? _services;
+    private FenetrePrincipale? _fenetrePrincipale;
+    private bool _deconnexionEnCours;
+
+    public static IServiceProvider Services => ((App)Current)._services
+        ?? throw new InvalidOperationException("Les services ne sont pas encore prêts.");
+
+    public App()
+    {
+        // Dates et nombres au format français (14/10/2026, 19,5) dans toute l'interface,
+        // même si Windows est installé en anglais. Fait ici, avant toute méthode async,
+        // pour que la culture s'applique à tout le fil d'interface.
+        var francais = CultureInfo.GetCultureInfo("fr-FR");
+        CultureInfo.DefaultThreadCurrentCulture = francais;
+        CultureInfo.DefaultThreadCurrentUICulture = francais;
+        CultureInfo.CurrentCulture = francais;
+        CultureInfo.CurrentUICulture = francais;
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(System.Windows.Markup.XmlLanguage.GetLanguage("fr-FR")));
+    }
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        DispatcherUnhandledException += (_, args) =>
+        {
+            JournalErreurs.Ecrire(args.Exception);
+            Dialogues.Erreur($"Une erreur inattendue s'est produite :\n{args.Exception.Message}\n\nLe détail est enregistré dans le journal des erreurs.");
+            args.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => JournalErreurs.Ecrire(args.ExceptionObject as Exception);
+        TaskScheduler.UnobservedTaskException += (_, args) => JournalErreurs.Ecrire(args.Exception);
+
+        bool restauree;
+        try
+        {
+            var chemins = AppPaths.ParDefaut();
+            JournalErreurs.Dossier = chemins.DossierJournaux;
+            restauree = SauvegardeService.AppliquerRestaurationEnAttente(chemins);
+            _services = ConfigurerServices(chemins);
+
+            var fabrique = _services.GetRequiredService<IDbContextFactory<TruckPartsDbContext>>();
+            await Task.Run(() =>
+            {
+                using var db = fabrique.CreateDbContext();
+                DatabaseInitializer.Initialiser(db);
+            });
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impossible d'ouvrir la base de données.\n\n{ex.Message}");
+            Shutdown(1);
+            return;
+        }
+
+        await _services.GetRequiredService<ThemeService>().ChargerPreferenceAsync();
+        if (restauree)
+            await _services.GetRequiredService<AuditService>().EnregistrerAsync(AuditActions.RestaurationAppliquee, "Sauvegarde");
+        _ = SauvegardeAuDemarrageAsync();
+
+        await AfficherConnexionAsync();
+    }
+
+    /// <summary>Relance l'application (utilisé après avoir programmé une restauration).</summary>
+    public static void Redemarrer()
+    {
+        if (Environment.ProcessPath is { } exe) Process.Start(exe);
+        Current.Shutdown();
+    }
+
+    private static ServiceProvider ConfigurerServices(AppPaths chemins)
+    {
+        var services = new ServiceCollection();
+        services.AddTruckPartsData(chemins);
+        services.AddTruckPartsServices();
+        services.AddSingleton<ThemeService>();
+
+        services.AddTransient<ShellViewModel>();
+        services.AddTransient<TableauDeBordViewModel>();
+        services.AddTransient<SocieteViewModel>();
+        services.AddTransient<FiscaliteViewModel>();
+        services.AddTransient<UtilisateursViewModel>();
+        services.AddTransient<RolesViewModel>();
+        services.AddTransient<JournalAuditViewModel>();
+        services.AddTransient<SauvegardeViewModel>();
+        return services.BuildServiceProvider();
+    }
+
+    private async Task SauvegardeAuDemarrageAsync()
+    {
+        try
+        {
+            await Services.GetRequiredService<SauvegardeService>().SauvegardeQuotidienneAsync();
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+        }
+    }
+
+    private async Task AfficherConnexionAsync()
+    {
+        var auth = Services.GetRequiredService<AuthService>();
+        var parametres = Services.GetRequiredService<ParametresService>();
+        var session = Services.GetRequiredService<SessionUtilisateur>();
+
+        bool connecte;
+        if (!await auth.ExisteUtilisateurAsync())
+        {
+            connecte = new PremierDemarrageWindow(new PremierDemarrageViewModel(auth, parametres)).ShowDialog() == true;
+        }
+        else
+        {
+            var connexion = new ConnexionViewModel(auth, parametres);
+            await connexion.ChargerAsync();
+            connecte = new ConnexionWindow(connexion).ShowDialog() == true;
+
+            if (connecte && connexion.DoitChangerMotDePasse)
+            {
+                var changer = new ChangerMotDePasseWindow(new ChangerMotDePasseViewModel(auth, obligatoire: true));
+                if (changer.ShowDialog() != true)
+                {
+                    await auth.DeconnecterAsync();
+                    await AfficherConnexionAsync();
+                    return;
+                }
+            }
+        }
+
+        if (!connecte || !session.EstConnecte)
+        {
+            Shutdown();
+            return;
+        }
+
+        var shell = Services.GetRequiredService<ShellViewModel>();
+        shell.DeconnexionDemandee += async (_, _) => await DeconnecterAsync();
+        shell.ChangementMotDePasseDemande += (_, _) =>
+            new ChangerMotDePasseWindow(new ChangerMotDePasseViewModel(auth, obligatoire: false)) { Owner = _fenetrePrincipale }.ShowDialog();
+
+        _fenetrePrincipale = new FenetrePrincipale(shell);
+        _fenetrePrincipale.Closed += async (_, _) =>
+        {
+            shell.Arreter();
+            if (_deconnexionEnCours) return;
+            await auth.DeconnecterAsync();
+            Shutdown();
+        };
+        _fenetrePrincipale.Show();
+        await shell.ChargerAsync();
+    }
+
+    private async Task DeconnecterAsync()
+    {
+        _deconnexionEnCours = true;
+        _fenetrePrincipale?.Close();
+        _fenetrePrincipale = null;
+        _deconnexionEnCours = false;
+        await Services.GetRequiredService<AuthService>().DeconnecterAsync();
+        await AfficherConnexionAsync();
+    }
+}

@@ -5,6 +5,14 @@ Durations are rough estimates for one developer working with AI assistance.
 
 ---
 
+## Status
+
+| Stage | Status |
+|-------|--------|
+| 0 — Decisions & setup | ✅ Done (2026-10-14) |
+| 1 — Foundation | ✅ Done (2026-10-14) — waiting for the owner's check in the store |
+| 2 — Articles & Stock | Next |
+
 ## Stage 0 — Decisions & setup (≈ 1 week)
 - Answer [07-open-questions.md](07-open-questions.md) (country/taxes, tech stack, single or multi-PC).
 - Choose stack, create repository, project structure, coding conventions.

@@ -1,0 +1,263 @@
+<Window x:Class="TruckParts.App.Views.FenetrePrincipale"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TruckParts Manager" Width="1280" Height="800" MinWidth="1024" MinHeight="640"
+        WindowState="Maximized" WindowStartupLocation="CenterScreen"
+        Style="{StaticResource FenetreStyle}">
+    <Window.InputBindings>
+        <KeyBinding Key="F2" Command="{Binding OuvrirParCodeCommand}" CommandParameter="vente-comptoir"/>
+        <KeyBinding Key="F3" Command="{Binding OuvrirParCodeCommand}" CommandParameter="articles"/>
+        <KeyBinding Key="F4" Command="{Binding OuvrirParCodeCommand}" CommandParameter="clients"/>
+        <KeyBinding Key="F5" Command="{Binding OuvrirParCodeCommand}" CommandParameter="fournisseurs"/>
+        <KeyBinding Key="W" Modifiers="Control" Command="{Binding FermerOngletActifCommand}"/>
+        <KeyBinding Key="F4" Modifiers="Control" Command="{Binding FermerOngletActifCommand}"/>
+    </Window.InputBindings>
+
+    <Window.Resources>
+        <Style x:Key="BoutonIcone" TargetType="Button" BasedOn="{StaticResource BoutonDiscret}">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontFamily" Value="{StaticResource Police.Icones}"/>
+            <Setter Property="FontSize" Value="15"/>
+        </Style>
+
+        <Style x:Key="EnTeteSection" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="10,12,10,4">
+                            <DockPanel>
+                                <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="&#xE70D;" FontSize="9"
+                                           FontFamily="{StaticResource Police.Icones}" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource B.TexteDiscret}"/>
+                                <TextBlock Text="{TemplateBinding Content}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource B.TexteDiscret}"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="Chevron" Property="Text" Value="&#xE76C;"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Onglets" TargetType="TabControl">
+            <!-- Sans cela, le style Windows par défaut impose un texte noir (illisible en thème sombre). -->
+            <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
+                                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                    <TabPanel IsItemsHost="True" Margin="6,6,6,0"/>
+                                </ScrollViewer>
+                            </Border>
+                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Onglet" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource B.TexteSecondaire}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Fond" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0"
+                                CornerRadius="5,5,0,0" Padding="12,5,4,5" Margin="0,0,2,-1">
+                            <ContentPresenter ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Survol}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Fond}"/>
+                                <Setter TargetName="Fond" Property="BorderBrush" Value="{DynamicResource B.Bordure}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+                                <Setter Property="Panel.ZIndex" Value="1"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- Barre du haut -->
+        <Border Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
+            <Grid Margin="14,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="216"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="32" Height="32" CornerRadius="5" Background="{DynamicResource B.Accent}">
+                        <TextBlock Text="&#xE804;" Style="{StaticResource Icone}" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource B.SurAccent}"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="TruckParts Manager" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding NomSociete}" FontSize="11" Foreground="{DynamicResource B.TexteSecondaire}"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Grid Grid.Column="1" MaxWidth="560" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0">
+                    <TextBox x:Name="ChampRecherche" Text="{Binding TexteRecherche, UpdateSourceTrigger=PropertyChanged}"
+                             Padding="32,5,8,5" ToolTip="Recherche globale (Ctrl+K)">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Return" Command="{Binding RechercherCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="13" Margin="11,0,0,0"
+                               Foreground="{DynamicResource B.TexteDiscret}" IsHitTestVisible="False"/>
+                    <TextBlock Text="Rechercher une pièce par référence OE, code, code-barres…   Ctrl+K" Margin="33,0,0,0"
+                               VerticalAlignment="Center" Foreground="{DynamicResource B.TexteDiscret}" IsHitTestVisible="False"
+                               Visibility="{Binding TexteRecherche, Converter={StaticResource SiVide}}"/>
+                </Grid>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding BasculerThemeCommand}" ToolTip="Thème clair / sombre">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource BoutonIcone}">
+                                <Setter Property="Content" Value="&#xE708;"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ThemeSombre}" Value="True">
+                                        <Setter Property="Content" Value="&#xE706;"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Border Width="1" Height="26" Margin="8,0" Background="{DynamicResource B.Bordure}"/>
+                    <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource B.AccentDoux}">
+                        <TextBlock Text="{Binding Initiales}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource B.AccentTexte}"/>
+                    </Border>
+                    <StackPanel Margin="8,0,6,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Utilisateur}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Role}" FontSize="11" Foreground="{DynamicResource B.TexteSecondaire}"/>
+                    </StackPanel>
+                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE72E;" ToolTip="Changer mon mot de passe"
+                            Command="{Binding ChangerMotDePasseCommand}"/>
+                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE7E8;" ToolTip="Se déconnecter"
+                            Command="{Binding DeconnecterCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="244"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Menu de gauche -->
+            <Border Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Sections}" Margin="8,6,8,12">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <ToggleButton Style="{StaticResource EnTeteSection}" Content="{Binding Titre}"
+                                                  IsChecked="{Binding EstOuverte}"
+                                                  Visibility="{Binding Titre, Converter={StaticResource SiRempli}}"/>
+                                    <ItemsControl ItemsSource="{Binding Modules}"
+                                                  Visibility="{Binding EstOuverte, Converter={StaticResource SiVrai}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource BoutonNavigation}" CommandParameter="{Binding}"
+                                                        Command="{Binding DataContext.OuvrirCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        ToolTip="{Binding Description}">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="26"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding Glyphe}" Style="{StaticResource Icone}" FontSize="14"/>
+                                                        <TextBlock x:Name="Libelle" Grid.Column="1" Text="{Binding Titre}"
+                                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        <Border Grid.Column="2" Style="{StaticResource Pastille}"
+                                                                Visibility="{Binding Badge, Converter={StaticResource SiRempli}}">
+                                                            <TextBlock Text="{Binding Badge}"/>
+                                                        </Border>
+                                                    </Grid>
+                                                </Button>
+                                                <DataTemplate.Triggers>
+                                                    <DataTrigger Binding="{Binding Disponible}" Value="False">
+                                                        <Setter TargetName="Libelle" Property="Foreground" Value="{DynamicResource B.TexteSecondaire}"/>
+                                                    </DataTrigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Onglets ouverts -->
+            <TabControl Grid.Column="1" Style="{StaticResource Onglets}" ItemContainerStyle="{StaticResource Onglet}"
+                        ItemsSource="{Binding Onglets}" SelectedItem="{Binding OngletActif}">
+                <TabControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Glyphe}" Style="{StaticResource Icone}" FontSize="12" Margin="0,0,7,0"/>
+                            <TextBlock Text="{Binding Titre}" VerticalAlignment="Center"/>
+                            <Button Content="&#xE711;" FontFamily="{StaticResource Police.Icones}" FontSize="9"
+                                    Style="{StaticResource BoutonDiscret}" Padding="5,3" MinHeight="0" Margin="8,0,0,0"
+                                    ToolTip="Fermer (Ctrl+W)" CommandParameter="{Binding}"
+                                    Command="{Binding DataContext.FermerOngletCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    Visibility="{Binding PeutFermer, Converter={StaticResource SiVrai}}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </TabControl.ItemTemplate>
+            </TabControl>
+        </Grid>
+
+        <!-- Barre d'état -->
+        <Border Grid.Row="2" Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,1,0,0">
+            <DockPanel Margin="12,0" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource B.TexteSecondaire}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Poste, StringFormat='Poste : {0}'}"/>
+                    <TextBlock Text="  ·  "/>
+                    <TextBlock Text="{Binding Version}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource B.Succes}" Margin="0,0,6,0"/>
+                    <TextBlock Text="Base de données : OK"/>
+                    <TextBlock Text="  ·  "/>
+                    <TextBlock Text="{Binding DerniereSauvegarde, StringFormat='Dernière sauvegarde : {0}'}"/>
+                    <TextBlock Text="  ·  " Visibility="{Binding MessageStatut, Converter={StaticResource SiRempli}}"/>
+                    <TextBlock Text="{Binding MessageStatut}" Foreground="{DynamicResource B.AccentTexte}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

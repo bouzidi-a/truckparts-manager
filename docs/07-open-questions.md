@@ -30,7 +30,8 @@
 14. **Single PC or several PCs** (counter + storeroom + office) on a local network?
 15. Interface **language**: French only, or French + Arabic?
 16. Printers: thermal ticket printer model? Barcode scanner?
-17. **Tech stack** — proposal (to confirm):
+17. ✅ **Tech stack** — decided at Stage 0: Option A, on **.NET 10** (see [12-architecture.md](12-architecture.md)).
+    Original proposal:
     - **Option A (recommended)**: C# / .NET 8 + WPF + SQLite (single PC) → PostgreSQL (multi-PC).
       Native Windows look, strong printing support, very fast grids.
     - **Option B**: Electron or Tauri + React + SQLite/PostgreSQL. Modern web look, easier

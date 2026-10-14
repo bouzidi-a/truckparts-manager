@@ -1,0 +1,25 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="B.Fond" Color="#F5F6F8"/>
+    <SolidColorBrush x:Key="B.Surface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B.SurfaceAlt" Color="#EEF0F3"/>
+    <SolidColorBrush x:Key="B.Champ" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B.Bordure" Color="#D5D9E0"/>
+    <SolidColorBrush x:Key="B.BordureForte" Color="#B8BEC8"/>
+    <SolidColorBrush x:Key="B.Texte" Color="#1C1F24"/>
+    <SolidColorBrush x:Key="B.TexteSecondaire" Color="#5A6270"/>
+    <SolidColorBrush x:Key="B.TexteDiscret" Color="#8A919C"/>
+    <SolidColorBrush x:Key="B.Accent" Color="#185FA5"/>
+    <SolidColorBrush x:Key="B.AccentSurvol" Color="#134D87"/>
+    <SolidColorBrush x:Key="B.SurAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="B.AccentDoux" Color="#E6F1FB"/>
+    <SolidColorBrush x:Key="B.AccentTexte" Color="#0C447C"/>
+    <SolidColorBrush x:Key="B.Danger" Color="#A32D2D"/>
+    <SolidColorBrush x:Key="B.DangerDoux" Color="#FCEBEB"/>
+    <SolidColorBrush x:Key="B.Succes" Color="#3B6D11"/>
+    <SolidColorBrush x:Key="B.SuccesDoux" Color="#EAF3DE"/>
+    <SolidColorBrush x:Key="B.Avertissement" Color="#854F0B"/>
+    <SolidColorBrush x:Key="B.AvertissementDoux" Color="#FAEEDA"/>
+    <SolidColorBrush x:Key="B.Survol" Color="#E4E8ED"/>
+    <SolidColorBrush x:Key="B.Selection" Color="#D6E4F3"/>
+</ResourceDictionary>

@@ -1,0 +1,47 @@
+namespace TruckParts.Domain.Entities;
+
+/// <summary>Paramètre de l'application : une clé et sa valeur (JSON pour les sections).</summary>
+public class Parametre
+{
+    public string Cle { get; set; } = "";
+    public string? Valeur { get; set; }
+}
+
+/// <summary>Ligne du journal d'audit : qui a fait quoi, quand, sur quel poste.</summary>
+public class JournalAudit
+{
+    public long Id { get; set; }
+    public DateTime DateUtc { get; set; }
+    public int? UtilisateurId { get; set; }
+    public string NomUtilisateur { get; set; } = "";
+    public string Action { get; set; } = "";
+    public string Entite { get; set; } = "";
+    public string? EntiteId { get; set; }
+    public string? Details { get; set; }
+    public string Poste { get; set; } = "";
+}
+
+/// <summary>Compteur de numérotation : un par type de document et par année (FA-2026-00001…).</summary>
+public class Compteur
+{
+    public string TypeDocument { get; set; } = "";
+    public int Annee { get; set; }
+    public int Dernier { get; set; }
+}
+
+public static class AuditActions
+{
+    public const string Connexion = "Connexion";
+    public const string EchecConnexion = "Échec de connexion";
+    public const string Deconnexion = "Déconnexion";
+    public const string PremierAdministrateur = "Création du premier administrateur";
+    public const string UtilisateurCree = "Utilisateur créé";
+    public const string UtilisateurModifie = "Utilisateur modifié";
+    public const string MotDePasseReinitialise = "Mot de passe réinitialisé";
+    public const string MotDePasseChange = "Mot de passe changé";
+    public const string RoleModifie = "Droits du rôle modifiés";
+    public const string ParametresModifies = "Paramètres modifiés";
+    public const string SauvegardeCreee = "Sauvegarde créée";
+    public const string RestaurationProgrammee = "Restauration programmée";
+    public const string RestaurationAppliquee = "Restauration appliquée";
+}

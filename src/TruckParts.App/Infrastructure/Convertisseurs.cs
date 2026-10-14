@@ -1,0 +1,95 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Media.Imaging;
+
+namespace TruckParts.App.Infrastructure;
+
+/// <summary>Vrai → Visible. Avec Inverse=True : vrai → Collapsed.</summary>
+public sealed class BooleenVersVisibilite : IValueConverter
+{
+    public bool Inverse { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        (value is true) ^ Inverse ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        (value is Visibility.Visible) ^ Inverse;
+}
+
+/// <summary>Null ou texte vide → Collapsed. Avec Inverse=True : visible seulement si vide.</summary>
+public sealed class VideVersMasque : IValueConverter
+{
+    public bool Inverse { get; set; }
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var vide = value is null || value is string s && string.IsNullOrWhiteSpace(s);
+        return vide ^ Inverse ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class Inverseur : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => value is not true;
+}
+
+/// <summary>Chemin d'image → image chargée en mémoire (le fichier n'est pas verrouillé).</summary>
+public sealed class CheminVersImage : IValueConverter
+{
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not string chemin || !File.Exists(chemin)) return null;
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+        image.UriSource = new Uri(chemin);
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Date UTC → date locale « jj/mm/aaaa hh:mm ».</summary>
+public sealed class DateUtcVersLocale : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        DateTime d => Formater(d),
+        _ => "—",
+    };
+
+    public static string Formater(DateTime utc) =>
+        DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.GetCultureInfo("fr-FR"));
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Taille en octets → « 245 Ko », « 1,2 Mo ».</summary>
+public sealed class TailleFichier : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var octets = value is long l ? l : 0;
+        var fr = CultureInfo.GetCultureInfo("fr-FR");
+        return octets switch
+        {
+            < 1024 => $"{octets} o",
+            < 1024 * 1024 => $"{(octets / 1024d).ToString("0", fr)} Ko",
+            _ => $"{(octets / 1024d / 1024d).ToString("0.0", fr)} Mo",
+        };
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

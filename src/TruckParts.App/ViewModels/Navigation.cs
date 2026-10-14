@@ -1,0 +1,104 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using TruckParts.Domain;
+
+namespace TruckParts.App.ViewModels;
+
+/// <summary>Un module du menu de gauche. Sans TypeViewModel, il s'ouvre en « bientôt disponible ».</summary>
+public sealed record ModuleDefinition(
+    string Code,
+    string Titre,
+    string Glyphe,
+    string Etape,
+    string Description,
+    Type? TypeViewModel = null,
+    string? Permission = null,
+    string? Raccourci = null)
+{
+    public bool Disponible => TypeViewModel is not null;
+    public string Badge => Disponible ? Raccourci ?? "" : $"Étape {Etape}";
+}
+
+public sealed partial class SectionNavigation(string titre, IReadOnlyList<ModuleDefinition> modules, bool ouverte) : ObservableObject
+{
+    public string Titre { get; } = titre;
+    public IReadOnlyList<ModuleDefinition> Modules { get; } = modules;
+
+    [ObservableProperty] private bool _estOuverte = ouverte;
+}
+
+/// <summary>Tous les modules prévus (docs/03-modules.md), avec l'étape où ils arrivent.</summary>
+public static class CatalogueModules
+{
+    public const string CodeTableauDeBord = "tableau-de-bord";
+
+    public static IReadOnlyList<(string Section, bool Ouverte, ModuleDefinition[] Modules)> Sections { get; } =
+    [
+        ("", true,
+        [
+            new(CodeTableauDeBord, "Tableau de bord", "", "1", "Vue d'ensemble du magasin.", typeof(TableauDeBordViewModel)),
+        ]),
+        ("Ventes", true,
+        [
+            new("vente-comptoir", "Vente en comptoir", "", "4",
+                "Vente rapide au comptoir : recherche par toutes les références, ticket, BL ou facture, encaissement.", Raccourci: "F2"),
+            new("devis", "Devis", "", "4", "Offres de prix avec date de validité, transformables en BL ou facture."),
+            new("proformas", "Factures proforma", "", "4", "Factures proforma sans valeur comptable, numérotation PF."),
+            new("bons-livraison", "Bons de livraison", "", "4", "BL chiffrés ou non chiffrés, signés par le client."),
+            new("factures", "Factures", "", "4", "Factures A4 (et récapitulatives), au modèle dessiné par le gérant."),
+            new("avoirs", "Avoirs / Retours", "", "4", "Retours clients et factures d'avoir."),
+            new("consignes", "Consignes", "", "4", "Pièces en échange standard : consigne encaissée et remboursée au retour de l'ancienne pièce."),
+        ]),
+        ("Achats", false,
+        [
+            new("commandes-fournisseurs", "Commandes fournisseurs", "", "5", "Bons de commande avec les références du fournisseur."),
+            new("receptions", "Réceptions", "", "5", "Réception des livraisons, frais d'approche, mise à jour du stock et du PMP."),
+            new("factures-fournisseurs", "Factures fournisseurs", "", "5", "Factures reçues et rapprochement avec les réceptions."),
+            new("retours-fournisseurs", "Retours fournisseurs", "", "5", "Pièces défectueuses et consignes renvoyées au fournisseur."),
+        ]),
+        ("Articles & Stock", false,
+        [
+            new("articles", "Articles", "", "2",
+                "Catalogue des pièces : références OE (Renault, MAN, Volvo…), équivalences, véhicules compatibles, prix et stock.", Raccourci: "F3"),
+            new("referentiels", "Familles, marques, véhicules", "", "2", "Familles de pièces, marques fabricants, marques et modèles de camions."),
+            new("mouvements", "Mouvements de stock", "", "2", "Historique de chaque entrée et sortie de stock."),
+            new("emplacements", "Emplacements / Plan", "", "2", "Rayons, allées, travées, niveaux, casiers et plan du magasin."),
+            new("etiquettes", "Étiquettes", "", "2", "Étiquettes articles et emplacements avec code-barres."),
+            new("reapprovisionnement", "Réapprovisionnement", "", "5", "Articles sous le stock minimum et commandes proposées."),
+            new("inventaire", "Inventaire", "", "6", "Comptage par allée avec scanner et ajustements."),
+        ]),
+        ("Tiers", true,
+        [
+            new("clients", "Clients", "", "3", "Fiches clients, parc de camions, plafond de crédit, relevés.", Raccourci: "F4"),
+            new("fournisseurs", "Fournisseurs", "", "3", "Fiches fournisseurs, articles fournis, soldes.", Raccourci: "F5"),
+        ]),
+        ("Trésorerie", false,
+        [
+            new("caisse", "Caisse", "", "4", "Ouverture, clôture et rapport Z de la caisse."),
+            new("reglements", "Règlements", "", "4", "Paiements clients et fournisseurs, chèques et échéances."),
+            new("depenses", "Dépenses", "", "4", "Loyer, électricité, transport, salaires…"),
+        ]),
+        ("Rapports", false,
+        [
+            new("rapports", "Rapports", "", "6", "Ventes, marges, stock dormant, créances, valeur du stock."),
+        ]),
+        ("Paramètres", true,
+        [
+            new("societe", "Société", "", "1", "Identité du magasin imprimée sur les factures.",
+                typeof(SocieteViewModel), Permissions.ParametresModifier),
+            new("fiscalite", "Fiscalité", "", "1", "Pays, devise et régime fiscal (Algérie, sans TVA).",
+                typeof(FiscaliteViewModel), Permissions.ParametresModifier),
+            new("utilisateurs", "Utilisateurs", "", "1", "Comptes des employés.",
+                typeof(UtilisateursViewModel), Permissions.UtilisateursGerer),
+            new("roles", "Rôles et droits", "", "1", "Ce que chaque rôle a le droit de faire.",
+                typeof(RolesViewModel), Permissions.UtilisateursGerer),
+            new("modeles", "Modèles de documents", "", "4",
+                "Éditeur de factures A4 : logo, nom, titre, forme, colonnes, textes (docs/11).", Permission: Permissions.ModelesModifier),
+            new("audit", "Journal d'audit", "", "1", "Qui a fait quoi, quand, sur quel poste.",
+                typeof(JournalAuditViewModel), Permissions.AuditConsulter),
+            new("sauvegarde", "Sauvegarde", "", "1", "Sauvegardes automatiques et restauration.",
+                typeof(SauvegardeViewModel), Permissions.SauvegardeGerer),
+        ]),
+    ];
+
+    public static IEnumerable<ModuleDefinition> Tous => Sections.SelectMany(s => s.Modules);
+}

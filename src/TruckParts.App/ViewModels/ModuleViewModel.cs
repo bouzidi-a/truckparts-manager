@@ -1,0 +1,73 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using TruckParts.App.Infrastructure;
+using TruckParts.Domain;
+
+namespace TruckParts.App.ViewModels;
+
+/// <summary>Base de chaque onglet : titre, message de retour (succès / erreur), chargement.</summary>
+public abstract partial class ModuleViewModel : ObservableObject
+{
+    public string Code { get; private set; } = "";
+    public string Titre { get; private set; } = "";
+    public string Glyphe { get; private set; } = "";
+    public virtual bool PeutFermer => true;
+
+    [ObservableProperty] private string? _message;
+    [ObservableProperty] private bool _messageEstErreur;
+    [ObservableProperty] private bool _occupe;
+
+    public void Initialiser(ModuleDefinition definition)
+    {
+        Code = definition.Code;
+        Titre = definition.Titre;
+        Glyphe = definition.Glyphe;
+    }
+
+    public virtual Task ChargerAsync() => Task.CompletedTask;
+
+    /// <summary>Charge l'onglet sans jamais laisser une erreur faire planter l'application.</summary>
+    public Task ChargerEnSecuriteAsync() => ExecuterAsync(ChargerAsync);
+
+    protected void Succes(string message)
+    {
+        MessageEstErreur = false;
+        Message = message;
+    }
+
+    protected void Erreur(string message)
+    {
+        MessageEstErreur = true;
+        Message = message;
+    }
+
+    protected bool Verifier(Resultat resultat, string messageSucces)
+    {
+        if (resultat.Ok) Succes(messageSucces);
+        else Erreur(resultat.Erreur ?? "L'opération a échoué.");
+        return resultat.Ok;
+    }
+
+    protected async Task ExecuterAsync(Func<Task> action)
+    {
+        Occupe = true;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Erreur($"Erreur : {ex.Message}");
+        }
+        finally
+        {
+            Occupe = false;
+        }
+    }
+}
+
+/// <summary>Module prévu mais pas encore construit : explique ce qu'il fera et à quelle étape.</summary>
+public sealed class ModuleAVenirViewModel(ModuleDefinition definition) : ModuleViewModel
+{
+    public ModuleDefinition Definition { get; } = definition;
+}
