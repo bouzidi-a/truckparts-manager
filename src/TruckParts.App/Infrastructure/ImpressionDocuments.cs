@@ -135,6 +135,7 @@ public static class ImpressionDocuments
             doc.Blocks.Add(LigneDouble("+ Espèces encaissées", Nombre(z.EspecesEncaissees, 2), 9));
             doc.Blocks.Add(LigneDouble("− Espèces rendues", Nombre(z.EspecesRemboursees, 2), 9));
             doc.Blocks.Add(LigneDouble("− Dépenses en espèces", Nombre(z.DepensesEspeces, 2), 9));
+            if (z.FournisseursEspeces != 0) doc.Blocks.Add(LigneDouble("− Payé aux fournisseurs", Nombre(z.FournisseursEspeces, 2), 9));
             doc.Blocks.Add(LigneDouble("Espèces attendues", Nombre(z.Attendu, 2), 10, FontWeights.Bold));
             if (z.Session.Compte is { } compte)
             {

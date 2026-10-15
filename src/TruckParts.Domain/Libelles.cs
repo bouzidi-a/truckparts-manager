@@ -53,6 +53,7 @@ public static class Libelles
         TypeMouvement.Inventaire => "Inventaire",
         TypeMouvement.Casse => "Casse",
         TypeMouvement.Transfert => "Transfert",
+        TypeMouvement.Sortie => "Sortie",
         _ => type.ToString(),
     };
 

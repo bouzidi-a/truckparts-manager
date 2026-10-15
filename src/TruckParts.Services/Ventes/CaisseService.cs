@@ -23,7 +23,8 @@ public sealed record TotalParMode(ModePaiement Mode, decimal Encaisse, decimal R
 /// <summary>Rapport de clôture de caisse (Z) : docs/08 §3.16.</summary>
 public sealed record RapportZ(
     SessionCaisseResume Session, IReadOnlyList<TotalParMode> ParMode, decimal EspecesEncaissees, decimal EspecesRemboursees,
-    decimal DepensesEspeces, decimal Attendu, int NombreVentes, decimal ChiffreAffaires, IReadOnlyList<DepenseResume> Depenses);
+    decimal DepensesEspeces, decimal Attendu, int NombreVentes, decimal ChiffreAffaires, IReadOnlyList<DepenseResume> Depenses,
+    decimal FournisseursEspeces = 0);
 
 public sealed record DepenseResume(int Id, DateTime DateUtc, string Categorie, decimal Montant, ModePaiement Mode, string? Note, string NomUtilisateur)
 {
@@ -168,9 +169,13 @@ public sealed class CaisseService(
         var especesIn = parMode.Where(p => p.Mode == ModePaiement.Especes).Sum(p => p.Encaisse);
         var especesOut = parMode.Where(p => p.Mode == ModePaiement.Especes).Sum(p => p.Rembourse);
         var depensesEspeces = depenses.Where(d => d.Mode == ModePaiement.Especes).Sum(d => d.Montant);
-        var attendu = s.FondInitial + especesIn - especesOut - depensesEspeces;
+        // Espèces payées aux fournisseurs (moins leurs remboursements) pendant cette caisse (étape 5).
+        var fournisseurs = await db.ReglementsFournisseurs.AsNoTracking().Where(r => r.SessionCaisseId == s.Id && r.Mode == ModePaiement.Especes)
+            .Select(r => new { r.Sens, r.Montant }).ToListAsync();
+        var fournisseursEspeces = fournisseurs.Sum(r => r.Sens * r.Montant);
+        var attendu = s.FondInitial + especesIn - especesOut - depensesEspeces - fournisseursEspeces;
         return new RapportZ(Resume(s), parMode, especesIn, especesOut, depensesEspeces, attendu,
-            ventes.Count(v => v.SensSolde > 0), ventes.Sum(v => v.SensSolde * v.NetAPayer), depenses);
+            ventes.Count(v => v.SensSolde > 0), ventes.Sum(v => v.SensSolde * v.NetAPayer), depenses, fournisseursEspeces);
     }
 
     private static SessionCaisseResume Resume(SessionCaisse s) =>

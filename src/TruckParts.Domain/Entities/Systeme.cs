@@ -74,4 +74,8 @@ public static class AuditActions
     public const string ModeleModifie = "Modèle d'impression modifié";
     public const string ModeleSupprime = "Modèle d'impression supprimé";
     public const string ModeleImporte = "Modèle d'impression importé";
+    public const string AchatValide = "Document d'achat validé";
+    public const string CommandeCloturee = "Commande fournisseur clôturée";
+    public const string ReglementFournisseur = "Règlement fournisseur";
+    public const string BonSortie = "Bon de sortie";
 }

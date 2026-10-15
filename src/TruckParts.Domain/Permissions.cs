@@ -24,6 +24,9 @@ public static class Permissions
     public const string VentesVendre = "ventes.vendre";
     public const string RembourserEspeces = "ventes.rembourser_especes";
     public const string DepensesSaisir = "caisse.depenses";
+    public const string AchatsGerer = "achats.gerer";
+    public const string AchatsPayer = "achats.payer";
+    public const string StockSortie = "stock.sortie";
 
     public static IReadOnlyList<PermissionInfo> Toutes { get; } =
     [
@@ -39,7 +42,10 @@ public static class Permissions
         new(VentesVendre, "Vendre : tickets, devis, BL, factures, encaissements", "Ventes"),
         new(RembourserEspeces, "Rembourser un client en espèces (avoir, consigne)", "Ventes"),
         new(DepensesSaisir, "Saisir les dépenses du magasin", "Caisse"),
+        new(AchatsGerer, "Commandes, réceptions, factures et retours fournisseurs", "Achats"),
+        new(AchatsPayer, "Payer les fournisseurs", "Achats"),
         new(StockAjuster, "Ajuster le stock (casse, inventaire)", "Stock"),
+        new(StockSortie, "Faire des bons de sortie (casse, perte, usage interne)", "Stock"),
         new(ArticlesGerer, "Créer et modifier les articles, familles, marques et emplacements", "Stock"),
         new(ArticlesImporter, "Importer des articles depuis Excel", "Stock"),
         new(TiersGerer, "Créer et modifier les clients et fournisseurs", "Tiers"),
@@ -52,7 +58,7 @@ public static class Permissions
         RoleCodes.Admin => Toutes.Select(p => p.Code).ToList(),
         RoleCodes.Gerant => Toutes.Select(p => p.Code).Where(c => c != UtilisateursGerer).ToList(),
         RoleCodes.Vendeur => [TiersGerer, VentesVendre],
-        RoleCodes.Magasinier => [StockAjuster, ArticlesGerer, TiersGerer],
+        RoleCodes.Magasinier => [StockAjuster, ArticlesGerer, TiersGerer, AchatsGerer],
         _ => [],
     };
 }

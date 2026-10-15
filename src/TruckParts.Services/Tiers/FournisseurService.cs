@@ -83,12 +83,15 @@ public sealed class FournisseurService(
                 .Select(f => f.Id);
             requete = requete.Where(f => idsNom.Contains(f.Id) || idsAutres.Contains(f.Id));
         }
-        return await requete
+        var liste = await requete
             .OrderBy(f => f.NomRecherche)
             .Take(filtre.Maximum)
             .Select(f => new FournisseurResume(f.Id, f.Code, f.Nom, f.Telephone, f.Ville, f.Pays, f.EstImport, f.Devise, f.Actif,
                 f.SoldeInitial, db.ArticleFournisseurs.Count(af => af.FournisseurId == f.Id)))
             .ToListAsync();
+        // Solde réel (étape 5) : réceptions, retours et règlements compris.
+        var soldes = await Achats.ComptesFournisseurs.SoldesAsync(db, liste.Select(f => f.Id).ToList());
+        return liste.Select(f => f with { Solde = soldes.GetValueOrDefault(f.Id, f.Solde) }).ToList();
     }
 
     public async Task<FournisseurFiche?> LireAsync(int id)
@@ -96,12 +99,13 @@ public sealed class FournisseurService(
         await using var db = await fabrique.CreateDbContextAsync();
         var f = await db.Fournisseurs.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id);
         if (f is null) return null;
+        var solde = await Achats.ComptesFournisseurs.SoldeAsync(db, f.Id);
         return new FournisseurFiche
         {
             Id = f.Id, Code = f.Code, Nom = f.Nom, Contact = f.Contact, Telephone = f.Telephone, Telephone2 = f.Telephone2,
             Email = f.Email, Adresse = f.Adresse, Ville = f.Ville, Pays = f.Pays, EstImport = f.EstImport, Devise = f.Devise,
             DelaiLivraisonJours = f.DelaiLivraisonJours, ConditionsPaiement = f.ConditionsPaiement, Rc = f.Rc, Nif = f.Nif,
-            Nis = f.Nis, Ai = f.Ai, Rib = f.Rib, SoldeInitial = f.SoldeInitial, Solde = f.SoldeInitial, Notes = f.Notes,
+            Nis = f.Nis, Ai = f.Ai, Rib = f.Rib, SoldeInitial = f.SoldeInitial, Solde = solde, Notes = f.Notes,
             Actif = f.Actif, CreeLeUtc = f.CreeLeUtc, ModifieLeUtc = f.ModifieLeUtc,
         };
     }

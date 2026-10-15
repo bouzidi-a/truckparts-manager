@@ -43,6 +43,12 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<ModeleDocument> ModelesDocuments => Set<ModeleDocument>();
     public DbSet<ModeleVersion> ModelesVersions => Set<ModeleVersion>();
 
+    public DbSet<DocumentAchat> DocumentsAchats => Set<DocumentAchat>();
+    public DbSet<LigneAchat> LignesAchats => Set<LigneAchat>();
+    public DbSet<FraisApproche> FraisApproche => Set<FraisApproche>();
+    public DbSet<ReglementFournisseur> ReglementsFournisseurs => Set<ReglementFournisseur>();
+    public DbSet<AffectationReglementFournisseur> AffectationsReglementsFournisseurs => Set<AffectationReglementFournisseur>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -58,6 +64,10 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<ModePaiement>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<StatutConsigne>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<Domain.Impression.TypeModele>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeAchat>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<StatutAchat>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeFrais>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<RepartitionFrais>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -118,6 +128,74 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerTiers(modelBuilder);
         ConfigurerVentes(modelBuilder);
         ConfigurerModeles(modelBuilder);
+        ConfigurerAchats(modelBuilder);
+    }
+
+    private static void ConfigurerAchats(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DocumentAchat>(e =>
+        {
+            e.ToTable("DocumentsAchats");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => new { x.Type, x.Statut, x.DateUtc });
+            e.HasIndex(x => new { x.FournisseurId, x.Statut });
+            e.Property(x => x.FournisseurNom).HasMaxLength(150);
+            e.Property(x => x.ReferenceFournisseur).HasMaxLength(60);
+            e.Property(x => x.Devise).HasMaxLength(10);
+            // Taux de change à 4 décimales (ex. 147,2350 DA pour 1 EUR) : en dix-millièmes.
+            e.Property(x => x.TauxChange).HasConversion(v => (long)Math.Round(v * 10_000m), v => v / 10_000m);
+            e.Property(x => x.Motif).HasMaxLength(200);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne(x => x.Fournisseur).WithMany().HasForeignKey(x => x.FournisseurId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<DocumentAchat>().WithMany().HasForeignKey(x => x.CommandeId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<DocumentAchat>().WithMany().HasForeignKey(x => x.FactureId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ModeleVersion>().WithMany().HasForeignKey(x => x.ModeleVersionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Frais).WithOne().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LigneAchat>(e =>
+        {
+            e.ToTable("LignesAchats");
+            e.Property(x => x.Code).HasMaxLength(40);
+            e.Property(x => x.Designation).HasMaxLength(200);
+            e.Property(x => x.ReferenceFournisseur).HasMaxLength(60);
+            e.Property(x => x.Emplacement).HasMaxLength(40);
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.Property(x => x.PoidsUnitaireKg).HasConversion<MilliemesConverter>();
+            e.HasIndex(x => x.ArticleId);
+            e.HasIndex(x => x.LigneCommandeId);
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<FraisApproche>(e =>
+        {
+            e.ToTable("FraisApproche");
+            e.Property(x => x.Libelle).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<ReglementFournisseur>(e =>
+        {
+            e.ToTable("ReglementsFournisseurs");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => new { x.FournisseurId, x.DateUtc });
+            e.Property(x => x.NumeroCheque).HasMaxLength(40);
+            e.Property(x => x.Banque).HasMaxLength(80);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasOne(x => x.Fournisseur).WithMany().HasForeignKey(x => x.FournisseurId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<SessionCaisse>().WithMany().HasForeignKey(x => x.SessionCaisseId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Affectations).WithOne().HasForeignKey(x => x.ReglementId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AffectationReglementFournisseur>(e =>
+        {
+            e.ToTable("AffectationsReglementsFournisseurs");
+            e.HasOne(x => x.Document).WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerModeles(ModelBuilder modelBuilder)

@@ -78,6 +78,9 @@ public enum TypeMouvement
     Inventaire,
     Casse,
     Transfert,
+
+    /// <summary>Bon de sortie : perte, usage interne, échantillon (la casse a son propre type).</summary>
+    Sortie,
 }
 
 /// <summary>Toute entrée ou sortie de stock (le stock ne change jamais sans mouvement).</summary>

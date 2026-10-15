@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TruckParts.Data;
+using TruckParts.Services.Achats;
 using TruckParts.Services;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Etiquettes;
@@ -58,6 +59,8 @@ public sealed class BaseDeTest : IDisposable
         Reglements = new ReglementService(Fabrique_, Session, Audit, Horloge);
         Caisse = new CaisseService(Fabrique_, Session, Audit, Horloge);
         Modeles = new ModeleService(Fabrique_, Session, Audit, Parametres, Chemins, Horloge);
+        Achats = new AchatService(Fabrique_, Session, Audit, Horloge);
+        ReglementsFournisseurs = new ReglementFournisseurService(Fabrique_, Session, Audit, Horloge);
     }
 
     public string Dossier { get; }
@@ -85,6 +88,8 @@ public sealed class BaseDeTest : IDisposable
     public ReglementService Reglements { get; }
     public CaisseService Caisse { get; }
     public ModeleService Modeles { get; }
+    public AchatService Achats { get; }
+    public ReglementFournisseurService ReglementsFournisseurs { get; }
 
     public TruckPartsDbContext Db() => Fabrique_.CreateDbContext();
 

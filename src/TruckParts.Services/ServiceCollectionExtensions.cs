@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TruckParts.Services.Achats;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Etiquettes;
 using TruckParts.Services.Impression;
@@ -35,6 +36,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ReglementService>();
         services.AddSingleton<CaisseService>();
         services.AddSingleton<ModeleService>();
+        services.AddSingleton<AchatService>();
+        services.AddSingleton<ReglementFournisseurService>();
         return services;
     }
 }
