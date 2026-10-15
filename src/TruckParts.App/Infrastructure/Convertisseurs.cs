@@ -93,3 +93,53 @@ public sealed class TailleFichier : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>
+/// Nombre ↔ texte français avec espaces simples : « 2 400,50 » (montants, paramètre « 2 ») ou « 12,5 » (quantités, « 3 »).
+/// À la saisie, accepte aussi « 2400.5 », « 2.400,50 » ou « 2 400 DA ». Un champ vide donne null (ou 0 si non nullable).
+/// </summary>
+public sealed class NombreFrancais : IValueConverter
+{
+    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = " " };
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not decimal d) return "";
+        return parameter as string == "2" ? d.ToString("#,0.00", Format) : d.ToString("#,0.###", Format);
+    }
+
+    public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var texte = value as string;
+        if (string.IsNullOrWhiteSpace(texte))
+            return Nullable.GetUnderlyingType(targetType) is not null ? null : 0m;
+        return TruckParts.Services.Catalogue.ImportArticlesService.LireNombre(texte) is { } d ? d : DependencyProperty.UnsetValue;
+    }
+}
+
+/// <summary>
+/// Millimètres, points, opacité… (double) ↔ texte : « 12,5 » ou « 12.5 » acceptés. Vide → null pour un double? (ex. haut du
+/// tableau sur les pages suivantes), sinon la saisie est refusée.
+/// </summary>
+public sealed class NombreDecimal : IValueConverter
+{
+    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = "," };
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        double d => d.ToString("0.##", Format),
+        int i => i.ToString(CultureInfo.InvariantCulture),
+        _ => "",
+    };
+
+    public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var texte = (value as string)?.Trim().Replace(" ", "").Replace(',', '.');
+        var nullable = Nullable.GetUnderlyingType(targetType) is not null;
+        if (string.IsNullOrEmpty(texte)) return nullable ? null : DependencyProperty.UnsetValue;
+        if (texte is "-" or "." or "-.") return DependencyProperty.UnsetValue;
+        var entier = (Nullable.GetUnderlyingType(targetType) ?? targetType) == typeof(int);
+        if (entier) return int.TryParse(texte, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : DependencyProperty.UnsetValue;
+        return double.TryParse(texte, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : DependencyProperty.UnsetValue;
+    }
+}

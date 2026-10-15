@@ -18,7 +18,9 @@ Decisions taken at Stage 0. They apply to all later stages.
 TruckParts.sln
 ├── src/TruckParts.Domain     Entities, permissions, settings sections, Resultat (no dependencies)
 ├── src/TruckParts.Data       EF Core DbContext, migrations, AppPaths, database initialiser
-├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering
+├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering,
+│                              catalogue (articles, référentiels, Excel import), stock, emplacements, labels,
+│                              tiers (clients, fournisseurs, tarifs par type, Excel import)
 ├── src/TruckParts.App        WPF application: windows, views, view models, themes
 └── tests/TruckParts.Tests    Unit tests of the services
 ```
@@ -69,8 +71,30 @@ Migrations are applied automatically when the app starts.
 - **Audit**: every sensitive change writes a line with `AuditService` (who, what, when, which PC).
 - **Passwords**: PBKDF2-SHA256, 600 000 iterations, random salt; never stored or logged in clear.
 - **Dates**: stored in UTC, shown in local time, French format (dd/MM/yyyy).
-- **Money (from Stage 2)**: `decimal` in C#. SQLite can't sum or sort `decimal` in SQL, so amounts will be
-  stored as integer **centimes** (`long`) through an EF value converter. Decide once, in Stage 2.
+- **Money (decided in Stage 2)**: `decimal` in C#, stored as integer **centimes** (`long`) by `CentimesConverter`,
+  applied to every `decimal` property by convention (so SQLite sums and sorts exactly). Rounding: nearest centime,
+  0.005 → 0.01. **Quantities and weights** are also `decimal`, stored as integer **thousandths** (`MilliemesConverter`,
+  3 decimals: 1.5 L of oil) — set per property in `TruckPartsDbContext`.
+- **Enums** (état, type de référence, zone, mouvement) are stored as their name (text), readable in the database.
+- **Search**: `Normalisation.Reference` (letters and digits only, uppercase, no accents) is stored next to every code
+  and reference number (`CodeNormalise`, `NumeroNormalise`, indexed); désignations are stored uppercase without accents.
+- **Excel imports** share `Excel/LecteurExcel` (header row detection with synonyms, number parsing, template).
+- **Balances (from Stage 3)**: clients and suppliers carry a `SoldeInitial`; the displayed balance is the
+  opening balance until documents and payments are added (Stage 4 for clients, Stage 5 for suppliers).
+- **Sales (Stage 4)**: one `Document` table for all sale documents; `SensSolde` (+1 sale, −1 avoir / consigne
+  return, 0 offers and invoices of tickets/BL) and `MouvementeStock` say what a validated document did. Validation
+  runs in one transaction and takes its number there (`NumerotationService.PrendreAsync`), so a refused sale never
+  consumes a number. Client balance = opening balance + Σ(SensSolde × net) − Σ(payment direction × amount),
+  computed in memory (`ComptesClients`). Tickets, receipts and Z reports (80 mm) use WPF `FlowDocument` in
+  `ImpressionDocuments`.
+- **A4 printing (Stage 4b)**: templates (`ModeleDocument`, one `ModeleVersion` per save, content = `ModeleContenu` in
+  JSON, enums as text). `MiseEnPage.Composer` (Services, no WPF) turns a template + `DonneesImpression` into pages of
+  positioned shapes in mm (`FormeTexte`, `FormeRectangle`, `FormeTrait`, `FormeImage`, `FormeCode`); `RenduModele`
+  (App) draws those shapes for the editor, the preview and the printer, so all three are identical. A document keeps
+  `ModeleVersionId` from its first print; reprints use it. Template images live in the `Images` folder (file name in
+  the element) — no separate `ImageModele` table.
+- **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
+  with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).
 - **Nothing validated is deleted**: users are deactivated, documents are cancelled by a correcting document.
 - **Git**: this repository commits as `bouzidi-a` (local git config). One commit per finished stage or feature.

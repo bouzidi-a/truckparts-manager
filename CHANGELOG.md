@@ -1,5 +1,137 @@
 # Changelog
 
+## Unreleased
+
+- **One-click update** (`MettreAJour.cmd` + `MettreAJour.ps1`): gets the latest version from GitHub, or from a
+  `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
+  and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
+
+## 0.5.0 — Stage 4b: Éditeur de factures complet (2026-10-15)
+
+- **Éditeur de modèles A4** (Paramètres › Modèles de documents): a real A4 page with rulers in mm, grid, 1 mm snapping
+  (Alt = free) and margins shown. Add **texts, title, logo, images** (cachet, signature…), **frames, circles, lines**,
+  the **lines table**, the **totals**, **QR codes and barcodes** of the document number. Move with the mouse or the
+  arrows (1 mm, Shift 5 mm, Ctrl 0.1 mm), resize with the handles, Ctrl+click to select several; **align**
+  (left / centre / right / top / middle / bottom — one element aligns on the page margins), **distribute**, same width,
+  **layers** (order, show / hide, lock), duplicate (Ctrl+D), delete, **undo / redo** (Ctrl+Z / Ctrl+Y), Ctrl+S to save.
+- **Properties** of each element: position and size in mm, rotation 0/90°, shown on all pages / first / last /
+  following pages, « only if » (e.g. only with prices, only if a logo is chosen), font, size, bold / italic /
+  underline, colours, alignment, **right-to-left (Arabic)**, frame, background, rounded corners, transparency,
+  « one line, shrunk if too long ». Table: columns in any order, renamed, width, alignment, shown only if…, row and
+  header heights, header colours, lines or grid, alternate rows, maximum lines per page, top on following pages,
+  **« À reporter » / « Report »** subtotals, text of the consigne line. Totals: each line renamed, hidden if zero,
+  highlighted.
+- **Variables** ({client.nom}, {magasin.nif}, {total.lettres}, {page}/{pages}…) with a **picker** — no braces to
+  type; `[Tél. {magasin.tel}]` prints only when the phone is filled in; empty lines disappear.
+- **Several pages**: the table continues automatically; header elements on every page, client block on the first,
+  totals and signatures on the last. **Pre-printed paper** mode (letterhead elements and background shown, not
+  printed), **background image** (scanned letterhead), **watermark** (DUPLICATA added on reprints).
+- **Templates**: several per document (Facture, BL, Devis, Proforma, Avoir, **Relevé de compte**), one by default,
+  **starter gallery** Classique / Moderne / Compact with a colour, duplicate, rename, delete (never the last), back to
+  the original design, **export / import** of a `.tpmodele` file with its images. The first use creates one template
+  per document from the Stage 4 settings, so the invoice keeps its look.
+- **Versions**: each save makes a new version; a document remembers the version of its first print and **reprints
+  identically** (with DUPLICATA); the preview offers « current template » and the other templates. Version history
+  with « restore this version ». Every change is in the audit journal (right « modeles.modifier »).
+- **Checks, never blocking**: missing RC, NIF, NIS, AI, store name or address, number, date, client, amount in words,
+  table columns or net total on an invoice / avoir (with **Afficher** to fix), element outside the margins, text under
+  7 pt, table too narrow or too low, blurry logo, unknown variable.
+- **Printing**: one engine for the editor, the preview and the printer (what you see is what prints); preview with
+  template choice, Print and **Save as PDF**; **printer calibration** (X / Y shift in mm) with a test page.
+- **Ticket 80 mm**: simple editor — logo, lines under the store name, address, phone, NIF, clerk, client, article
+  code, titles and bottom text, with a live preview.
+- Not yet: amount in words in Arabic, default template per client, Bon de commande (Stage 5).
+- 173 automated tests (30 new).
+
+## 0.4.0 — Stage 4: Vente en comptoir & documents de vente (2026-10-15)
+
+- **Vente en comptoir** (F2): client (Client comptoir by default, F4 to search by name, phone, registration…,
+  balance and credit limit shown), optional truck of the client with "compatible parts only"; search box always
+  ready — scan or type then Enter adds the line (`3*F1` adds 3); price from the client's price level and discount;
+  quantity, price and discount editable; stock left; red line if under cost; consigne per exchange part with
+  "old part returned" box. Totals, **Net à payer**. **Encaissement (F9)**: cash with change, cheque (number,
+  bank, date), transfer, card, mixed, or on credit. **En attente (F8)** and resume. Also makes devis, proformas,
+  BL (with or without prices) and factures.
+- **Rules**: numbering without gaps per type and year (TK, DV, PF, BL, FA, AV, RCS, RG, Z) taken at validation;
+  stock out on tickets, BL and direct factures; client balance; credit limit and blocked client (override with
+  « credit.depasser », audited); price under cost (« ventes.sous_cout », audited); cash needs an open cash register;
+  Client comptoir always pays at once.
+- **Documents** screens (Tickets, Devis, Proformas, BL, Factures, Avoirs): search, detail, print/reprint
+  (**DUPLICATA** after the first print), convert devis/proforma → facture / BL / ticket, **facture sur ticket**
+  and **facture récapitulative** of several BL (no double stock or balance), **avoir / retour** by line
+  (back to shelf or quarantine if defective; refund in cash needs the new right « ventes.rembourser_especes »),
+  cancel a devis.
+- **Consignes**: open consignes, return of the old part with the amount given back (all, part, or lost).
+- **Règlements**: pay one or several documents (partial allowed, oldest first by default), cheques with due date,
+  printed **receipt**; **relevé de compte** with opening balance and aging (0–30, 31–60, 61–90, > 90 days), printable.
+- **Caisse**: open with a float, close by counting cash → expected, counted, difference; **rapport Z** printed;
+  history. **Dépenses** (new right « caisse.depenses »).
+- **Printing**: invoices, BL, devis, proformas and avoirs on A4 in 3 starter designs (Classique, Moderne, Compact)
+  with logo, store identifiers (RC, NIF, NIS, AI, RIB), client block, lines, totals, **amount in words**
+  (« Arrêtée la présente facture à la somme de … dinars algériens »), signatures and texts; tickets, receipts and
+  Z reports on 80 mm. **Modèles de documents** (first invoice editor): design, colour, font, logo place, titles,
+  columns and their names, texts, printers for A4 and tickets, what to do after a sale (preview / print directly /
+  nothing), with a live preview.
+- New rights: « ventes.vendre » (given to Vendeur and Gérant), « ventes.rembourser_especes », « caisse.depenses ».
+- 143 automated tests (31 new).
+
+## 0.3.0 — Stage 3: Clients & Fournisseurs (2026-10-14)
+
+- **Clients** (F4): search by name (any word order, accents ignored), phone (with or without spaces),
+  registration number of one of the client's trucks, code or NIF; filters by type, blocked, with a balance.
+- **Fiche client** in its own tab: Identité (type Particulier / Garage / Transporteur / Revendeur, name,
+  contact, phones, address, wilaya, RC, NIF, NIS, AI, notes), Conditions (price level, discount, credit limit,
+  payment delay, blocked, **opening balance**), Parc véhicules (model, registration, VIN, fleet number, year,
+  engine), Favoris (parts the client buys often, at the client's price), Situation (balance and credit limit).
+  Automatic code `CLI-00001` if empty. A built-in **« Client comptoir »** for anonymous cash sales
+  (cannot be deactivated or blocked).
+- **Tarifs par type de client**: default price level and discount per client type, applied to new clients.
+  Price for a client = his price level (falls back to prix détail if empty) minus his discount.
+- **Fournisseurs** (F5) and **fiche fournisseur**: identity, local / import, currency, delivery delay, payment
+  terms, RC/NIF/NIS/AI/RIB, opening balance (what the store owes), **articles fournis** with the supplier's
+  reference, last price, delay and one preferred supplier per article. The fiche article now lists its
+  suppliers, and the article search also finds a part by a **supplier's reference**.
+- **Import Excel** of clients or suppliers with their opening balances: template, flexible column names
+  (« Raison sociale », « Tél », « Wilaya », « Solde »…), preview with errors and the total of balances,
+  known clients found by code or, without a code, by name (no duplicates on re-import).
+- Rights: new « tiers.gerer » (create / edit clients and suppliers — given to Gérant, Vendeur and Magasinier)
+  and « tiers.conditions » (conditions, opening balances, tarifs, import — Gérant). Changes to conditions and
+  opening balances are written separately to the audit journal.
+- Excel reading shared between all imports. 112 automated tests (18 new).
+
+## 0.2.0 — Stage 2: Articles & Stock (2026-10-14)
+
+- **Articles** (F3): one search box for code, désignation, **all references** (OE, aftermarket, supplier, old)
+  and barcode. Numbers match with or without spaces, dots, dashes and slashes (`51.05501-7174` = `51055017174`),
+  anywhere in the number; words of the désignation in any order, accents ignored. Exact matches come first.
+  Filters: famille (with its sous-familles), truck brand, truck model, in stock only, deactivated articles.
+  The result shows stock (red at 0, orange under the minimum), **emplacement** and prix détail.
+  Enter (or a barcode scan) opens the first result.
+- **Fiche article** in its own tab: Général (code — automatic `ART-000001` if empty —, désignation, famille,
+  marque, état Neuf / Échange standard / Occasion, unité, code-barres, garantie, poids, photo, notes),
+  Références, Compatibilité (truck model + years), Prix (achat, PMP, détail / garage / revendeur with margins,
+  consigne), Stock (min / max, initial stock, main and other emplacements, **adjustment**), Kit (components,
+  loops refused), Historique (movements). Purchase prices are hidden without the right « prix_achat.voir ».
+- **Familles, marques, véhicules**: families and sub-families, part makers, truck brands and models
+  (Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco and their main models are created at the start).
+- **Mouvements de stock**: every entry and exit with stock after the movement, filters by date, type and text.
+  Stock never changes without a movement; manual adjustments (ajustement, inventaire, casse) need the right
+  « stock.ajuster », a reason, and are written to the audit journal. PMP recalculated on entries with a cost.
+- **Emplacements** (simple mode): main depot `MAG` with zones RAY, CPT, SOL, EXT, HUI, RES and the non-sellable
+  REC, QUA, CON; **bulk creation** (« allée C, travées 01–12, niveaux 1–5, casiers 01–10 » → 600 codes
+  like `C-01-1-01`, existing codes kept); single codes (SOL-04); walking order; control « articles sans
+  emplacement »; content of each emplacement.
+- **Étiquettes**: article labels (code, désignation, OE ref, emplacement, price optional, EAN-13 or Code 128)
+  and shelf labels (big code + Code 128), on thermal rolls or A4 sheets, with print preview.
+- **Import Excel** (.xlsx) of the existing article list: downloadable template, flexible column names
+  (« Réf. OE », « Prix vente », « Qté »…), line-by-line preview with errors, update of known articles (optional);
+  missing families, brands and emplacements are created; stock goes in as « Stock initial » movements.
+- New rights « articles.gerer » and « articles.importer », given automatically to the Gérant (both) and the
+  Magasinier (articles.gerer) — choices already made by the administrator are kept.
+- Money stored as integer centimes, quantities as thousandths (exact sums and sorting in SQLite).
+- New libraries: ClosedXML (MIT), ZXing.Net (Apache-2.0) — see LICENSES.md.
+- 94 automated tests (63 new), including a search on 20 000 articles.
+
 ## 0.1.0 — Stages 0 and 1: foundations (2026-10-14)
 
 ### Stage 0 — decisions and setup

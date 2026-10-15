@@ -406,4 +406,53 @@
         <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource B.BordureForte}"/>
     </Style>
+
+    <!-- Onglets à l'intérieur d'un écran (fiche article, référentiels) -->
+    <Style x:Key="OngletsFiche" TargetType="TabControl">
+        <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1" Margin="0,0,0,14">
+                            <TabPanel IsItemsHost="True"/>
+                        </Border>
+                        <ContentPresenter ContentSource="SelectedContent"/>
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Resources>
+            <Style TargetType="TabItem">
+                <Setter Property="Foreground" Value="{DynamicResource B.TexteSecondaire}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="Fond" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                    Padding="14,8" Margin="0,0,2,-1" Cursor="Hand">
+                                <ContentPresenter ContentSource="Header"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Survol}"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Fond" Property="BorderBrush" Value="{DynamicResource B.Accent}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Style.Resources>
+    </Style>
+
+    <!-- Case de saisie d'un nombre (prix, quantité) : alignée à droite -->
+    <Style x:Key="ChampNombre" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+        <Setter Property="TextAlignment" Value="Right"/>
+    </Style>
 </ResourceDictionary>

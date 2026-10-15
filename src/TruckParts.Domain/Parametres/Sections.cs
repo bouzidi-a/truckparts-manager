@@ -6,6 +6,9 @@ public static class ClesParametres
     public const string Societe = "societe";
     public const string Fiscalite = "fiscalite";
     public const string Sauvegarde = "sauvegarde";
+    public const string TarifsClients = "tarifs_clients";
+    public const string ModelesImpression = "modeles_impression";
+    public const string CalibrationImpression = "calibration_impression";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -65,4 +68,119 @@ public sealed class SauvegardeConfig
     public int NombreAConserver { get; set; } = 30;
 
     public bool Automatique { get; set; } = true;
+}
+
+/// <summary>Conditions par défaut d'un type de client : niveau de prix et remise (docs/03 M2).</summary>
+public sealed class TarifTypeClient
+{
+    public Entities.TypeClient Type { get; set; }
+    public Entities.NiveauPrix NiveauPrix { get; set; }
+    public decimal RemisePct { get; set; }
+}
+
+/// <summary>Tarifs par type de client, appliqués à la création d'un client de ce type.</summary>
+public sealed class TarifsClients
+{
+    public List<TarifTypeClient> Types { get; set; } =
+    [
+        new() { Type = Entities.TypeClient.Particulier, NiveauPrix = Entities.NiveauPrix.Detail },
+        new() { Type = Entities.TypeClient.Garage, NiveauPrix = Entities.NiveauPrix.Garage },
+        new() { Type = Entities.TypeClient.Transporteur, NiveauPrix = Entities.NiveauPrix.Garage },
+        new() { Type = Entities.TypeClient.Revendeur, NiveauPrix = Entities.NiveauPrix.Revendeur },
+    ];
+
+    public TarifTypeClient Pour(Entities.TypeClient type) =>
+        Types.FirstOrDefault(t => t.Type == type) ?? new TarifTypeClient { Type = type, NiveauPrix = Entities.NiveauPrix.Detail };
+}
+
+/// <summary>
+/// Réglages d'impression : imprimantes, ce qui se passe après une vente, le ticket 80 mm, et les réglages du premier
+/// éditeur (étape 4 : couleur, police, titres, colonnes, textes) qui servent de point de départ aux nouveaux modèles A4.
+/// Les documents A4 eux-mêmes sont dessinés dans les modèles (<see cref="Entities.ModeleDocument"/>).
+/// </summary>
+public sealed class ModelesImpression
+{
+    /// <summary>Modèle de départ : « Classique », « Moderne » ou « Compact ».</summary>
+    public string Modele { get; set; } = "Classique";
+    public string CouleurPrincipale { get; set; } = "#185FA5";
+    public string Police { get; set; } = "Segoe UI";
+    public double TaillePolice { get; set; } = 10;
+    public bool AfficherLogo { get; set; } = true;
+
+    /// <summary>« Gauche », « Droite » ou « Centre ».</summary>
+    public string PositionLogo { get; set; } = "Gauche";
+
+    public string TitreFacture { get; set; } = "FACTURE";
+    public string TitreBonLivraison { get; set; } = "BON DE LIVRAISON";
+    public string TitreDevis { get; set; } = "DEVIS";
+    public string TitreProforma { get; set; } = "FACTURE PROFORMA";
+    public string TitreAvoir { get; set; } = "FACTURE D'AVOIR";
+    public string TitreTicket { get; set; } = "TICKET";
+    public string TitreRetourConsigne { get; set; } = "RETOUR DE CONSIGNE";
+
+    public bool ColonneCode { get; set; } = true;
+    public bool ColonneReference { get; set; } = true;
+    public bool ColonneRemise { get; set; } = true;
+
+    /// <summary>Emplacement de chaque ligne sur le bon de livraison (aide à la préparation).</summary>
+    public bool ColonneEmplacementBL { get; set; } = true;
+
+    public string LibelleCode { get; set; } = "Code";
+    public string LibelleDesignation { get; set; } = "Désignation";
+    public string LibelleReference { get; set; } = "Réf. OE";
+    public string LibelleQuantite { get; set; } = "Qté";
+    public string LibellePrix { get; set; } = "P.U. (DA)";
+    public string LibelleRemise { get; set; } = "Rem. %";
+    public string LibelleMontant { get; set; } = "Montant (DA)";
+
+    /// <summary>Petite phrase sous le nom du magasin (spécialités, marques).</summary>
+    public string TexteEntete { get; set; } = "Pièces de rechange poids lourds — Renault Trucks, Volvo, MAN, Mercedes, DAF, Scania, Iveco";
+
+    /// <summary>Mention à faire confirmer par le comptable (ex. « Non assujetti à la TVA »).</summary>
+    public string MentionFiscale { get; set; } = "";
+    public string TexteConditions { get; set; } = "Les marchandises voyagent aux risques et périls du destinataire. Toute réclamation doit être faite à la livraison.";
+    public string TextePied { get; set; } = "Merci de votre confiance.";
+    public bool MontantEnLettres { get; set; } = true;
+    public bool CadreSignature { get; set; } = true;
+    public string PiedTicket { get; set; } = "Merci de votre visite. Les pièces électriques ne sont ni reprises ni échangées.";
+
+    // Ticket 80 mm (éditeur simple, docs/11 §6) : pas de dessin libre, le papier est étroit.
+    public bool TicketLogo { get; set; } = true;
+
+    /// <summary>Lignes libres sous le nom du magasin (spécialités, horaires…).</summary>
+    public string TicketEntete { get; set; } = "";
+    public bool TicketAdresse { get; set; } = true;
+    public bool TicketTelephone { get; set; } = true;
+    public bool TicketNif { get; set; } = true;
+    public bool TicketVendeur { get; set; } = true;
+    public bool TicketClient { get; set; } = true;
+    public bool TicketCodeArticle { get; set; } = true;
+
+    /// <summary>Après une vente au comptoir : « Apercu », « Direct » (imprimante par défaut) ou « Rien ».</summary>
+    public string ApresVente { get; set; } = "Apercu";
+    public string? ImprimanteA4 { get; set; }
+    public string? ImprimanteTicket { get; set; }
+}
+
+/// <summary>Décalage d'une imprimante qui imprime quelques millimètres à côté (docs/11 §7).</summary>
+public sealed class CalibrationImprimante
+{
+    public string Imprimante { get; set; } = "";
+
+    /// <summary>Millimètres vers la droite (négatif = vers la gauche).</summary>
+    public double DecalageX { get; set; }
+
+    /// <summary>Millimètres vers le bas (négatif = vers le haut).</summary>
+    public double DecalageY { get; set; }
+}
+
+/// <summary>Calibrage des imprimantes A4 de ce magasin.</summary>
+public sealed class CalibrationImpression
+{
+    public List<CalibrationImprimante> Imprimantes { get; set; } = [];
+
+    /// <summary>Le calibrage de cette imprimante ; vide = aucun décalage.</summary>
+    public CalibrationImprimante Pour(string? imprimante) =>
+        Imprimantes.FirstOrDefault(i => string.Equals(i.Imprimante, imprimante ?? "", StringComparison.OrdinalIgnoreCase))
+        ?? new CalibrationImprimante { Imprimante = imprimante ?? "" };
 }

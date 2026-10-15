@@ -11,7 +11,11 @@ Durations are rough estimates for one developer working with AI assistance.
 |-------|--------|
 | 0 — Decisions & setup | ✅ Done (2026-10-14) |
 | 1 — Foundation | ✅ Done (2026-10-14) — waiting for the owner's check in the store |
-| 2 — Articles & Stock | Next |
+| 2 — Articles & Stock | ✅ Done (2026-10-14) — waiting for the owner's check (import of the real catalogue) |
+| 3 — Clients & Fournisseurs | ✅ Done (2026-10-14) — waiting for the owner's check (import of the real clients and suppliers) |
+| 4 — Vente en comptoir & documents de vente | ✅ Done (2026-10-15) — waiting for the owner's check (a full real day of sales) |
+| 4b — Éditeur de factures complet | ✅ Done (2026-10-15) — waiting for the owner's check (recreate the store's paper invoice in < 30 min) |
+| 5 — Achats | Next |
 
 ## Stage 0 — Decisions & setup (≈ 1 week)
 - Answer [07-open-questions.md](07-open-questions.md) (country/taxes, tech stack, single or multi-PC).

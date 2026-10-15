@@ -15,8 +15,11 @@ namespace TruckParts.App.ViewModels;
 /// <summary>Demande d'ouverture d'un module depuis n'importe quel écran (ex. le tableau de bord).</summary>
 public sealed record OuvrirModuleMessage(string Code);
 
+/// <summary>Demande d'ouverture d'un onglet déjà préparé (ex. la fiche d'un article). Réactivé s'il est déjà ouvert.</summary>
+public sealed record OuvrirOngletMessage(ModuleViewModel Onglet);
+
 /// <summary>La fenêtre principale : menu, onglets ouverts, barre du haut et barre d'état.</summary>
-public sealed partial class ShellViewModel : ObservableObject, IRecipient<OuvrirModuleMessage>
+public sealed partial class ShellViewModel : ObservableObject, IRecipient<OuvrirModuleMessage>, IRecipient<OuvrirOngletMessage>
 {
     private readonly IServiceProvider _services;
     private readonly SessionUtilisateur _session;
@@ -40,7 +43,8 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
                 .Where(s => s.Modules.Count > 0));
 
         _minuterieSauvegarde.Tick += async (_, _) => await SauvegardeQuotidienneAsync();
-        WeakReferenceMessenger.Default.Register(this);
+        WeakReferenceMessenger.Default.Register<OuvrirModuleMessage>(this);
+        WeakReferenceMessenger.Default.Register<OuvrirOngletMessage>(this);
     }
 
     public ObservableCollection<SectionNavigation> Sections { get; }
@@ -78,6 +82,19 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     }
 
     public void Receive(OuvrirModuleMessage message) => OuvrirParCode(message.Code);
+
+    public void Receive(OuvrirOngletMessage message)
+    {
+        var existant = Onglets.FirstOrDefault(o => o.Code == message.Onglet.Code);
+        if (existant is not null)
+        {
+            OngletActif = existant;
+            return;
+        }
+        Onglets.Add(message.Onglet);
+        OngletActif = message.Onglet;
+        _ = message.Onglet.ChargerEnSecuriteAsync();
+    }
 
     [RelayCommand]
     private void Ouvrir(ModuleDefinition? definition)
@@ -120,8 +137,12 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     [RelayCommand]
     private void Rechercher()
     {
-        MessageStatut = "La recherche d'articles par toutes les références arrive à l'étape 2 (Articles & Stock).";
         OuvrirParCode("articles");
+        if (OngletActif is ArticlesViewModel articles)
+        {
+            articles.RechercherTexte(TexteRecherche);
+            TexteRecherche = "";
+        }
     }
 
     [RelayCommand]

@@ -25,10 +25,19 @@ public sealed class ParametresService(
         return JsonSerializer.Deserialize<T>(valeur, Json) ?? new T();
     }
 
-    /// <summary>Enregistre une section ; exige le droit « parametres.modifier » (ou « sauvegarde.gerer » pour la sauvegarde).</summary>
+    /// <summary>
+    /// Enregistre une section ; exige le droit « parametres.modifier » (« sauvegarde.gerer » pour la sauvegarde,
+    /// « tiers.conditions » pour les tarifs par type de client).
+    /// </summary>
     public async Task<Resultat> EnregistrerAsync<T>(string cle, T valeur) where T : class, new()
     {
-        var droit = cle == ClesParametres.Sauvegarde ? Permissions.SauvegardeGerer : Permissions.ParametresModifier;
+        var droit = cle switch
+        {
+            ClesParametres.Sauvegarde => Permissions.SauvegardeGerer,
+            ClesParametres.TarifsClients => Permissions.TiersConditions,
+            ClesParametres.ModelesImpression or ClesParametres.CalibrationImpression => Permissions.ModelesModifier,
+            _ => Permissions.ParametresModifier,
+        };
         if (!session.Peut(droit)) return Resultat.Echec("Vous n'avez pas le droit de modifier ces paramètres.");
 
         var avant = await LireAsync<T>(cle);

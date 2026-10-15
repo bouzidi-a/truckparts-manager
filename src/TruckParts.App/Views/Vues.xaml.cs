@@ -1,4 +1,5 @@
 using System.Windows.Controls;
+using System.Windows.Input;
 using TruckParts.App.ViewModels;
 
 namespace TruckParts.App.Views;
@@ -61,4 +62,214 @@ public partial class UtilisateursView : UserControl
     }
 
     private void Effacer(object? sender, EventArgs e) => ChampMotDePasse.Clear();
+}
+
+public partial class ArticlesView : UserControl
+{
+    public ArticlesView()
+    {
+        InitializeComponent();
+        // La case de recherche a le curseur dès que l'onglet s'affiche ; flèche bas → la liste.
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) Dispatcher.BeginInvoke(() => ChampRecherche.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        };
+        ChampRecherche.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down) return;
+            Grille.Focus();
+            e.Handled = true;
+        };
+        // La grille utilise Entrée pour passer à la ligne suivante : on l'intercepte pour ouvrir la fiche.
+        Grille.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Return || DataContext is not ArticlesViewModel vm) return;
+            vm.OuvrirCommand.Execute(null);
+            e.Handled = true;
+        };
+    }
+}
+
+public partial class FicheArticleView : UserControl
+{
+    public FicheArticleView() => InitializeComponent();
+}
+
+public partial class ReferentielsView : UserControl
+{
+    public ReferentielsView() => InitializeComponent();
+}
+
+public partial class MouvementsView : UserControl
+{
+    public MouvementsView() => InitializeComponent();
+}
+
+public partial class EmplacementsView : UserControl
+{
+    public EmplacementsView() => InitializeComponent();
+}
+
+public partial class EtiquettesView : UserControl
+{
+    public EtiquettesView() => InitializeComponent();
+}
+
+public partial class ImportArticlesView : UserControl
+{
+    public ImportArticlesView() => InitializeComponent();
+}
+
+/// <summary>Liste de tiers : curseur dans la recherche, flèche bas → liste, Entrée dans la liste → fiche.</summary>
+internal static class ListeAvecRecherche
+{
+    public static void Brancher(UserControl vue, TextBox recherche, DataGrid grille, Func<object?, System.Windows.Input.ICommand?> commandeOuvrir)
+    {
+        vue.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) vue.Dispatcher.BeginInvoke(() => recherche.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        };
+        recherche.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down) return;
+            grille.Focus();
+            e.Handled = true;
+        };
+        grille.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Return || commandeOuvrir(vue.DataContext) is not { } commande) return;
+            commande.Execute(null);
+            e.Handled = true;
+        };
+    }
+}
+
+public partial class ClientsView : UserControl
+{
+    public ClientsView()
+    {
+        InitializeComponent();
+        ListeAvecRecherche.Brancher(this, ChampRecherche, Grille, dc => (dc as ClientsViewModel)?.OuvrirCommand);
+    }
+}
+
+public partial class FicheClientView : UserControl
+{
+    public FicheClientView() => InitializeComponent();
+}
+
+public partial class FournisseursView : UserControl
+{
+    public FournisseursView()
+    {
+        InitializeComponent();
+        ListeAvecRecherche.Brancher(this, ChampRecherche, Grille, dc => (dc as FournisseursViewModel)?.OuvrirCommand);
+    }
+}
+
+public partial class FicheFournisseurView : UserControl
+{
+    public FicheFournisseurView() => InitializeComponent();
+}
+
+public partial class ImportTiersView : UserControl
+{
+    public ImportTiersView() => InitializeComponent();
+}
+
+/// <summary>
+/// Vente au comptoir : le curseur revient toujours dans la recherche d'articles ; F4 → client, ↓ → résultats ou lignes,
+/// Entrée dans les résultats → ajoute, Suppr dans les lignes → retire, F9 ouvre l'encaissement avec le curseur sur « Espèces ».
+/// </summary>
+public partial class VenteComptoirView : UserControl
+{
+    private VenteComptoirViewModel? _vm;
+
+    public VenteComptoirView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche -= FocusRecherche;
+                _vm.PropertyChanged -= Vm_PropertyChanged;
+            }
+            _vm = DataContext as VenteComptoirViewModel;
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche += FocusRecherche;
+                _vm.PropertyChanged += Vm_PropertyChanged;
+            }
+        };
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) FocusRecherche(this, EventArgs.Empty);
+        };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.F4) return;
+            ChampClient.Focus();
+            e.Handled = true; // sinon F4 ouvrirait l'écran Clients
+        };
+        ChampArticle.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down || _vm is null) return;
+            if (_vm.ResultatsVisibles) GrilleResultats.Focus();
+            else GrilleLignes.Focus();
+            e.Handled = true;
+        };
+        GrilleResultats.PreviewKeyDown += (_, e) =>
+        {
+            if (_vm is null) return;
+            if (e.Key == Key.Return) _vm.AjouterResultatCommand.Execute(null);
+            else if (e.Key == Key.Escape) _vm.FermerResultatsCommand.Execute(null);
+            else return;
+            e.Handled = true;
+        };
+        GrilleLignes.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Delete || e.OriginalSource is TextBox || _vm is null) return;
+            _vm.RetirerLigneCommand.Execute(null);
+            e.Handled = true;
+        };
+    }
+
+    private void FocusRecherche(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+
+    private void Vm_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(VenteComptoirViewModel.PaiementVisible) && _vm?.PaiementVisible == true)
+            Dispatcher.BeginInvoke(() =>
+            {
+                ChampEspeces.Focus();
+                ChampEspeces.SelectAll();
+            }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+}
+
+public partial class DocumentsView : UserControl
+{
+    public DocumentsView() => InitializeComponent();
+}
+
+public partial class ReglementsView : UserControl
+{
+    public ReglementsView() => InitializeComponent();
+}
+
+public partial class CaisseView : UserControl
+{
+    public CaisseView() => InitializeComponent();
+}
+
+public partial class DepensesView : UserControl
+{
+    public DepensesView() => InitializeComponent();
+}
+
+public partial class ConsignesView : UserControl
+{
+    public ConsignesView() => InitializeComponent();
 }

@@ -25,6 +25,13 @@ public abstract partial class ModuleViewModel : ObservableObject
 
     public virtual Task ChargerAsync() => Task.CompletedTask;
 
+    /// <summary>Change le titre de l'onglet (ex. après l'enregistrement d'un nouvel article).</summary>
+    protected void Renommer(string titre)
+    {
+        Titre = titre;
+        OnPropertyChanged(nameof(Titre));
+    }
+
     /// <summary>Charge l'onglet sans jamais laisser une erreur faire planter l'application.</summary>
     public Task ChargerEnSecuriteAsync() => ExecuterAsync(ChargerAsync);
 

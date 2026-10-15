@@ -4,8 +4,10 @@ A desktop application for managing a store that sells spare parts for European t
 **Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco**, plus
 component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi**.
 
-> Status: **Stages 0 and 1 done** (foundations: login, users and rights, store settings,
-> audit journal, backups). Next: **Stage 2 — Articles & Stock**. See [CHANGELOG.md](CHANGELOG.md).
+> Status: **Stages 0 to 4b done** (foundations; articles, stock, emplacements, search, labels; clients and
+> suppliers; counter sales, sale documents, payments, cash register, printing; full A4 invoice editor).
+> Waiting for the owner's check; next: **Stage 5 — Achats**.
+> See [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the application
 
@@ -14,6 +16,10 @@ Requires the **.NET 10 SDK** on Windows.
 ```
 dotnet run --project src/TruckParts.App
 ```
+
+**Update and start in one double-click:** `MettreAJour.cmd` gets the latest version (from GitHub, or from an
+update file `*.bundle` saved in the project folder, Downloads or Desktop when GitHub is blocked), builds and starts
+the app, and creates a desktop shortcut « TruckParts Manager ». `MettreAJour.cmd -Diagnostic` checks the GitHub connection.
 
 On first launch the app asks for the store name and creates the administrator account.
 Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](docs/12-architecture.md).
@@ -34,6 +40,7 @@ Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](do
 | 10 | [docs/10-open-source-research.md](docs/10-open-source-research.md) | European open-source ERP/POS projects (Odoo, Dolibarr, Tryton, Axelor, metasfresh, iDempiere…), what we borrow, licences, build vs adopt |
 | 11 | [docs/11-editeur-factures.md](docs/11-editeur-factures.md) | Invoice editor: the owner designs the A4 facture alone (logo, name, title, shape, columns, texts) |
 | 12 | [docs/12-architecture.md](docs/12-architecture.md) | Stack (.NET 10, WPF, SQLite), projects, data folder, commands, coding conventions |
+| 📖 | [docs/catalogue/catalog.pdf](docs/catalogue/catalog.pdf) | **Feature catalogue (book, French + English)**: every function of the app, where to find it, rights, shortcuts, glossary. Regenerate with `python3 docs/catalogue/generer_catalogue.py` |
 
 **Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,
 designed by the owner.

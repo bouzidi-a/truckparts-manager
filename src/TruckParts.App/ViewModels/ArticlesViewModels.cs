@@ -1,0 +1,549 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.DependencyInjection;
+using TruckParts.App.Infrastructure;
+using TruckParts.Data;
+using TruckParts.Domain;
+using TruckParts.Domain.Entities;
+using TruckParts.Services.Catalogue;
+using TruckParts.Services.Securite;
+using TruckParts.Services.Stock;
+using TruckParts.Services.Tiers;
+
+namespace TruckParts.App.ViewModels;
+
+/// <summary>Un article a été créé ou modifié : les listes ouvertes se mettent à jour.</summary>
+public sealed record ArticleEnregistreMessage(int ArticleId);
+
+/// <summary>
+/// Recherche d'articles (F3) : une seule case pour le code, la désignation, toutes les références et le code-barres.
+/// La recherche part pendant la frappe ; Entrée ou double-clic ouvre la fiche.
+/// </summary>
+public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<ArticleEnregistreMessage>
+{
+    private static readonly FamilleResume ToutesFamilles = new(0, "Toutes les familles", null, null, 0);
+    private static readonly MarqueVehiculeResume ToutesMarques = new(0, "Tous les camions", 0);
+    private static readonly ModeleResume TousModeles = new(0, 0, "", "Tous les modèles", null, null);
+
+    private readonly ArticleService _articles;
+    private readonly ReferentielService _referentiels;
+    private readonly IServiceProvider _services;
+    private readonly DispatcherTimer _minuterie = new() { Interval = TimeSpan.FromMilliseconds(300) };
+    private int _numeroRecherche;
+    private bool _chargement;
+
+    public ArticlesViewModel(ArticleService articles, ReferentielService referentiels, SessionUtilisateur session, IServiceProvider services)
+    {
+        _articles = articles;
+        _referentiels = referentiels;
+        _services = services;
+        PeutCreer = session.Peut(Permissions.ArticlesGerer);
+        PeutImporter = session.Peut(Permissions.ArticlesImporter);
+        _minuterie.Tick += async (_, _) =>
+        {
+            _minuterie.Stop();
+            await RechercherAsync();
+        };
+        WeakReferenceMessenger.Default.Register(this);
+    }
+
+    public bool PeutCreer { get; }
+    public bool PeutImporter { get; }
+
+    public ObservableCollection<ArticleResultat> Resultats { get; } = [];
+    public ObservableCollection<FamilleResume> Familles { get; } = [];
+    public ObservableCollection<MarqueVehiculeResume> MarquesVehicules { get; } = [];
+    public ObservableCollection<ModeleResume> Modeles { get; } = [];
+
+    [ObservableProperty] private string _texte = "";
+    [ObservableProperty] private FamilleResume? _famille;
+    [ObservableProperty] private MarqueVehiculeResume? _marqueVehicule;
+    [ObservableProperty] private ModeleResume? _modele;
+    [ObservableProperty] private bool _enStockSeulement;
+    [ObservableProperty] private bool _inclureInactifs;
+    [ObservableProperty] private ArticleResultat? _selection;
+    [ObservableProperty] private string _resume = "";
+
+    public override async Task ChargerAsync()
+    {
+        _chargement = true;
+        try
+        {
+            Familles.Clear();
+            Familles.Add(ToutesFamilles);
+            foreach (var f in await _referentiels.ListerFamillesAsync()) Familles.Add(f);
+            Famille = ToutesFamilles;
+            MarquesVehicules.Clear();
+            MarquesVehicules.Add(ToutesMarques);
+            foreach (var m in await _referentiels.ListerMarquesVehiculesAsync()) MarquesVehicules.Add(m);
+            MarqueVehicule = ToutesMarques;
+            await ChargerModelesAsync();
+        }
+        finally
+        {
+            _chargement = false;
+        }
+        await RechercherAsync();
+    }
+
+    /// <summary>Utilisé par la recherche globale (Ctrl+K) de la barre du haut.</summary>
+    public void RechercherTexte(string texte)
+    {
+        Texte = texte.Trim();
+        _minuterie.Stop();
+        _ = ExecuterAsync(RechercherAsync);
+    }
+
+    public void Receive(ArticleEnregistreMessage message) => _ = ExecuterAsync(RechercherAsync);
+
+    partial void OnTexteChanged(string value) => RelancerMinuterie();
+    partial void OnFamilleChanged(FamilleResume? value) => RelancerMinuterie();
+    partial void OnModeleChanged(ModeleResume? value) => RelancerMinuterie();
+    partial void OnEnStockSeulementChanged(bool value) => RelancerMinuterie();
+    partial void OnInclureInactifsChanged(bool value) => RelancerMinuterie();
+
+    partial void OnMarqueVehiculeChanged(MarqueVehiculeResume? value)
+    {
+        if (_chargement) return;
+        _ = ExecuterAsync(async () =>
+        {
+            await ChargerModelesAsync();
+            RelancerMinuterie();
+        });
+    }
+
+    [RelayCommand]
+    private Task Rechercher()
+    {
+        _minuterie.Stop();
+        return ExecuterAsync(RechercherAsync);
+    }
+
+    /// <summary>Entrée dans la case de recherche (ou fin d'un scan) : recherche tout de suite puis ouvre le premier résultat.</summary>
+    [RelayCommand]
+    private Task ValiderRecherche() => ExecuterAsync(async () =>
+    {
+        _minuterie.Stop();
+        await RechercherAsync();
+        if (Resultats.Count > 0) Ouvrir(Resultats[0]);
+    });
+
+    [RelayCommand]
+    private void EffacerFiltres()
+    {
+        Texte = "";
+        Famille = ToutesFamilles;
+        MarqueVehicule = ToutesMarques;
+        EnStockSeulement = false;
+        InclureInactifs = false;
+    }
+
+    [RelayCommand]
+    private void Ouvrir(ArticleResultat? article)
+    {
+        article ??= Selection;
+        if (article is null) return;
+        OuvrirFiche(_services, article.Id, article.Code);
+    }
+
+    [RelayCommand]
+    private void Nouveau() => OuvrirFiche(_services, null, null);
+
+    [RelayCommand]
+    private void Importer() => WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("import-articles"));
+
+    /// <summary>Ouvre la fiche d'un article dans un nouvel onglet (ou le réactive s'il est déjà ouvert).</summary>
+    public static void OuvrirFiche(IServiceProvider services, int? id, string? code)
+    {
+        var fiche = services.GetRequiredService<FicheArticleViewModel>();
+        fiche.Preparer(id, code);
+        WeakReferenceMessenger.Default.Send(new OuvrirOngletMessage(fiche));
+    }
+
+    private void RelancerMinuterie()
+    {
+        if (_chargement) return;
+        _minuterie.Stop();
+        _minuterie.Start();
+    }
+
+    private async Task ChargerModelesAsync()
+    {
+        Modeles.Clear();
+        Modeles.Add(TousModeles);
+        if (MarqueVehicule is { Id: > 0 } marque)
+            foreach (var m in await _referentiels.ListerModelesAsync(marque.Id)) Modeles.Add(m);
+        Modele = TousModeles;
+    }
+
+    private async Task RechercherAsync()
+    {
+        var numero = ++_numeroRecherche;
+        var filtre = new FiltreArticles(
+            Texte,
+            Famille is { Id: > 0 } f ? f.Id : null,
+            MarqueVehicule is { Id: > 0 } mv ? mv.Id : null,
+            Modele is { Id: > 0 } mo ? mo.Id : null,
+            EnStockSeulement, InclureInactifs);
+        var resultats = await _articles.RechercherAsync(filtre);
+        if (numero != _numeroRecherche) return; // une recherche plus récente est partie entre-temps
+
+        Resultats.Clear();
+        foreach (var r in resultats) Resultats.Add(r);
+        Selection = Resultats.FirstOrDefault();
+        Resume = resultats.Count switch
+        {
+            0 => "Aucun article trouvé.",
+            1 => "1 article trouvé.",
+            _ when resultats.Count >= filtre.Maximum => $"{filtre.Maximum} premiers articles : précisez la recherche.",
+            _ => $"{resultats.Count} articles trouvés.",
+        };
+    }
+}
+
+public sealed partial class LigneReference(Choix<TypeReference> type, string marque, string numero) : ObservableObject
+{
+    [ObservableProperty] private Choix<TypeReference> _type = type;
+    [ObservableProperty] private string _marque = marque;
+    [ObservableProperty] private string _numero = numero;
+}
+
+public sealed partial class LigneCompatibilite(int modeleId, string modeleNom, int? debut, int? fin, string? note) : ObservableObject
+{
+    public int ModeleId { get; } = modeleId;
+    public string ModeleNom { get; } = modeleNom;
+    [ObservableProperty] private int? _anneeDebut = debut;
+    [ObservableProperty] private int? _anneeFin = fin;
+    [ObservableProperty] private string? _note = note;
+}
+
+public sealed partial class LigneComposant(int id, string code, string designation, decimal quantite) : ObservableObject
+{
+    public int Id { get; } = id;
+    public string Code { get; } = code;
+    public string Designation { get; } = designation;
+    [ObservableProperty] private decimal _quantite = quantite;
+}
+
+/// <summary>Fiche article, avec ses onglets Général, Références, Compatibilité, Prix, Stock, Kit, Historique.</summary>
+public sealed partial class FicheArticleViewModel(
+    ArticleService articles,
+    ReferentielService referentiels,
+    StockService stock,
+    FournisseurService fournisseurs,
+    SessionUtilisateur session,
+    AppPaths chemins,
+    IServiceProvider services) : ModuleViewModel
+{
+    private int? _id;
+
+    public bool PeutModifier { get; } = session.Peut(Permissions.ArticlesGerer);
+    public bool PeutVoirAchats { get; } = session.Peut(Permissions.PrixAchatVoir);
+    public bool PeutAjuster { get; } = session.Peut(Permissions.StockAjuster);
+    public bool EstNouveau => _id is null;
+    public bool PeutAjusterCetArticle => PeutAjuster && !EstNouveau;
+
+    public IReadOnlyList<Choix<EtatArticle>> Etats => Libelles.Etats;
+    public IReadOnlyList<Choix<TypeReference>> TypesReference => Libelles.TypesReference;
+    public IReadOnlyList<Choix<TypeMouvement>> TypesAjustement { get; } =
+        StockService.TypesManuels.Select(t => new Choix<TypeMouvement>(t, Libelles.Mouvement(t))).ToList();
+
+    public ObservableCollection<FamilleResume> Familles { get; } = [];
+    public ObservableCollection<MarqueResume> Marques { get; } = [];
+    public ObservableCollection<ModeleResume> Modeles { get; } = [];
+    public ObservableCollection<LigneReference> References { get; } = [];
+    public ObservableCollection<LigneCompatibilite> Compatibilites { get; } = [];
+    public ObservableCollection<LigneComposant> Composants { get; } = [];
+    public ObservableCollection<MouvementResume> Historique { get; } = [];
+    public ObservableCollection<ArticleFourni> Fournisseurs { get; } = [];
+
+    // Général
+    [ObservableProperty] private string _codeArticle = "";
+    [ObservableProperty] private string _designation = "";
+    [ObservableProperty] private FamilleResume? _famille;
+    [ObservableProperty] private MarqueResume? _marque;
+    [ObservableProperty] private Choix<EtatArticle>? _etat;
+    [ObservableProperty] private string _unite = "U";
+    [ObservableProperty] private string? _codeBarres;
+    [ObservableProperty] private int _garantieMois;
+    [ObservableProperty] private decimal? _poidsKg;
+    [ObservableProperty] private string? _notes;
+    [ObservableProperty] private bool _actif = true;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CheminPhoto))] private string? _photo;
+    [ObservableProperty] private string _dates = "";
+
+    // Prix
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Marges))] private decimal? _prixAchat;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Marges))] private decimal? _pmp;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Marges))] private decimal _prixDetail;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Marges))] private decimal _prixGarage;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Marges))] private decimal _prixRevendeur;
+    [ObservableProperty] private decimal _montantConsigne;
+
+    // Stock
+    [ObservableProperty] private decimal _stockQte;
+    [ObservableProperty] private decimal _stockMin;
+    [ObservableProperty] private decimal _stockMax;
+    [ObservableProperty] private decimal _stockInitial;
+    [ObservableProperty] private string? _emplacementPrincipal;
+    [ObservableProperty] private string? _emplacementsSecondaires;
+    [ObservableProperty] private decimal _nouvelleQuantite;
+    [ObservableProperty] private Choix<TypeMouvement>? _typeAjustement;
+    [ObservableProperty] private string? _motifAjustement;
+
+    // Saisie des lignes
+    [ObservableProperty] private ModeleResume? _modeleAAjouter;
+    [ObservableProperty] private int? _anneeDebutAAjouter;
+    [ObservableProperty] private int? _anneeFinAAjouter;
+    [ObservableProperty] private string? _composantAAjouter;
+    [ObservableProperty] private bool _estKit;
+
+    public string? CheminPhoto => string.IsNullOrEmpty(Photo) ? null : Path.Combine(chemins.DossierImages, Photo);
+
+    /// <summary>Marge de chaque prix sur le coût (PMP, sinon dernier prix d'achat).</summary>
+    public string Marges
+    {
+        get
+        {
+            var cout = Pmp is > 0 ? Pmp.Value : PrixAchat ?? 0;
+            if (!PeutVoirAchats || cout <= 0) return "";
+            string Marge(string nom, decimal prix) =>
+                prix <= 0 ? "" : $"{nom} : {prix - cout:#,0.00} DA ({(prix - cout) / cout:P0})";
+            return string.Join("   ·   ", new[] { Marge("Détail", PrixDetail), Marge("Garage", PrixGarage), Marge("Revendeur", PrixRevendeur) }
+                .Where(m => m.Length > 0));
+        }
+    }
+
+    public void Preparer(int? id, string? code)
+    {
+        _id = id;
+        Initialiser(new ModuleDefinition(
+            id is null ? $"article-nouveau-{Guid.NewGuid():N}" : $"article-{id}",
+            id is null ? "Nouvel article" : $"Article {code}",
+            "", "2", "Fiche article"));
+    }
+
+    public override async Task ChargerAsync()
+    {
+        Familles.Clear();
+        foreach (var f in await referentiels.ListerFamillesAsync()) Familles.Add(f);
+        Marques.Clear();
+        foreach (var m in await referentiels.ListerMarquesFabricantsAsync()) Marques.Add(m);
+        Modeles.Clear();
+        foreach (var m in await referentiels.ListerModelesAsync()) Modeles.Add(m);
+        TypeAjustement = TypesAjustement[0];
+
+        if (_id is null)
+        {
+            Etat = Etats[0];
+            return;
+        }
+        await RelireAsync(_id.Value);
+    }
+
+    private async Task RelireAsync(int id)
+    {
+        var f = await articles.LireAsync(id);
+        if (f is null)
+        {
+            Erreur("Cet article n'existe plus.");
+            return;
+        }
+
+        CodeArticle = f.Code;
+        Designation = f.Designation;
+        Famille = Familles.FirstOrDefault(x => x.Id == f.FamilleId);
+        Marque = Marques.FirstOrDefault(x => x.Id == f.MarqueFabricantId);
+        Etat = Etats.First(e => e.Valeur == f.Etat);
+        Unite = f.Unite;
+        CodeBarres = f.CodeBarres;
+        GarantieMois = f.GarantieMois;
+        PoidsKg = f.PoidsKg;
+        Notes = f.Notes;
+        Actif = f.Actif;
+        Photo = f.Photo;
+        PrixAchat = f.PrixAchatDernier;
+        Pmp = f.Pmp;
+        PrixDetail = f.PrixDetail;
+        PrixGarage = f.PrixGarage;
+        PrixRevendeur = f.PrixRevendeur;
+        MontantConsigne = f.MontantConsigne;
+        EstKit = f.EstKit;
+        StockQte = f.StockQte;
+        StockMin = f.StockMin;
+        StockMax = f.StockMax;
+        NouvelleQuantite = f.StockQte;
+        EmplacementPrincipal = f.EmplacementPrincipal;
+        EmplacementsSecondaires = string.Join(", ", f.EmplacementsSecondaires);
+        Dates = $"Créé le {DateUtcVersLocale.Formater(f.CreeLeUtc!.Value)} · modifié le {DateUtcVersLocale.Formater(f.ModifieLeUtc!.Value)}";
+
+        References.Clear();
+        foreach (var r in f.References)
+            References.Add(new LigneReference(TypesReference.First(t => t.Valeur == r.Type), r.Marque ?? "", r.Numero));
+        Compatibilites.Clear();
+        foreach (var c in f.Compatibilites)
+            Compatibilites.Add(new LigneCompatibilite(c.ModeleVehiculeId, c.ModeleNom ?? "", c.AnneeDebut, c.AnneeFin, c.Note));
+        Composants.Clear();
+        foreach (var c in f.Composants)
+            Composants.Add(new LigneComposant(c.ComposantId, c.Code ?? "", c.Designation ?? "", c.Quantite));
+
+        Historique.Clear();
+        foreach (var m in await stock.ListerAsync(new FiltreMouvements(ArticleId: id, Maximum: 500))) Historique.Add(m);
+        Fournisseurs.Clear();
+        foreach (var ligne in await fournisseurs.FournisseursDeLArticleAsync(id)) Fournisseurs.Add(ligne);
+    }
+
+    [RelayCommand]
+    private void OuvrirFournisseur(ArticleFourni? ligne)
+    {
+        if (ligne is not null) FournisseursViewModel.OuvrirFiche(services, ligne.FournisseurId, ligne.FournisseurCode);
+    }
+
+    [RelayCommand]
+    private Task Enregistrer() => ExecuterAsync(async () =>
+    {
+        var fiche = new ArticleFiche
+        {
+            Id = _id,
+            Code = CodeArticle,
+            Designation = Designation,
+            FamilleId = Famille?.Id,
+            MarqueFabricantId = Marque?.Id,
+            Etat = Etat?.Valeur ?? EtatArticle.Neuf,
+            Unite = Unite,
+            CodeBarres = CodeBarres,
+            GarantieMois = GarantieMois,
+            PoidsKg = PoidsKg,
+            Photo = Photo,
+            Notes = Notes,
+            PrixAchatDernier = PrixAchat,
+            PrixDetail = PrixDetail,
+            PrixGarage = PrixGarage,
+            PrixRevendeur = PrixRevendeur,
+            MontantConsigne = MontantConsigne,
+            EstKit = EstKit,
+            StockMin = StockMin,
+            StockMax = StockMax,
+            StockInitial = _id is null ? StockInitial : 0,
+            Actif = Actif,
+            EmplacementPrincipal = EmplacementPrincipal,
+            EmplacementsSecondaires = (EmplacementsSecondaires ?? "")
+                .Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
+            References = References.Select(r => new ReferenceSaisie(r.Type.Valeur, r.Marque, r.Numero)).ToList(),
+            Compatibilites = Compatibilites.Select(c => new CompatibiliteSaisie(c.ModeleId, c.AnneeDebut, c.AnneeFin, c.Note)).ToList(),
+            Composants = Composants.Select(c => new ComposantSaisie(c.Id, c.Quantite)).ToList(),
+        };
+
+        var resultat = await articles.EnregistrerAsync(fiche);
+        if (!resultat.Ok)
+        {
+            Erreur(resultat.Erreur ?? "Enregistrement impossible.");
+            return;
+        }
+        var etaitNouveau = _id is null;
+        _id = resultat.Valeur;
+        await RelireAsync(resultat.Valeur);
+        Renommer($"Article {CodeArticle}");
+        OnPropertyChanged(nameof(EstNouveau));
+        OnPropertyChanged(nameof(PeutAjusterCetArticle));
+        Succes(etaitNouveau ? $"Article {CodeArticle} créé." : "Modifications enregistrées.");
+        WeakReferenceMessenger.Default.Send(new ArticleEnregistreMessage(resultat.Valeur));
+    });
+
+    [RelayCommand]
+    private void AjouterReference() => References.Add(new LigneReference(TypesReference[0], "", ""));
+
+    [RelayCommand]
+    private void RetirerReference(LigneReference? ligne)
+    {
+        if (ligne is not null) References.Remove(ligne);
+    }
+
+    [RelayCommand]
+    private void AjouterCompatibilite()
+    {
+        if (ModeleAAjouter is not { } modele)
+        {
+            Erreur("Choisissez d'abord le modèle de camion.");
+            return;
+        }
+        Compatibilites.Add(new LigneCompatibilite(modele.Id, $"{modele.MarqueNom} {modele.Nom}", AnneeDebutAAjouter, AnneeFinAAjouter, modele.Moteur));
+        ModeleAAjouter = null;
+        AnneeDebutAAjouter = AnneeFinAAjouter = null;
+        Message = null;
+    }
+
+    [RelayCommand]
+    private void RetirerCompatibilite(LigneCompatibilite? ligne)
+    {
+        if (ligne is not null) Compatibilites.Remove(ligne);
+    }
+
+    [RelayCommand]
+    private Task AjouterComposant() => ExecuterAsync(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(ComposantAAjouter)) return;
+        var trouve = (await articles.RechercherAsync(new FiltreArticles(ComposantAAjouter, Maximum: 1))).FirstOrDefault();
+        if (trouve is null)
+        {
+            Erreur($"Aucun article ne correspond à « {ComposantAAjouter} ».");
+            return;
+        }
+        if (trouve.Id == _id || Composants.Any(c => c.Id == trouve.Id))
+        {
+            Erreur($"{trouve.Code} est déjà dans le kit ou c'est le kit lui-même.");
+            return;
+        }
+        Composants.Add(new LigneComposant(trouve.Id, trouve.Code, trouve.Designation, 1));
+        ComposantAAjouter = "";
+        Message = null;
+    });
+
+    [RelayCommand]
+    private void RetirerComposant(LigneComposant? ligne)
+    {
+        if (ligne is not null) Composants.Remove(ligne);
+    }
+
+    [RelayCommand]
+    private void OuvrirComposant(LigneComposant? ligne)
+    {
+        if (ligne is not null) ArticlesViewModel.OuvrirFiche(services, ligne.Id, ligne.Code);
+    }
+
+    [RelayCommand]
+    private Task Ajuster() => ExecuterAsync(async () =>
+    {
+        if (_id is not { } id || TypeAjustement is null) return;
+        if (!Dialogues.Confirmer($"Passer le stock de {CodeArticle} de {StockQte:0.###} à {NouvelleQuantite:0.###} ({TypeAjustement.Libelle}) ?")) return;
+        if (!Verifier(await stock.AjusterAsync(id, NouvelleQuantite, TypeAjustement.Valeur, MotifAjustement), "Stock ajusté.")) return;
+        MotifAjustement = "";
+        await RelireAsync(id);
+        WeakReferenceMessenger.Default.Send(new ArticleEnregistreMessage(id));
+    });
+
+    [RelayCommand]
+    private void ChoisirPhoto()
+    {
+        var source = Dialogues.ChoisirFichier("Photo de l'article", Dialogues.FiltreImages);
+        if (source is null) return;
+        try
+        {
+            var nom = $"article_{Guid.NewGuid():N}{Path.GetExtension(source).ToLowerInvariant()}";
+            File.Copy(source, Path.Combine(chemins.DossierImages, nom));
+            Photo = nom;
+            Succes("Photo chargée. Cliquez sur « Enregistrer » pour la garder.");
+        }
+        catch (IOException ex)
+        {
+            Erreur($"Impossible de copier la photo : {ex.Message}");
+        }
+    }
+
+    [RelayCommand]
+    private void RetirerPhoto() => Photo = null;
+}
