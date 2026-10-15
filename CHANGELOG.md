@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **One-click update** (`MettreAJour.cmd` + `MettreAJour.ps1`): gets the latest version from GitHub, or from a
+  `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
+  and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
+
 ## 0.4.0 — Stage 4: Vente en comptoir & documents de vente (2026-10-15)
 
 - **Vente en comptoir** (F2): client (Client comptoir by default, F4 to search by name, phone, registration…,
