@@ -35,6 +35,10 @@ public enum TypeModele
     Proforma,
     Avoir,
     Releve,
+    BonCommande,
+    BonReception,
+    RetourFournisseur,
+    BonSortie,
 }
 
 public enum TypeElement

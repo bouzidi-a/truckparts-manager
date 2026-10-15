@@ -193,7 +193,7 @@ resolution, table too narrow for the selected columns.
 **Built in Stage 4b** (2026-10-15): everything above for Facture, BL, Devis, Proforma, Avoir and Relevé, plus the simple
 ticket editor and printer calibration. Not built yet: amount in words **in Arabic** (French only; Arabic text and
 right-to-left are supported), a default template per client (optional), templates for Bon de commande (arrives with
-Stage 5 — Achats). PDF output goes through the Windows « Microsoft Print to PDF » printer. No fonts are bundled:
+Stage 5 — Achats; done: Bon de commande, Bon de réception, Retour fournisseur and Bon de sortie templates). PDF output goes through the Windows « Microsoft Print to PDF » printer. No fonts are bundled:
 Windows fonts that write Arabic (Segoe UI, Arial, Tahoma) are used.
 
 **Done when**: the owner, alone, recreates the store's current paper invoice in the editor in

@@ -81,6 +81,12 @@ Migrations are applied automatically when the app starts.
 - **Excel imports** share `Excel/LecteurExcel` (header row detection with synonyms, number parsing, template).
 - **Balances (from Stage 3)**: clients and suppliers carry a `SoldeInitial`; the displayed balance is the
   opening balance until documents and payments are added (Stage 4 for clients, Stage 5 for suppliers).
+- **Purchases (Stage 5)**: one `DocumentAchat` table for BCF, BR, FF, BRF and BS (`AchatService`). A reception spreads its
+  frais d'approche over the lines (by value, weight or quantity, last centime on the biggest line), stores the coût de
+  revient per unit and enters stock through `StockService.Appliquer` (so the PMP follows). A supplier invoice either takes
+  over receptions (`SensSolde` 0, no double stock or debt) or is a direct invoice (acts as a reception). Supplier balance =
+  opening balance + Σ(SensSolde × montant) − Σ(payment direction × amount) (`ComptesFournisseurs`); cash payments to
+  suppliers belong to the open cash session and lower the expected cash of the Z report.
 - **Sales (Stage 4)**: one `Document` table for all sale documents; `SensSolde` (+1 sale, −1 avoir / consigne
   return, 0 offers and invoices of tickets/BL) and `MouvementeStock` say what a validated document did. Validation
   runs in one transaction and takes its number there (`NumerotationService.PrendreAsync`), so a refused sale never

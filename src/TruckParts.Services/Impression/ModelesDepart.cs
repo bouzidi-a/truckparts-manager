@@ -23,6 +23,10 @@ public static class ModelesDepart
         TypeModele.Proforma => "Proforma",
         TypeModele.Avoir => "Avoir",
         TypeModele.Releve => "Relevé de compte",
+        TypeModele.BonCommande => "Bon de commande fournisseur",
+        TypeModele.BonReception => "Bon de réception",
+        TypeModele.RetourFournisseur => "Retour fournisseur",
+        TypeModele.BonSortie => "Bon de sortie",
         _ => type.ToString(),
     };
 
@@ -37,6 +41,7 @@ public static class ModelesDepart
         var surBandeau = moderne ? "#FFFFFF" : null;
         var gris = "#5F6670";
         var releve = type == TypeModele.Releve;
+        var achat = EstAchat(type);
 
         var m = new ModeleContenu
         {
@@ -111,9 +116,9 @@ public static class ModelesDepart
             Type = TypeElement.Rectangle, Nom = "Cadre client", X = 10, Y = yBloc, Largeur = largeurClient, Hauteur = hBloc, Fond = fondBloc,
             CouleurBordure = bordureBloc, EpaisseurBordure = moderne ? 0 : 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.PremierePage, Preimprime = !moderne,
         });
-        Ajouter(Texte("Titre « Client »", "CLIENT", 13, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
+        Ajouter(Texte("Titre « Client »", achat ? (type == TypeModele.BonSortie ? "MOTIF" : "FOURNISSEUR") : "CLIENT", 13, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
         Ajouter(Texte("Nom du client", "{client.nom}", 13, yBloc + 6, largeurClient - 6, 6, taille + 2, gras: true, visibilite: VisibilitePage.PremierePage));
-        Ajouter(Texte("Coordonnées du client", "{client.adresse}\n{client.identifiants}\n[Camion : {vehicule.modele}][ · {vehicule.immatriculation}][ · VIN {vehicule.vin}]",
+        Ajouter(Texte("Coordonnées du client", achat ? "{client.adresse}\n{client.identifiants}" : "{client.adresse}\n{client.identifiants}\n[Camion : {vehicule.modele}][ · {vehicule.immatriculation}][ · VIN {vehicule.vin}]",
             13, yBloc + 12, largeurClient - 6, hBloc - 13, taille - 0.5, visibilite: VisibilitePage.PremierePage));
         if (!releve)
         {
@@ -124,7 +129,9 @@ public static class ModelesDepart
                     CouleurBordure = bordureBloc, EpaisseurBordure = moderne ? 0 : 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.PremierePage, Preimprime = !moderne,
                 });
             Ajouter(Texte("Titre « Références »", "RÉFÉRENCES", 125, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
-            Ajouter(Texte("Références", "[Document d'origine : {document.origine}]\n[Documents repris : {document.repris}]\n[Code client : {client.code}]\n[Paiement : {paiement.mode}]\nÉtabli par : {vendeur.nom}",
+            Ajouter(Texte("Références", achat
+                    ? "[Réf. fournisseur : {document.reference_fournisseur}]\n[Commande : {document.origine}]\n[Réceptions : {document.repris}]\n[Code fournisseur : {client.code}]\nÉtabli par : {vendeur.nom}"
+                    : "[Document d'origine : {document.origine}]\n[Documents repris : {document.repris}]\n[Code client : {client.code}]\n[Paiement : {paiement.mode}]\nÉtabli par : {vendeur.nom}",
                 125, yBloc + 6.5, 72, hBloc - 7, taille - 1, visibilite: VisibilitePage.PremierePage));
         }
 
@@ -139,7 +146,7 @@ public static class ModelesDepart
             Bordures = style == Classique ? BorduresTableau.Grille : BorduresTableau.Horizontales,
             FondAlterne = moderne ? "#F1F4F8" : null, Taille = taille - 0.5,
         });
-        foreach (var c in releve ? ColonnesReleve() : Colonnes(type, r)) tableau.Colonnes.Add(c);
+        foreach (var c in releve ? ColonnesReleve() : achat ? ColonnesAchat(type, r) : Colonnes(type, r)) tableau.Colonnes.Add(c);
 
         // ----- Bas de la dernière page -----
         var avecPrix = "document.chiffre";
@@ -156,7 +163,7 @@ public static class ModelesDepart
         }
         else
         {
-            if (r.MontantEnLettres)
+            if (r.MontantEnLettres && !achat)
                 Ajouter(Texte("Montant en lettres", $"{PhraseLettres(type)} : {{total.lettres}}.", 10, 224, 108, 13, taille - 0.5, gras: true,
                     visibilite: VisibilitePage.DernierePage, condition: avecPrix));
             var totaux = Ajouter(new ElementModele
@@ -164,7 +171,7 @@ public static class ModelesDepart
                 Type = TypeElement.Totaux, Nom = "Totaux", X = 122, Y = 224, Largeur = 78, Hauteur = 30, Visibilite = VisibilitePage.DernierePage,
                 Condition = avecPrix, CouleurBordure = accent, Taille = taille,
             });
-            foreach (var l in LignesTotaux(type)) totaux.LignesTotaux.Add(l);
+            foreach (var l in achat ? LignesTotauxAchat(type) : LignesTotaux(type)) totaux.LignesTotaux.Add(l);
 
             var y = 238.0;
             if (type == TypeModele.Proforma)
@@ -172,13 +179,20 @@ public static class ModelesDepart
                 Ajouter(Texte("Mention proforma", "Document sans valeur comptable.", 10, y, 108, 5, taille, gras: true, visibilite: VisibilitePage.DernierePage));
                 y += 5;
             }
-            if (!string.IsNullOrWhiteSpace(r.MentionFiscale))
+            if (!string.IsNullOrWhiteSpace(r.MentionFiscale) && !achat)
             {
                 Ajouter(Texte("Mention fiscale", r.MentionFiscale.Trim(), 10, y, 108, 5, taille - 0.5, gras: true, visibilite: VisibilitePage.DernierePage));
                 y += 5;
             }
             Ajouter(Texte("Note du document", "{document.note}", 10, y, 108, 253 - y, taille - 1, visibilite: VisibilitePage.DernierePage));
 
+            if (achat && SignaturesAchat(type) is var (signatureMagasin, signatureTiers) && signatureMagasin is not null)
+            {
+                Ajouter(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre signature magasin", X = 10, Y = 256, Largeur = 92, Hauteur = 19, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.DernierePage });
+                Ajouter(Texte("Signature magasin", signatureMagasin, 13, 257, 86, 5, taille - 1.5, couleur: gris, visibilite: VisibilitePage.DernierePage));
+                Ajouter(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre signature fournisseur", X = 108, Y = 256, Largeur = 92, Hauteur = 19, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.DernierePage });
+                Ajouter(Texte("Signature fournisseur", signatureTiers!, 111, 257, 86, 5, taille - 1.5, couleur: gris, visibilite: VisibilitePage.DernierePage));
+            }
             if (r.CadreSignature && type is TypeModele.Facture or TypeModele.BonLivraison)
             {
                 Ajouter(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre signature magasin", X = 10, Y = 256, Largeur = 92, Hauteur = 19, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.DernierePage });
@@ -188,9 +202,9 @@ public static class ModelesDepart
             }
         }
 
-        if (!string.IsNullOrWhiteSpace(r.TexteConditions))
+        if (!string.IsNullOrWhiteSpace(r.TexteConditions) && !achat)
             Ajouter(Texte("Conditions de vente", r.TexteConditions.Trim(), 10, 276.5, 190, 5.5, taille - 2.5, couleur: gris, visibilite: VisibilitePage.DernierePage));
-        if (!string.IsNullOrWhiteSpace(r.TextePied))
+        if (!string.IsNullOrWhiteSpace(r.TextePied) && !achat)
             Ajouter(Texte("Phrase de fin", r.TextePied.Trim(), 40, 282.5, 130, 4.5, taille - 1, couleur: accent, aligne: AlignementTexte.Centre, visibilite: VisibilitePage.DernierePage));
         Ajouter(Texte("Numéro de page", "Page {page} / {pages}", 165, 282.5, 35, 4.5, taille - 2, couleur: gris, aligne: AlignementTexte.Droite));
         return m;
@@ -218,12 +232,18 @@ public static class ModelesDepart
         TypeModele.Devis => r.TitreDevis,
         TypeModele.Proforma => r.TitreProforma,
         TypeModele.Avoir => r.TitreAvoir,
+        TypeModele.BonCommande => "BON DE COMMANDE",
+        TypeModele.BonReception => "BON DE RÉCEPTION",
+        TypeModele.RetourFournisseur => "BON DE RETOUR",
+        TypeModele.BonSortie => "BON DE SORTIE",
         _ => "RELEVÉ DE COMPTE",
     };
 
     private static string DatesTexte(TypeModele type) => type switch
     {
         TypeModele.Devis or TypeModele.Proforma => "Date : {document.date}[\nValable jusqu'au : {document.validite}]",
+        TypeModele.BonCommande => "Date : {document.date}[\nLivraison prévue : {document.validite}]",
+        TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie => "Date : {document.date}",
         _ => "Date : {document.date}[\nÉchéance : {document.echeance}]",
     };
 
@@ -247,6 +267,55 @@ public static class ModelesDepart
         if (r.ColonneRemise) yield return new ColonneTableau { Champ = "remise", Titre = r.LibelleRemise, Largeur = 15, Alignement = AlignementTexte.Droite, Condition = "document.chiffre & lignes.remise" };
         yield return new ColonneTableau { Champ = "montant", Titre = r.LibelleMontant, Largeur = 30, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
     }
+
+    /// <summary>Documents d'achat et de stock (étape 5) : le tiers est le fournisseur, pas de montant en lettres.</summary>
+    public static bool EstAchat(TypeModele type) => type is TypeModele.BonCommande or TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie;
+
+    private static IEnumerable<ColonneTableau> ColonnesAchat(TypeModele type, ModelesImpression r)
+    {
+        yield return new ColonneTableau { Champ = "code", Titre = r.LibelleCode, Largeur = 20 };
+        yield return new ColonneTableau { Champ = "designation", Titre = r.LibelleDesignation, Largeur = type == TypeModele.BonReception ? 52 : 62 };
+        if (type != TypeModele.BonSortie) yield return new ColonneTableau { Champ = "reference", Titre = "Réf. fournisseur", Largeur = 28 };
+        if (type == TypeModele.BonReception)
+        {
+            yield return new ColonneTableau { Champ = "commande", Titre = "Cmdé", Largeur = 12, Alignement = AlignementTexte.Droite, Condition = "document.origine" };
+            yield return new ColonneTableau { Champ = "quantite", Titre = "Reçu", Largeur = 12, Alignement = AlignementTexte.Droite };
+            yield return new ColonneTableau { Champ = "emplacement", Titre = "Ranger en", Largeur = 22 };
+        }
+        else yield return new ColonneTableau { Champ = "quantite", Titre = r.LibelleQuantite, Largeur = 12, Alignement = AlignementTexte.Droite };
+        yield return new ColonneTableau { Champ = "prix", Titre = type == TypeModele.BonSortie ? "Valeur unit." : "Prix unit.", Largeur = 22, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
+        if (type is TypeModele.BonCommande or TypeModele.BonReception)
+            yield return new ColonneTableau { Champ = "remise", Titre = r.LibelleRemise, Largeur = 14, Alignement = AlignementTexte.Droite, Condition = "document.chiffre & lignes.remise" };
+        yield return new ColonneTableau { Champ = "montant", Titre = r.LibelleMontant, Largeur = 28, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
+    }
+
+    private static IEnumerable<LigneTotal> LignesTotauxAchat(TypeModele type)
+    {
+        if (type == TypeModele.BonReception)
+        {
+            yield return new LigneTotal { Champ = "total.marchandise", Libelle = "Marchandise", Condition = "total.frais" };
+            yield return new LigneTotal { Champ = "total.frais", Libelle = "Frais d'approche", SiNonNul = true };
+        }
+        yield return new LigneTotal
+        {
+            Champ = type == TypeModele.BonReception ? "total.marchandise" : "total.net", Fort = true,
+            Libelle = type switch
+            {
+                TypeModele.BonCommande => "TOTAL DE LA COMMANDE",
+                TypeModele.BonReception => "TOTAL MARCHANDISE",
+                TypeModele.RetourFournisseur => "MONTANT DU RETOUR",
+                _ => "VALEUR SORTIE",
+            },
+        };
+    }
+
+    private static (string? Gauche, string? Droite) SignaturesAchat(TypeModele type) => type switch
+    {
+        TypeModele.BonReception => ("Réceptionné par (nom, date, signature)", "Le livreur"),
+        TypeModele.RetourFournisseur => ("Le magasin (cachet et signature)", "Reçu par le fournisseur"),
+        TypeModele.BonSortie => ("Établi par", "Visa du gérant"),
+        _ => (null, null),
+    };
 
     private static IEnumerable<ColonneTableau> ColonnesReleve() =>
     [

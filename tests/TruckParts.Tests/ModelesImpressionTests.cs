@@ -209,6 +209,25 @@ public class MiseEnPageTests
     }
 
     [Fact]
+    public void Bon_de_reception_avec_fournisseur_quantites_et_emplacements()
+    {
+        var modele = ModelesDepart.Creer(TypeModele.BonReception, ModelesDepart.Classique);
+        var page = MiseEnPage.Composer(modele, DonneesImpression.Exemple(TypeModele.BonReception, Societe(), 3)).Single();
+
+        Assert.True(Contient(page, "BON DE RÉCEPTION"));
+        Assert.True(Contient(page, "FOURNISSEUR"));
+        Assert.True(Contient(page, "Sétif Pièces Distribution"));
+        Assert.True(Contient(page, "Réf. fournisseur : BL 4512"));
+        Assert.True(Contient(page, "Commande : BCF-2026-00017"));
+        Assert.True(Contient(page, "Ranger en"));
+        Assert.True(Contient(page, "A-03-2-05"));
+        Assert.True(Contient(page, "Frais d'approche"));
+        Assert.True(Contient(page, "Réceptionné par"));
+        Assert.False(Contient(page, "Arrêté"), "pas de montant en lettres sur un document d'achat");
+        Assert.False(Contient(page, "CLIENT"));
+    }
+
+    [Fact]
     public void Colonnes_ajustees_a_la_largeur_du_tableau()
     {
         var tableau = new ElementModele
@@ -229,6 +248,10 @@ public class MiseEnPageTests
     [InlineData(TypeModele.Proforma)]
     [InlineData(TypeModele.Avoir)]
     [InlineData(TypeModele.Releve)]
+    [InlineData(TypeModele.BonCommande)]
+    [InlineData(TypeModele.BonReception)]
+    [InlineData(TypeModele.RetourFournisseur)]
+    [InlineData(TypeModele.BonSortie)]
     public void Les_modeles_de_depart_n_ont_aucun_avertissement(TypeModele type)
     {
         foreach (var depart in ModelesDepart.Noms)

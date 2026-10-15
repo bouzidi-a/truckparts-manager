@@ -2,6 +2,7 @@ using TruckParts.Domain;
 using TruckParts.Domain.Entities;
 using TruckParts.Domain.Impression;
 using TruckParts.Domain.Parametres;
+using TruckParts.Services.Achats;
 using TruckParts.Services.Ventes;
 
 namespace TruckParts.Services.Impression;
@@ -151,6 +152,56 @@ public sealed class DonneesImpression
         return donnees;
     }
 
+    /// <summary>Document d'achat ou de stock (étape 5) : le fournisseur prend la place du client.</summary>
+    public static DonneesImpression Depuis(AchatDetail d, SocieteInfo societe, TimeZoneInfo? fuseau = null)
+    {
+        var donnees = new DonneesImpression { Duplicata = d.NombreImpressions > 0 };
+        donnees.Magasin(societe);
+        var v = donnees.Valeurs;
+        v["document.titre"] = d.TypeLibelle;
+        v["document.numero"] = d.Numero ?? "(brouillon)";
+        v["document.date"] = FormatImpression.Date(d.DateUtc, fuseau);
+        v["document.heure"] = FormatImpression.Heure(d.DateUtc, fuseau);
+        v["document.echeance"] = FormatImpression.Date(d.DateEcheanceUtc, fuseau);
+        v["document.validite"] = FormatImpression.Date(d.DateLivraisonPrevueUtc, fuseau);
+        v["document.origine"] = d.CommandeNumero ?? "";
+        v["document.repris"] = string.Join(", ", d.NumerosLies);
+        v["document.facture"] = d.FactureNumero ?? "";
+        v["document.note"] = d.Note ?? "";
+        v["document.chiffre"] = "oui";
+        v["document.reference_fournisseur"] = d.ReferenceFournisseur ?? "";
+        v["document.motif"] = d.Motif ?? "";
+        v["client.nom"] = d.Type == Domain.Entities.TypeAchat.Sortie ? d.Motif ?? "" : d.FournisseurNom;
+        v["client.code"] = d.FournisseurCode ?? "";
+        v["client.adresse"] = d.FournisseurAdresse ?? "";
+        v["client.identifiants"] = d.FournisseurIdentifiants ?? "";
+        v["vendeur.nom"] = d.NomUtilisateur;
+        donnees.Total("total.marchandise", d.TotalMarchandise);
+        donnees.Total("total.frais", d.TotalFrais);
+        donnees.Total("total.net", d.Montant);
+        v["total.lettres"] = MontantEnLettres.Ecrire(d.Montant);
+        v["lignes.remise"] = d.Lignes.Any(l => l.RemisePct > 0) ? "oui" : "";
+        var numero = 0;
+        foreach (var l in d.Lignes)
+        {
+            donnees.Lignes.Add(new LigneImpression(new Dictionary<string, string>
+            {
+                ["numero"] = (++numero).ToString(),
+                ["code"] = l.Code,
+                ["designation"] = l.Designation,
+                ["reference"] = l.ReferenceFournisseur ?? "",
+                ["emplacement"] = l.Emplacement ?? "",
+                ["quantite"] = FormatImpression.Quantite(l.Quantite),
+                ["commande"] = l.QuantiteCommandee > 0 ? FormatImpression.Quantite(l.QuantiteCommandee) : "",
+                ["prix"] = FormatImpression.Montant(l.PrixUnitaire),
+                ["remise"] = l.RemisePct > 0 ? FormatImpression.Quantite(l.RemisePct) : "",
+                ["montant"] = FormatImpression.Montant(l.Total),
+            }, l.Total));
+        }
+        v["date.impression"] = FormatImpression.Date(DateTime.UtcNow, fuseau);
+        return donnees;
+    }
+
     /// <summary>
     /// Données d'exemple de l'éditeur : le vrai magasin, un client et des pièces inventés.
     /// <paramref name="nombreLignes"/> permet de voir la suite sur plusieurs pages.
@@ -172,6 +223,33 @@ public sealed class DonneesImpression
             }
             return Depuis(new Releve(0, "Transports Hamdi SARL", debut, debut.AddDays(30), 12_000, lignes, solde, solde * 0.6m, solde * 0.4m, 0, 0),
                 societe, debut.AddDays(30));
+        }
+
+        if (ModelesDepart.EstAchat(type))
+        {
+            var typeAchat = type switch
+            {
+                TypeModele.BonCommande => Domain.Entities.TypeAchat.Commande,
+                TypeModele.RetourFournisseur => Domain.Entities.TypeAchat.Retour,
+                TypeModele.BonSortie => Domain.Entities.TypeAchat.Sortie,
+                _ => Domain.Entities.TypeAchat.Reception,
+            };
+            var lignesAchat = Enumerable.Range(0, Math.Max(nombreLignes, 1)).Select(i => (i % 3) switch
+            {
+                0 => new LigneAchatDetail(i, 1, "FH-001", "Filtre à huile", "SPD-7420541379", 20, 550, 0, 11_000, 0, 550, "CPT-01-3", null, true, 0, 20),
+                1 => new LigneAchatDetail(i, 2, "EMB-430", "Kit d'embrayage Ø430", "SPD-5001866352", 2, 40_000, 5, 76_000, 0, 38_000, "A-03-2-05", null, true, 0, 2),
+                _ => new LigneAchatDetail(i, 3, "PL-220", "Jeu de plaquettes de frein avant", "SPD-21496550", 6, 6_200, 0, 37_200, 0, 6_200, "B-12-1-02", null, true, 0, 6),
+            }).ToList();
+            var totalAchat = lignesAchat.Sum(l => l.Total);
+            var maintenantAchat = DateTime.UtcNow;
+            var detailAchat = new AchatDetail(0, typeAchat, Domain.Entities.StatutAchat.Valide,
+                $"{Domain.Entities.TypesAchat.Prefixe(typeAchat)}-{maintenantAchat.Year}-00042", maintenantAchat, 0,
+                "Sétif Pièces Distribution", "Zone industrielle, Sétif", "RC 19/00-7654321B19 · NIF 001919098765432", "FRS-00003", "BL 4512",
+                typeAchat == Domain.Entities.TypeAchat.Reception ? "BCF-2026-00017" : null, null, [], null, maintenantAchat.Date.AddDays(10), "DA", 1,
+                totalAchat, typeAchat == Domain.Entities.TypeAchat.Reception ? 3_500 : 0, 0, totalAchat, 1, null, 0,
+                typeAchat == Domain.Entities.TypeAchat.Sortie ? "Usage interne (camion du magasin)" : typeAchat == Domain.Entities.TypeAchat.Retour ? "Pièce défectueuse" : null,
+                null, "karim", false, null, lignesAchat, [], 0, null);
+            return Depuis(detailAchat, societe);
         }
 
         var typeDocument = type switch

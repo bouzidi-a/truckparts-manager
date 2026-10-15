@@ -1,0 +1,253 @@
+<UserControl x:Class="TruckParts.App.Views.AchatEditeurView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="20,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding Titre}" Style="{StaticResource Titre}" Margin="0,0,0,10"/>
+
+        <!-- Fournisseur et en-tête -->
+        <Grid Grid.Row="1" Margin="0,0,0,10" Panel.ZIndex="5">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Carte}" Padding="14,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="280"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding Fournisseur.Nom, TargetNullValue='Choisissez le fournisseur →'}"
+                                   Visibility="{Binding AvecFournisseur, Converter={StaticResource SiVrai}}"/>
+                        <TextBlock Style="{StaticResource Secondaire}" Visibility="{Binding Fournisseur, Converter={StaticResource SiRempli}}">
+                            <Run Text="{Binding Fournisseur.Code, Mode=OneWay}"/>
+                            <Run Text="· doit :"/>
+                            <Run Text="{Binding Fournisseur.Solde, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="DA"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}" Visibility="{Binding CommandeNumero, Converter={StaticResource SiRempli}}">
+                            <Run Text="Livraison de la commande"/>
+                            <Run Text="{Binding CommandeNumero, Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                        <StackPanel Visibility="{Binding AvecMotif, Converter={StaticResource SiVrai}}" Margin="0,6,0,0">
+                            <TextBlock Text="Motif" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                            <ComboBox ItemsSource="{Binding Motifs}" SelectedItem="{Binding Motif}" Width="320" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Grid Grid.Column="2" DataContext="{Binding SelecteurFournisseur}"
+                          Visibility="{Binding DataContext.AvecFournisseur, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource SiVrai}}">
+                        <StackPanel>
+                            <TextBlock Text="Fournisseur (nom, téléphone, code)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                            <TextBox x:Name="ChampFournisseur" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
+                                    <KeyBinding Key="Escape" Command="{Binding FermerCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Canvas Height="0">
+                                <Border Canvas.Top="0" Canvas.Right="0" Width="480" MaxHeight="320" Style="{StaticResource Carte}" Padding="6"
+                                        Visibility="{Binding EnRecherche, Converter={StaticResource SiVrai}}">
+                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300">
+                                        <DataGrid.InputBindings>
+                                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ChoisirCommand}"/>
+                                        </DataGrid.InputBindings>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Fournisseur" Width="2*" Binding="{Binding Nom}" FontWeight="SemiBold"/>
+                                            <DataGridTextColumn Header="Origine" Width="70" Binding="{Binding Origine}"/>
+                                            <DataGridTextColumn Header="Solde" Width="100" Binding="{Binding Solde, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Border>
+                            </Canvas>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Carte}" Padding="14,10">
+                <WrapPanel MaxWidth="480">
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding AvecReferenceFournisseur, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="N° de son BL / facture" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding ReferenceFournisseur, UpdateSourceTrigger=PropertyChanged}" Width="140"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding AvecPrix, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="Devise" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <ComboBox ItemsSource="{Binding Devises}" SelectedItem="{Binding Devise}" Width="80"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding EstImport, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="Taux (DA pour 1)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding TauxChange, Converter={StaticResource Nombre}}" Width="90" Style="{StaticResource ChampNombre}"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding AvecLivraisonPrevue, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="Livraison prévue" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <DatePicker SelectedDate="{Binding DateLivraisonPrevue}" Width="130"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding AvecEcheance, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="À payer avant le" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <DatePicker SelectedDate="{Binding DateEcheance}" Width="130"/>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,10,0" Visibility="{Binding EstFactureSurReceptions, Converter={StaticResource SiVrai}}">
+                        <TextBlock Text="Montant de la facture reçue" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding MontantFacture, Converter={StaticResource Nombre}, ConverterParameter=2}" Width="130" Style="{StaticResource ChampNombre}"/>
+                    </StackPanel>
+                </WrapPanel>
+            </Border>
+        </Grid>
+
+        <!-- Recherche d'article -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,8" Panel.ZIndex="4" Visibility="{Binding AvecLignes, Converter={StaticResource SiVrai}}">
+            <TextBox x:Name="ChampArticle" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" FontSize="16" Padding="10,7" FontFamily="Consolas"
+                     ToolTip="Référence du fournisseur, code, référence OE, code-barres ou désignation, puis Entrée. « 10*F1 » ajoute 10 pièces.">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding ValiderRechercheCommand}"/>
+                    <KeyBinding Key="Escape" Command="{Binding FermerResultatsCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+            <Canvas Height="0">
+                <Border Canvas.Top="2" Canvas.Left="0" Width="760" MaxHeight="340" Style="{StaticResource Carte}" Padding="6"
+                        Visibility="{Binding ResultatsVisibles, Converter={StaticResource SiVrai}}">
+                    <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}" MaxHeight="320">
+                        <DataGrid.InputBindings>
+                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AjouterResultatCommand}"/>
+                            <KeyBinding Key="Return" Command="{Binding AjouterResultatCommand}"/>
+                        </DataGrid.InputBindings>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}" FontWeight="SemiBold"/>
+                            <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
+                            <DataGridTextColumn Header="Réf. OE" Width="120" Binding="{Binding RefOE}"/>
+                            <DataGridTextColumn Header="Stock" Width="60" Binding="{Binding Stock, Converter={StaticResource Nombre}}"/>
+                            <DataGridTextColumn Header="Min." Width="50" Binding="{Binding StockMin, Converter={StaticResource Nombre}}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Canvas>
+        </StackPanel>
+
+        <!-- Lignes, ou réceptions à facturer -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Visibility="{Binding AvecLignes, Converter={StaticResource SiVrai}}">
+                <!-- Ancienne pièce renvoyée (retour) -->
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Visibility="{Binding EstRetour, Converter={StaticResource SiVrai}}">
+                    <Button DockPanel.Dock="Right" Content="Ajouter l'ancienne pièce" Margin="8,0,0,0" Command="{Binding AjouterLigneLibreCommand}"/>
+                    <TextBox DockPanel.Dock="Right" Width="110" Text="{Binding LibrePrix, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"
+                             ToolTip="Valeur de la consigne"/>
+                    <TextBox Text="{Binding LibreDesignation, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"
+                             ToolTip="Ancienne pièce (consigne) renvoyée au fournisseur : elle n'est pas dans le stock"/>
+                </DockPanel>
+                <DataGrid x:Name="GrilleLignes" ItemsSource="{Binding Lignes}" SelectedItem="{Binding LigneSelection}" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Code" Width="100" Binding="{Binding Code, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation, UpdateSourceTrigger=PropertyChanged}"/>
+                        <DataGridTextColumn Header="Réf. fournisseur" Width="130" Binding="{Binding ReferenceFournisseur, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"/>
+                        <DataGridTextColumn Header="Qté" Width="65" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
+                        <DataGridTextColumn Header="Prix unit." Width="100" Binding="{Binding PrixUnitaire, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        <DataGridTextColumn Header="Remise %" Width="75" Binding="{Binding RemisePct, Converter={StaticResource Nombre}}"/>
+                        <DataGridTextColumn Header="Total" Width="110" Binding="{Binding Total, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Ranger en" Width="95" Binding="{Binding Emplacement, UpdateSourceTrigger=PropertyChanged}"/>
+                        <DataGridTextColumn Header="Stock avant" Width="80" Binding="{Binding StockAvant, Mode=OneWay, Converter={StaticResource Nombre}}" IsReadOnly="True"/>
+                        <DataGridTemplateColumn Width="40">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource BoutonDiscret}" ToolTip="Retirer la ligne"
+                                            Command="{Binding DataContext.RetirerLigneCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}">
+                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="12"/>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <DockPanel Visibility="{Binding EstFactureSurReceptions, Converter={StaticResource SiVrai}}">
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondaire}" Margin="0,0,0,6"
+                           Text="Cochez les réceptions que la facture reprend : le stock et la dette ont déjà été faits à la réception, la facture ne les double pas."/>
+                <DataGrid ItemsSource="{Binding Receptions}" IsReadOnly="False" CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
+                        <DataGridTextColumn Header="Réception" Width="130" Binding="{Binding Resume.Numero, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Son BL" Width="*" Binding="{Binding Resume.ReferenceFournisseur, Mode=OneWay}" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Montant" Width="120" Binding="{Binding Resume.Montant, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+
+            <!-- Frais d'approche -->
+            <Border Grid.Column="1" Style="{StaticResource Carte}" Width="400" Margin="12,0,0,0" Padding="12"
+                    Visibility="{Binding AvecFrais, Converter={StaticResource SiVrai}}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Content="+ Frais" Style="{StaticResource BoutonDiscret}" Command="{Binding AjouterFraisCommand}"/>
+                        <TextBlock Text="Frais d'approche (DA)" Style="{StaticResource SousTitre}" Margin="0"/>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondaire}" FontSize="12" Margin="0,0,0,6"
+                               Text="Transport, douane, transitaire, banque : ajoutés au coût des pièces (le PMP). Cochez « au fournisseur » si c'est lui qui les facture."/>
+                    <ItemsControl ItemsSource="{Binding Frais}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1" Padding="0,4">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonDiscret}" ToolTip="Retirer"
+                                                    Command="{Binding DataContext.RetirerFraisCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="12"/>
+                                            </Button>
+                                            <TextBox DockPanel.Dock="Right" Width="110" Margin="6,0,6,0" Style="{StaticResource ChampNombre}"
+                                                     Text="{Binding Montant, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                            <ComboBox ItemsSource="{Binding DataContext.TypesFrais, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      DisplayMemberPath="Libelle" SelectedItem="{Binding Type}"/>
+                                        </DockPanel>
+                                        <DockPanel Margin="0,4,0,0">
+                                            <CheckBox DockPanel.Dock="Right" Content="au fournisseur" IsChecked="{Binding PayeAuFournisseur}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            <ComboBox ItemsSource="{Binding DataContext.Repartitions, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      DisplayMemberPath="Libelle" SelectedItem="{Binding Repartition}"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Bas : note, totaux, boutons -->
+        <Grid Grid.Row="4" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Border Style="{StaticResource BandeauMessage}" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock Text="Note" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                <TextBlock Text="{Binding TexteTotaux}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" TextWrapping="Wrap" MaxWidth="620" Margin="0,0,0,8"
+                           Visibility="{Binding AvecPrix, Converter={StaticResource SiVrai}}"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" IsEnabled="{Binding Termine, Converter={StaticResource Inverse}}">
+                    <Button Content="Enregistrer le brouillon" Margin="0,0,8,0" Command="{Binding EnregistrerBrouillonCommand}"/>
+                    <Button Content="Valider" Style="{StaticResource BoutonPrincipal}" Padding="24,8" Command="{Binding ValiderCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

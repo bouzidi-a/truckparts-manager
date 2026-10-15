@@ -273,3 +273,47 @@ public partial class ConsignesView : UserControl
 {
     public ConsignesView() => InitializeComponent();
 }
+
+public partial class AchatsView : UserControl
+{
+    public AchatsView() => InitializeComponent();
+}
+
+public partial class ReglementsFournisseursView : UserControl
+{
+    public ReglementsFournisseursView() => InitializeComponent();
+}
+
+public partial class ReapprovisionnementView : UserControl
+{
+    public ReapprovisionnementView() => InitializeComponent();
+}
+
+/// <summary>Saisie d'un achat : curseur dans la recherche d'article, flèche bas → résultats, curseur rendu après chaque ajout.</summary>
+public partial class AchatEditeurView : UserControl
+{
+    private AchatEditeurViewModel? _vm;
+
+    public AchatEditeurView()
+    {
+        InitializeComponent();
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        };
+        ChampArticle.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down || _vm is not { ResultatsVisibles: true }) return;
+            GrilleResultats.Focus();
+            e.Handled = true;
+        };
+        DataContextChanged += (_, _) =>
+        {
+            if (_vm is not null) _vm.FocusRecherche -= Focaliser;
+            _vm = DataContext as AchatEditeurViewModel;
+            if (_vm is not null) _vm.FocusRecherche += Focaliser;
+        };
+    }
+
+    private void Focaliser(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+}

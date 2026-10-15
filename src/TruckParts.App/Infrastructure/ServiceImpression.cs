@@ -5,6 +5,7 @@ using TruckParts.Domain.Entities;
 using TruckParts.Domain.Impression;
 using TruckParts.Domain.Parametres;
 using TruckParts.Services;
+using TruckParts.Services.Achats;
 using TruckParts.Services.Impression;
 using TruckParts.Services.Ventes;
 
@@ -16,15 +17,18 @@ namespace TruckParts.App.Infrastructure;
 /// Les documents A4 suivent les modèles dessinés par le gérant (docs/11) ; une réimpression reprend la version du modèle
 /// de la première impression. Les tickets 80 mm restent sur leur mise en page simple.
 /// </summary>
-public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>
+public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>,
+    IRecipient<ImprimerAchatMessage>
 {
     private readonly VenteService _ventes;
     private readonly ParametresService _parametres;
     private readonly ModeleService _modeles;
     private readonly TimeProvider _horloge;
+    private readonly AchatService _achats;
 
-    public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge)
+    public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge, AchatService achats)
     {
+        _achats = achats;
         _ventes = ventes;
         _parametres = parametres;
         _modeles = modeles;
@@ -33,6 +37,7 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         WeakReferenceMessenger.Default.Register<ImprimerDocumentMessage>(this);
         WeakReferenceMessenger.Default.Register<DocumentValideMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerReleveMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerAchatMessage>(this);
     }
 
     public async Task<ContexteImpression> ContexteAsync()
@@ -63,6 +68,39 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     }
 
     public void Receive(ImprimerReleveMessage message) => _ = ReleveAsync(message.Releve);
+
+    public void Receive(ImprimerAchatMessage message) => _ = AchatAsync(message.DocumentId);
+
+    public static TypeModele TypeModeleDe(TypeAchat type) => type switch
+    {
+        TypeAchat.Commande => TypeModele.BonCommande,
+        TypeAchat.Retour => TypeModele.RetourFournisseur,
+        TypeAchat.Sortie => TypeModele.BonSortie,
+        // Une facture fournisseur s'imprime comme une réception (ce qui est entré et ce qui est dû).
+        _ => TypeModele.BonReception,
+    };
+
+    /// <summary>Bon de commande, de réception, de retour ou de sortie, selon son modèle A4 (version gardée à la réimpression).</summary>
+    private async Task AchatAsync(int documentId)
+    {
+        try
+        {
+            var detail = await _achats.LireAsync(documentId);
+            if (detail is null) return;
+            var contexte = await ContexteAsync();
+            var donnees = DonneesImpression.Depuis(detail, contexte.Societe);
+            var calibration = (await _parametres.LireAsync<CalibrationImpression>(ClesParametres.CalibrationImpression)).Pour(contexte.Modele.ImprimanteA4);
+            var choix = await ChoixAsync(TypeModeleDe(detail.Type), detail.ModeleVersionId);
+            ApercuA4.Afficher($"{detail.TypeLibelle} {detail.Numero}", choix, 0, (c, imprimante) => Construire(c.Modele.Contenu, donnees, imprimante, calibration),
+                contexte.Modele.ImprimanteA4, c => _ = _achats.NoterImpressionAsync(documentId, c.Modele.VersionId),
+                donnees.Duplicata ? "Réimpression : DUPLICATA" : null);
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
 
     /// <summary>Document A4 d'un modèle, prêt pour l'aperçu ou l'imprimante (calibrage et papier pré-imprimé).</summary>
     public FixedDocument Construire(ModeleContenu modele, DonneesImpression donnees, bool pourImprimante, CalibrationImprimante? calibration)

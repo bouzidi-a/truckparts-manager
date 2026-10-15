@@ -127,6 +127,14 @@ public partial class App : Application
         services.AddTransient<DepensesViewModel>();
         services.AddTransient<ConsignesViewModel>();
         services.AddTransient<ModelesDocumentsViewModel>();
+        services.AddTransient<CommandesFournisseursViewModel>();
+        services.AddTransient<ReceptionsViewModel>();
+        services.AddTransient<FacturesFournisseursViewModel>();
+        services.AddTransient<RetoursFournisseursViewModel>();
+        services.AddTransient<BonsSortieViewModel>();
+        services.AddTransient<AchatEditeurViewModel>();
+        services.AddTransient<ReglementsFournisseursViewModel>();
+        services.AddTransient<ReapprovisionnementViewModel>();
         return services.BuildServiceProvider();
     }
 

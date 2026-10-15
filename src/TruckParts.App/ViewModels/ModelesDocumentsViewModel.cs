@@ -550,8 +550,7 @@ public sealed partial class ModelesDocumentsViewModel(ParametresService parametr
             Type = TypeElement.Tableau, Nom = "Tableau des lignes", X = 10, Y = 90, Largeur = 190, Hauteur = 120,
             FondEntete = Reglages.CouleurPrincipale, CouleurEntete = "#FFFFFF",
         };
-        foreach (var c in TypeCourant == TypeModele.Releve ? ModelesDepart.Creer(TypeModele.Releve, ModelesDepart.Classique).Elements.First(e => e.Type == TypeElement.Tableau).Colonnes
-                     : ModelesDepart.Colonnes(TypeCourant, Reglages))
+        foreach (var c in ModelesDepart.Creer(TypeCourant, ModelesDepart.Classique, Reglages).Elements.First(e => e.Type == TypeElement.Tableau).Colonnes)
             t.Colonnes.Add(c.Copier());
         return t;
     }

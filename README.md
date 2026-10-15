@@ -4,9 +4,9 @@ A desktop application for managing a store that sells spare parts for European t
 **Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco**, plus
 component makers such as **ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi**.
 
-> Status: **Stages 0 to 4b done** (foundations; articles, stock, emplacements, search, labels; clients and
-> suppliers; counter sales, sale documents, payments, cash register, printing; full A4 invoice editor).
-> Waiting for the owner's check; next: **Stage 5 — Achats**.
+> Status: **Stages 0 to 5 done** (foundations; articles, stock, emplacements, search, labels; clients and
+> suppliers; counter sales, sale documents, payments, cash register, printing; full A4 invoice editor; purchases).
+> Waiting for the owner's check; next: **Stage 6 — Rapports, Inventaire & Tableau de bord**.
 > See [CHANGELOG.md](CHANGELOG.md).
 
 ## Run the application

@@ -6,6 +6,34 @@
   `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
 
+## 0.6.0 — Stage 5: Achats (2026-10-15)
+
+- **Commandes fournisseurs** (BCF): supplier, lines with **the supplier's reference** and last price (in DA or in the
+  supplier's currency), expected delivery date, draft then validation; state « en attente / reçue en partie / reçue /
+  clôturée ». Printed on A4 with its own template (Bon de commande).
+- **Réceptions** (BR): from an order (only what is still expected, **partial deliveries**) or without order; the
+  article search also finds a part by **the supplier's reference** on his delivery note. Currency and **exchange rate**
+  for imports, **frais d'approche** (transport, douane, transitaire, banque, other) spread by value, weight or quantity,
+  paid to the supplier or to someone else. On validation: stock in at the **coût de revient** (the PMP is recalculated),
+  last purchase price and supplier reference updated, main **emplacement** given to a part that has none, and the store
+  owes the supplier. **Labels** of the received parts (one per piece) and printed Bon de réception with « Ranger en ».
+- **Factures fournisseurs** (FF): tick the receptions of one supplier → the invoice takes them over (no double stock or
+  debt) and shows the **difference** with the amount written on the invoice received; or a **direct invoice** without
+  reception (enters the stock like a reception).
+- **Retours fournisseurs** (BRF): defective parts, warranty, delivery errors (stock out), and **old parts / consignes**
+  sent back (outside the stock); the supplier owes the amount.
+- **Règlements fournisseurs** (new right « achats.payer »): what the store owes each supplier, pay one or several
+  receptions (partial allowed, oldest first by default), **cheques with due date** and the list of cheques coming due,
+  refund of a return by the supplier. **Cash paid to suppliers leaves the open cash register** and appears on the
+  **rapport Z**. The supplier list and fiche now show the real balance.
+- **Bons de sortie** (BS, new right « stock.sortie »): casse, perte, usage interne, échantillon — reason required,
+  valued at the PMP, audited.
+- **Réapprovisionnement**: articles under their minimum (what is already ordered is deducted), quantity up to the
+  maximum, preferred supplier with his reference and last price → **one draft order per supplier**.
+- New rights « achats.gerer » (Gérant, Magasinier), « achats.payer » and « stock.sortie » (Gérant).
+- New A4 templates in the editor: Bon de commande, Bon de réception, Retour fournisseur, Bon de sortie.
+- 188 automated tests (15 new).
+
 ## 0.5.0 — Stage 4b: Éditeur de factures complet (2026-10-15)
 
 - **Éditeur de modèles A4** (Paramètres › Modèles de documents): a real A4 page with rulers in mm, grid, 1 mm snapping

@@ -56,6 +56,14 @@ remise_pct, taux_tva, montant_consigne, cout_unitaire (for margin), total
 
 **FraisApproche**: reception →, type (transport, douane, transitaire, banque), montant, mode_repartition
 
+**Built in Stage 5**: purchases live in their own tables — **DocumentAchat** (type `COMMANDE` | `RECEPTION` | `FACTURE` |
+`RETOUR` | `SORTIE`, numero BCF / BR / FF / BRF / BS, fournisseur →, reference_fournisseur, commande →, facture →, devise,
+taux_change, total_marchandise, total_frais, frais_fournisseur, montant, sens_solde, montant_facture, motif, cloturee,
+modele_version →), **LigneAchat** (article →, reference_fournisseur, quantite, prix_unitaire, remise, total DA, frais,
+cout_unitaire, emplacement, ligne_commande →, mouvemente_stock), **FraisApproche** (+ paye_au_fournisseur),
+**ReglementFournisseur** (numero RF, sens, mode, montant, cheque, banque, echeance, session_caisse →) and
+**AffectationReglementFournisseur**.
+
 ## Locations (rayons) — details in [09-rayons-emplacements.md](09-rayons-emplacements.md)
 
 **Depot**: code*, nom, adresse, actif

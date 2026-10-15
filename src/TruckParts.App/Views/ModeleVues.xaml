@@ -35,4 +35,12 @@
     <DataTemplate DataType="{x:Type vm:DepensesViewModel}"><v:DepensesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ConsignesViewModel}"><v:ConsignesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ModelesDocumentsViewModel}"><v:ModelesDocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CommandesFournisseursViewModel}"><v:AchatsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReceptionsViewModel}"><v:AchatsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FacturesFournisseursViewModel}"><v:AchatsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:RetoursFournisseursViewModel}"><v:AchatsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BonsSortieViewModel}"><v:AchatsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AchatEditeurViewModel}"><v:AchatEditeurView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReglementsFournisseursViewModel}"><v:ReglementsFournisseursView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReapprovisionnementViewModel}"><v:ReapprovisionnementView/></DataTemplate>
 </ResourceDictionary>
