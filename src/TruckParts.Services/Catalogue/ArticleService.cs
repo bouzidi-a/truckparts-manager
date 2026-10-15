@@ -302,13 +302,15 @@ public sealed class ArticleService(
             if (ligne is null) article.Composants.Add(new KitComposant { ComposantId = c.ComposantId, Quantite = c.Quantite });
             else ligne.Quantite = c.Quantite;
         }
-        article.Emplacements.RemoveAll(e => emplacements.All(v => v.EmplacementId != e.EmplacementId));
+        var retires = article.Emplacements.Where(e => emplacements.All(v => v.EmplacementId != e.EmplacementId)).ToList();
         foreach (var e in emplacements)
         {
             var ligne = article.Emplacements.FirstOrDefault(x => x.EmplacementId == e.EmplacementId);
             if (ligne is null) article.Emplacements.Add(e);
             else ligne.Principal = e.Principal;
         }
+        StockService.ReporterVersPrincipal(db, article, retires, session, horloge.GetUtcNow().UtcDateTime);
+        article.Emplacements.RemoveAll(retires.Contains);
 
         if (estNouveau && fiche.StockInitial != 0)
             StockService.Appliquer(db, article, fiche.StockInitial, TypeMouvement.StockInitial, article.PrixAchatDernier,

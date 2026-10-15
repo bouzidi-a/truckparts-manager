@@ -41,6 +41,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ReglementFournisseurService>();
         services.AddSingleton<RapportService>();
         services.AddSingleton<InventaireService>();
+        services.AddSingleton<RangementService>();
         return services;
     }
 }

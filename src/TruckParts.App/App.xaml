@@ -22,6 +22,7 @@
             <infra:TailleFichier x:Key="Taille"/>
             <infra:NombreFrancais x:Key="Nombre"/>
             <infra:NombreDecimal x:Key="Decimal"/>
+            <infra:ModeEmplacements x:Key="ModeEmplacements"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -143,3 +143,12 @@ public sealed class NombreDecimal : IValueConverter
         return double.TryParse(texte, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : DependencyProperty.UnsetValue;
     }
 }
+
+/// <summary>Mode des emplacements : vrai → « détaillé (quantités par emplacement) », faux → « simple ».</summary>
+public sealed class ModeEmplacements : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is true ? "détaillé (quantités par emplacement)" : "simple (tout le stock à l'emplacement principal)";
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}

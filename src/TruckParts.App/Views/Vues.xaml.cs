@@ -384,3 +384,8 @@ public partial class InventairesView : UserControl
         champ.SelectAll();
     }, System.Windows.Threading.DispatcherPriority.Input);
 }
+
+public partial class RangementView : UserControl
+{
+    public RangementView() => InitializeComponent();
+}

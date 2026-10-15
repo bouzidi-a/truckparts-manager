@@ -87,6 +87,18 @@ Migrations are applied automatically when the app starts.
   over receptions (`SensSolde` 0, no double stock or debt) or is a direct invoice (acts as a reception). Supplier balance =
   opening balance + Σ(SensSolde × montant) − Σ(payment direction × amount) (`ComptesFournisseurs`); cash payments to
   suppliers belong to the open cash session and lower the expected cash of the Z report.
+- **Reports (Stage 6)**: `RapportService` returns a `TableauRapport` (columns with a format, rows, total) that the
+  screen shows, `ExportRapport.VersExcel` writes with real numbers, and `ExportRapport.PourImpression` turns into a
+  template for the A4 print engine. Sales = valid tickets, BL and direct invoices that moved stock, minus avoirs
+  (invoices of tickets/BL never count twice); turnover excludes consignes; margin = line total − quantity × cost at sale.
+- **Stock counts (Stage 6)**: `InventaireService` — the expected stock of a line is read when the line is counted, and
+  validation applies the difference (not the counted value), so sales made during a count are kept.
+- **Detailed locations (Stage 6)**: `ArticleEmplacement.Quantite` is used when `ReglagesStock.ModeDetaille` is on.
+  `StockService.Appliquer` then puts entries at the given destination (or the main location, or `REC`) and takes exits
+  from the main location first, then the other sellable ones in walking order. The article total (`StockQte`) stays
+  the sum of all its locations, `REC` included (the docs/09 idea of counting only sellable zones is not applied, so
+  that a reception is sellable at once as in simple mode). Transfers are `Transfert` movements with source and
+  destination; removing a location from an article moves its quantity to the main one.
 - **Sales (Stage 4)**: one `Document` table for all sale documents; `SensSolde` (+1 sale, −1 avoir / consigne
   return, 0 offers and invoices of tickets/BL) and `MouvementeStock` say what a validated document did. Validation
   runs in one transaction and takes its number there (`NumerotationService.PrendreAsync`), so a refused sale never

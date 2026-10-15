@@ -1,0 +1,225 @@
+<UserControl x:Class="TruckParts.App.Views.RangementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="Actualiser" VerticalAlignment="Top" Command="{Binding ActualiserCommand}"/>
+            <StackPanel>
+                <TextBlock Text="Plan et rangement" Style="{StaticResource Titre}"/>
+                <TextBlock Style="{StaticResource Secondaire}">
+                    <Run Text="Mode des emplacements :"/>
+                    <Run Text="{Binding Reglages.ModeDetaille, Mode=OneWay, Converter={StaticResource ModeEmplacements}}" FontWeight="SemiBold"/>
+                </TextBlock>
+            </StackPanel>
+        </DockPanel>
+
+        <TabControl Grid.Row="1" Style="{StaticResource OngletsFiche}">
+            <TabItem Header="Plan du magasin">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="420"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="Où est-il ?" Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" Command="{Binding ChercherCommand}"/>
+                            <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" FontSize="15"
+                                     ToolTip="Code, référence OE ou code-barres d'un article : ses travées sont marquées">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding ChercherCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                            <Border Width="14" Height="14" Background="#FFE6E8EB" Margin="0,0,4,0"/><TextBlock Text="vide" Margin="0,0,14,0" Style="{StaticResource Secondaire}"/>
+                            <Border Width="14" Height="14" Background="#FFD6E9C4" Margin="0,0,4,0"/><TextBlock Text="rangée" Margin="0,0,14,0" Style="{StaticResource Secondaire}"/>
+                            <Border Width="14" Height="14" Background="#FFF6C9C9" Margin="0,0,4,0"/><TextBlock Text="trop lourde (poids max.)" Margin="0,0,14,0" Style="{StaticResource Secondaire}"/>
+                            <Border Width="14" Height="14" Background="{DynamicResource B.Accent}" Margin="0,0,4,0"/><TextBlock Text="article cherché" Style="{StaticResource Secondaire}"/>
+                        </WrapPanel>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Plan}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Allee}" Width="40" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <ItemsControl ItemsSource="{Binding Cases}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button x:Name="Case" Width="52" Height="44" Margin="0,0,4,0" Padding="0" ToolTip="{Binding Info}"
+                                                                Command="{Binding DataContext.ChoisirCaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                                Background="#FFD6E9C4">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Case.Travee}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding Case.Articles}" FontSize="10" HorizontalAlignment="Center"/>
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding Etat}" Value="Vide">
+                                                                <Setter TargetName="Case" Property="Background" Value="#FFE6E8EB"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Etat}" Value="Surchargee">
+                                                                <Setter TargetName="Case" Property="Background" Value="#FFF6C9C9"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Etat}" Value="Trouvee">
+                                                                <Setter TargetName="Case" Property="Background" Value="{DynamicResource B.Accent}"/>
+                                                                <Setter TargetName="Case" Property="Foreground" Value="White"/>
+                                                            </DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                    <Border Grid.Column="2" Style="{StaticResource Carte}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource SousTitre}" Visibility="{Binding CaseChoisie, Converter={StaticResource SiRempli}}">
+                                <Run Text="Allée"/>
+                                <Run Text="{Binding CaseChoisie.Case.Allee, Mode=OneWay}"/>
+                                <Run Text="· travée"/>
+                                <Run Text="{Binding CaseChoisie.Case.Travee, Mode=OneWay}"/>
+                            </TextBlock>
+                            <DataGrid ItemsSource="{Binding Contenu}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Empl." Width="80" Binding="{Binding Emplacement}"/>
+                                    <DataGridTextColumn Header="Code" Width="90" Binding="{Binding Code}" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="Désignation" Width="*" Binding="{Binding Designation}"/>
+                                    <DataGridTextColumn Header="Qté" Width="55" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Transferts">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="460"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Carte}" VerticalAlignment="Top" IsEnabled="{Binding PeutTransferer}">
+                        <StackPanel>
+                            <TextBlock Text="Déplacer des pièces" Style="{StaticResource SousTitre}"/>
+                            <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap"
+                                       Text="Mode détaillé : la quantité passe d'un emplacement à l'autre, le stock total ne change pas. En mode simple, changez l'emplacement principal sur la fiche article."/>
+                            <TextBlock Text="Article (code, référence, code-barres)" Style="{StaticResource Etiquette}"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Chercher" Margin="6,0,0,0" Command="{Binding ChercherArticleCommand}"/>
+                                <TextBox Text="{Binding CodeArticle, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding ChercherArticleCommand}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </DockPanel>
+                            <TextBlock Margin="0,6,0,0" FontWeight="SemiBold">
+                                <Run Text="{Binding Article.Code, Mode=OneWay}"/>
+                                <Run Text="{Binding Article.Designation, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="80"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="De" Style="{StaticResource Etiquette}"/>
+                                    <TextBox Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Vers" Style="{StaticResource Etiquette}"/>
+                                    <TextBox Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Qté" Style="{StaticResource Etiquette}"/>
+                                    <TextBox Text="{Binding Quantite, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="Transférer" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding TransfererCommand}"/>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Où est rangé l'article" Style="{StaticResource Etiquette}" Margin="0,0,0,4"/>
+                        <DataGrid ItemsSource="{Binding Quantites}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Emplacement" Width="140" Binding="{Binding Code}" FontWeight="SemiBold"/>
+                                <DataGridTextColumn Header="Zone" Width="80" Binding="{Binding Zone}"/>
+                                <DataGridCheckBoxColumn Header="Principal" Width="80" Binding="{Binding Principal, Mode=OneWay}"/>
+                                <DataGridCheckBoxColumn Header="Vendable" Width="80" Binding="{Binding Vendable, Mode=OneWay}"/>
+                                <DataGridTextColumn Header="Quantité" Width="*" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Contrôles">
+                <DataGrid ItemsSource="{Binding Controles}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Contrôle" Width="150" Binding="{Binding TypeLibelle}" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Code" Width="100" Binding="{Binding Code}"/>
+                        <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
+                        <DataGridTextColumn Header="Emplacement" Width="*" Binding="{Binding Emplacement}"/>
+                        <DataGridTextColumn Header="Qté" Width="60" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
+                        <DataGridTextColumn Header="Depuis" Width="125" Binding="{Binding DepuisUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="À faire" Width="2*" Binding="{Binding Message}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="Suggestions de rangement">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondaire}" Margin="0,0,0,6"
+                               Text="Classement ABC sur 12 mois (A : les 20 % d'articles qui se vendent le plus souvent). L'application suggère, le magasinier décide."/>
+                    <DataGrid ItemsSource="{Binding Suggestions}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Classe" Width="60" Binding="{Binding Classe}" FontWeight="SemiBold"/>
+                            <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}"/>
+                            <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
+                            <DataGridTextColumn Header="Rangé en" Width="110" Binding="{Binding Emplacement}"/>
+                            <DataGridTextColumn Header="Conseil" Width="3*" Binding="{Binding Conseil}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Réglages">
+                <Border Style="{StaticResource Carte}" Width="560" HorizontalAlignment="Left" VerticalAlignment="Top" IsEnabled="{Binding PeutRegler}">
+                    <StackPanel>
+                        <CheckBox Content="Mode détaillé : suivre la quantité de chaque article par emplacement" IsChecked="{Binding ModeDetaille}" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="22,4,0,0"
+                                   Text="Pour un magasin avec une réserve, du stock au sol ou un 2e dépôt. Une vente prend d'abord à l'emplacement principal ; une réception range là où la ligne l'indique ; un déplacement est un transfert. Le mode simple (tout le stock est à l'emplacement principal) suffit pour un petit magasin."/>
+                        <TextBlock Text="Pas encore rangé : alerte après (jours en réception REC)" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Reglages.JoursReception}" Width="80" HorizontalAlignment="Left" Style="{StaticResource ChampNombre}"/>
+                        <TextBlock Text="À renvoyer : alerte après (jours en quarantaine QUA ou consigne CON)" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Reglages.JoursQuarantaine}" Width="80" HorizontalAlignment="Left" Style="{StaticResource ChampNombre}"/>
+                        <TextBlock Text="Pièce lourde à partir de (kg) : à ranger au niveau 1–2 ou au sol" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Reglages.PoidsLourdKg, Converter={StaticResource Nombre}}" Width="80" HorizontalAlignment="Left" Style="{StaticResource ChampNombre}"/>
+                        <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,14,0,0" Command="{Binding EnregistrerReglagesCommand}"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="2" Style="{StaticResource BandeauMessage}" Margin="0,8,0,0">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+        </Border>
+    </Grid>
+</UserControl>

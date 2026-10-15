@@ -35,6 +35,7 @@ public sealed class ParametresService(
         {
             ClesParametres.Sauvegarde => Permissions.SauvegardeGerer,
             ClesParametres.TarifsClients => Permissions.TiersConditions,
+            ClesParametres.Stock => Permissions.ParametresModifier,
             ClesParametres.ModelesImpression or ClesParametres.CalibrationImpression => Permissions.ModelesModifier,
             _ => Permissions.ParametresModifier,
         };

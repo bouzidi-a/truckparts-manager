@@ -49,8 +49,8 @@ public sealed partial class TableauDeBordViewModel(
         new("4", "Vente en comptoir et documents de vente", "Terminée"),
         new("4b", "Éditeur de factures complet", "Terminée"),
         new("5", "Achats", "Terminée"),
-        new("6", "Rapports, inventaire, tableau de bord", "Prochaine"),
-        new("7", "Mise en service", "À venir"),
+        new("6", "Rapports, inventaire, tableau de bord", "Terminée"),
+        new("7", "Mise en service", "Prochaine"),
     ];
 
     public override async Task ChargerAsync()

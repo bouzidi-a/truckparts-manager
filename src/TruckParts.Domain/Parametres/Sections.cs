@@ -9,6 +9,7 @@ public static class ClesParametres
     public const string TarifsClients = "tarifs_clients";
     public const string ModelesImpression = "modeles_impression";
     public const string CalibrationImpression = "calibration_impression";
+    public const string Stock = "stock";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -183,4 +184,23 @@ public sealed class CalibrationImpression
     public CalibrationImprimante Pour(string? imprimante) =>
         Imprimantes.FirstOrDefault(i => string.Equals(i.Imprimante, imprimante ?? "", StringComparison.OrdinalIgnoreCase))
         ?? new CalibrationImprimante { Imprimante = imprimante ?? "" };
+}
+
+/// <summary>Réglages du stock et des emplacements (docs/09 §3, §5, §6).</summary>
+public sealed class ReglagesStock
+{
+    /// <summary>
+    /// Mode détaillé : la quantité de chaque article est suivie par emplacement (réserve, sol, 2e dépôt) et chaque
+    /// déplacement est un transfert. Mode simple (par défaut) : tout le stock est à l'emplacement principal.
+    /// </summary>
+    public bool ModeDetaille { get; set; }
+
+    /// <summary>Contrôle : stock resté en réception (REC) plus de N jours sans être rangé.</summary>
+    public int JoursReception { get; set; } = 2;
+
+    /// <summary>Contrôle : stock en quarantaine ou en consigne (QUA, CON) plus de N jours (à renvoyer au fournisseur).</summary>
+    public int JoursQuarantaine { get; set; } = 30;
+
+    /// <summary>Pièce lourde (kg) : à ranger au niveau 1–2 ou au sol.</summary>
+    public decimal PoidsLourdKg { get; set; } = 25;
 }

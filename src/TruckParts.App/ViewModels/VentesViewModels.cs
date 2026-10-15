@@ -14,6 +14,9 @@ namespace TruckParts.App.ViewModels;
 /// <summary>Demande d'impression d'un document (ticket 80 mm ou A4 selon le type).</summary>
 public sealed record ImprimerDocumentMessage(int DocumentId);
 
+/// <summary>Bon de préparation d'un document de vente (lignes dans l'ordre de passage).</summary>
+public sealed record ImprimerPreparationMessage(int DocumentId);
+
 /// <summary>Demande d'impression d'un relevé de compte (modèle A4 « Relevé »).</summary>
 public sealed record ImprimerReleveMessage(Releve Releve);
 
@@ -99,6 +102,12 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
     private void Imprimer()
     {
         if (Detail is { } d) WeakReferenceMessenger.Default.Send(new ImprimerDocumentMessage(d.Id));
+    }
+
+    [RelayCommand]
+    private void Preparer()
+    {
+        if (Detail is { } d) WeakReferenceMessenger.Default.Send(new ImprimerPreparationMessage(d.Id));
     }
 
     [RelayCommand]

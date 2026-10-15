@@ -18,17 +18,20 @@ namespace TruckParts.App.Infrastructure;
 /// de la première impression. Les tickets 80 mm restent sur leur mise en page simple.
 /// </summary>
 public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>,
-    IRecipient<ImprimerAchatMessage>
+    IRecipient<ImprimerAchatMessage>, IRecipient<ImprimerPreparationMessage>
 {
     private readonly VenteService _ventes;
     private readonly ParametresService _parametres;
     private readonly ModeleService _modeles;
     private readonly TimeProvider _horloge;
     private readonly AchatService _achats;
+    private readonly Services.Stock.RangementService _rangement;
 
-    public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge, AchatService achats)
+    public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge, AchatService achats,
+        Services.Stock.RangementService rangement)
     {
         _achats = achats;
+        _rangement = rangement;
         _ventes = ventes;
         _parametres = parametres;
         _modeles = modeles;
@@ -38,6 +41,7 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         WeakReferenceMessenger.Default.Register<DocumentValideMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerReleveMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerAchatMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerPreparationMessage>(this);
     }
 
     public async Task<ContexteImpression> ContexteAsync()
@@ -70,6 +74,26 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     public void Receive(ImprimerReleveMessage message) => _ = ReleveAsync(message.Releve);
 
     public void Receive(ImprimerAchatMessage message) => _ = AchatAsync(message.DocumentId);
+
+    public void Receive(ImprimerPreparationMessage message) => _ = PreparationAsync(message.DocumentId);
+
+    private async Task PreparationAsync(int documentId)
+    {
+        try
+        {
+            var bon = await _rangement.BonPreparationAsync(documentId);
+            if (bon is null) return;
+            var contexte = await ContexteAsync();
+            var (modele, donnees) = Services.Rapports.ExportRapport.PourImpression(bon, contexte.Societe);
+            var choix = new ChoixApercu(bon.Titre, new ModelePourImpression(0, bon.Titre, modele));
+            ApercuA4.Afficher(bon.Titre, [choix], 0, (c, imprimante) => Construire(c.Modele.Contenu, donnees, imprimante, null), contexte.Modele.ImprimanteA4);
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
 
     public static TypeModele TypeModeleDe(TypeAchat type) => type switch
     {

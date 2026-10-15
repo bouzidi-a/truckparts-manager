@@ -65,6 +65,9 @@ public class ArticleEmplacement
     public int EmplacementId { get; set; }
     public Emplacement Emplacement { get; set; } = null!;
     public bool Principal { get; set; }
+
+    /// <summary>Mode détaillé (docs/09 §3) : quantité rangée à cet endroit. Inutilisée en mode simple (tout est « au principal »).</summary>
+    public decimal Quantite { get; set; }
 }
 
 public enum TypeMouvement

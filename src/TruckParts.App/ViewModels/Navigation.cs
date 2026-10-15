@@ -72,6 +72,8 @@ public static class CatalogueModules
             new("mouvements", "Mouvements de stock", "", "2", "Historique de chaque entrée et sortie de stock.", typeof(MouvementsViewModel)),
             new("emplacements", "Emplacements / Plan", "", "2", "Rayons, allées, travées, niveaux, casiers ; création en série et étiquettes de rayon.",
                 typeof(EmplacementsViewModel)),
+            new("rangement", "Plan et rangement", "", "6", "Plan du magasin, transferts entre emplacements, contrôles, suggestions de rangement, mode détaillé.",
+                typeof(RangementViewModel)),
             new("etiquettes", "Étiquettes", "", "2", "Étiquettes articles et emplacements avec code-barres.", typeof(EtiquettesViewModel)),
             new("import-articles", "Import Excel des articles", "\uE8B5", "2",
                 "Reprise de la liste d'articles existante depuis un fichier Excel, avec les emplacements.",

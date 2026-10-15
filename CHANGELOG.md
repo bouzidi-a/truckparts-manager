@@ -7,6 +7,33 @@
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main-acavkg`).
 
+## 0.7.0 — Stage 6: Rapports, Inventaire & Tableau de bord (2026-10-15)
+
+- **Tableau de bord** (home): today's turnover, number of sales and cash received; this month's turnover and margin;
+  articles out of stock and under their minimum, stock value; what clients owe and what the store owes; clients over
+  their credit limit; client cheques to cash and supplier cheques to pay in the next 7 days; a chart of the last 14 days.
+  Margin and stock value only with the right « Voir les prix d'achat et les marges ».
+- **Rapports** (new right « rapports.consulter », Gérant): period summary (CA, margin, cash, expenses, purchases,
+  debts, stock value), monthly turnover for the accountant, sales by day / month / clerk / client / family / truck
+  brand, best articles, margin by article and by family, stock value and rotation, dormant stock (3 to 24 months),
+  shortages and under-minimum, client aging (0–30, 31–60, 61–90, + 90 days), supplier debts with next due date, cash
+  journal, expenses by category, purchases by supplier, purchase price history. Quick periods (today, this week, this
+  month, last month, 3 months, this year, last year); **Excel export** (.xlsx with real numbers, filter, frozen header)
+  and **A4 print / PDF** over several pages.
+- **Inventaire** (new right « inventaire.gerer », Gérant and Magasinier): count the whole store, a zone, an **aisle**
+  (cyclic counting, aisles listed by last count date) or a family; **count sheet** in walking order, blind or with the
+  app's stock; **scanner flow** (code or reference → Enter → quantity → Enter), add to an earlier count, parts found
+  but not expected are added; gaps and their value live; validation turns gaps into « Inventaire » movements (option:
+  set what was not found to zero). Sales made during the count are not lost.
+- **Plan et rangement**: **store map** (aisles × bays, empty / used / too heavy, « where is this part? »), what is in a
+  bay; **detailed mode** (option, Gérant): quantity per location, sales taken from the main location first then the
+  others in walking order, receptions put where the line says, **transfers** between locations; **checks** (in stock
+  without a location, empty locations, the same part in several places, stock not put away from reception after N days,
+  quarantine / consignes to send back after N days); **placement suggestions** (ABC over 12 months: fast movers near the
+  counter, slow movers out of the counter, heavy parts low).
+- **Bon de préparation** from any sale document: lines in walking order with where to take each part.
+- 207 automated tests (19 new).
+
 ## 0.6.0 — Stage 5: Achats (2026-10-15)
 
 - **Commandes fournisseurs** (BCF): supplier, lines with **the supplier's reference** and last price (in DA or in the

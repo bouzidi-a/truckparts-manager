@@ -634,13 +634,16 @@ public sealed class AchatService(
         {
             if (l.ArticleId is not { } aid) continue;
             var article = await db.Articles.Include(a => a.Emplacements).SingleAsync(a => a.Id == aid);
-            if (l.Emplacement is { } code && article.Emplacements.Count == 0)
+            Emplacement? destination = null;
+            if (l.Emplacement is { } code)
             {
-                var emplacement = await db.Emplacements.FirstOrDefaultAsync(e => e.Code == code && e.Actif);
-                if (emplacement is null) return $"L'emplacement {code} n'existe pas (créez-le dans Emplacements, ou laissez la case vide).";
-                article.Emplacements.Add(new ArticleEmplacement { EmplacementId = emplacement.Id, Principal = true });
+                destination = await db.Emplacements.Include(e => e.Zone).FirstOrDefaultAsync(e => e.Code == code && e.Actif);
+                if (destination is null && (article.Emplacements.Count == 0 || StockService.ModeDetaille(db)))
+                    return $"L'emplacement {code} n'existe pas (créez-le dans Emplacements, ou laissez la case vide).";
+                if (destination is not null && article.Emplacements.Count == 0)
+                    article.Emplacements.Add(new ArticleEmplacement { EmplacementId = destination.Id, Emplacement = destination, Principal = true });
             }
-            StockService.Appliquer(db, article, l.Quantite, TypeMouvement.Achat, l.CoutUnitaire, null, d.Numero, session, maintenant);
+            StockService.Appliquer(db, article, l.Quantite, TypeMouvement.Achat, l.CoutUnitaire, null, d.Numero, session, maintenant, destination);
 
             var af = await db.ArticleFournisseurs.SingleOrDefaultAsync(x => x.ArticleId == aid && x.FournisseurId == d.FournisseurId);
             if (af is null)

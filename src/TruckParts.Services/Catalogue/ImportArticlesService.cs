@@ -259,9 +259,15 @@ public sealed class ImportArticlesService(
                     var actuel = article.Emplacements.FirstOrDefault(e => e.Principal);
                     if (actuel?.EmplacementId != emplacement.Id)
                     {
-                        if (actuel is not null) article.Emplacements.Remove(actuel);
-                        article.Emplacements.RemoveAll(e => e.EmplacementId == emplacement.Id);
-                        article.Emplacements.Add(new ArticleEmplacement { EmplacementId = emplacement.Id, Principal = true });
+                        var existant = article.Emplacements.FirstOrDefault(e => e.EmplacementId == emplacement.Id);
+                        if (existant is not null) existant.Principal = true;
+                        else article.Emplacements.Add(new ArticleEmplacement { EmplacementId = emplacement.Id, Principal = true });
+                        if (actuel is not null)
+                        {
+                            actuel.Principal = false;
+                            StockService.ReporterVersPrincipal(db, article, [actuel], session, maintenant);
+                            article.Emplacements.Remove(actuel);
+                        }
                     }
                 }
             }

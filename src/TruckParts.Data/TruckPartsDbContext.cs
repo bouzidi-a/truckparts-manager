@@ -554,6 +554,7 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         {
             e.ToTable("ArticleEmplacements");
             e.HasKey(x => new { x.ArticleId, x.EmplacementId });
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
             e.HasOne(x => x.Emplacement).WithMany().HasForeignKey(x => x.EmplacementId).OnDelete(DeleteBehavior.Restrict);
             // Un seul emplacement principal par article : vérifié par ArticleService (un index unique
             // gênerait le déplacement de l'emplacement principal d'une ligne à l'autre dans la même sauvegarde).

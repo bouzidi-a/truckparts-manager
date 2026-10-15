@@ -80,7 +80,7 @@ cout_unitaire, emplacement, ligne_commande →, mouvemente_stock), **FraisApproc
 
 **MouvementStock**: article →, date, quantite (+/−), type (vente, achat, retour, ajustement, inventaire, casse, transfert), document →, emplacement_source →, emplacement_destination →, cout_unitaire, utilisateur →
 
-**Inventaire** + **LigneInventaire** (article, qte_theorique, qte_comptee, ecart)
+**Inventaire** + **LigneInventaire** (article, qte_theorique, qte_comptee, ecart) — built in Stage 6: numero INV, perimetre (tout / zone / allée / famille), statut, lines with emplacement, walking order, cout (PMP) and who counted. **ArticleEmplacement** gets `quantite` (detailed mode).
 
 **Reglement**: date, tiers →, sens (encaissement / décaissement), mode (espèces, chèque, virement, carte), montant, numero_cheque, banque, date_echeance, statut_cheque
 

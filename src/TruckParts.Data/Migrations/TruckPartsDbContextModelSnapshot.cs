@@ -223,6 +223,9 @@ namespace TruckParts.Data.Migrations
                     b.Property<bool>("Principal")
                         .HasColumnType("INTEGER");
 
+                    b.Property<long>("Quantite")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("ArticleId", "EmplacementId");
 
                     b.HasIndex("EmplacementId");
