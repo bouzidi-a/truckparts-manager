@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.4.0 — Stage 4: Vente en comptoir & documents de vente (2026-10-15)
+
+- **Vente en comptoir** (F2): client (Client comptoir by default, F4 to search by name, phone, registration…,
+  balance and credit limit shown), optional truck of the client with "compatible parts only"; search box always
+  ready — scan or type then Enter adds the line (`3*F1` adds 3); price from the client's price level and discount;
+  quantity, price and discount editable; stock left; red line if under cost; consigne per exchange part with
+  "old part returned" box. Totals, **Net à payer**. **Encaissement (F9)**: cash with change, cheque (number,
+  bank, date), transfer, card, mixed, or on credit. **En attente (F8)** and resume. Also makes devis, proformas,
+  BL (with or without prices) and factures.
+- **Rules**: numbering without gaps per type and year (TK, DV, PF, BL, FA, AV, RCS, RG, Z) taken at validation;
+  stock out on tickets, BL and direct factures; client balance; credit limit and blocked client (override with
+  « credit.depasser », audited); price under cost (« ventes.sous_cout », audited); cash needs an open cash register;
+  Client comptoir always pays at once.
+- **Documents** screens (Tickets, Devis, Proformas, BL, Factures, Avoirs): search, detail, print/reprint
+  (**DUPLICATA** after the first print), convert devis/proforma → facture / BL / ticket, **facture sur ticket**
+  and **facture récapitulative** of several BL (no double stock or balance), **avoir / retour** by line
+  (back to shelf or quarantine if defective; refund in cash needs the new right « ventes.rembourser_especes »),
+  cancel a devis.
+- **Consignes**: open consignes, return of the old part with the amount given back (all, part, or lost).
+- **Règlements**: pay one or several documents (partial allowed, oldest first by default), cheques with due date,
+  printed **receipt**; **relevé de compte** with opening balance and aging (0–30, 31–60, 61–90, > 90 days), printable.
+- **Caisse**: open with a float, close by counting cash → expected, counted, difference; **rapport Z** printed;
+  history. **Dépenses** (new right « caisse.depenses »).
+- **Printing**: invoices, BL, devis, proformas and avoirs on A4 in 3 starter designs (Classique, Moderne, Compact)
+  with logo, store identifiers (RC, NIF, NIS, AI, RIB), client block, lines, totals, **amount in words**
+  (« Arrêtée la présente facture à la somme de … dinars algériens »), signatures and texts; tickets, receipts and
+  Z reports on 80 mm. **Modèles de documents** (first invoice editor): design, colour, font, logo place, titles,
+  columns and their names, texts, printers for A4 and tickets, what to do after a sale (preview / print directly /
+  nothing), with a live preview.
+- New rights: « ventes.vendre » (given to Vendeur and Gérant), « ventes.rembourser_especes », « caisse.depenses ».
+- 143 automated tests (31 new).
+
 ## 0.3.0 — Stage 3: Clients & Fournisseurs (2026-10-14)
 
 - **Clients** (F4): search by name (any word order, accents ignored), phone (with or without spaces),

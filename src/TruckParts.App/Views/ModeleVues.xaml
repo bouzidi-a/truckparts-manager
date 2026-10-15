@@ -23,4 +23,16 @@
     <DataTemplate DataType="{x:Type vm:FournisseursViewModel}"><v:FournisseursView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FicheFournisseurViewModel}"><v:FicheFournisseurView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ImportTiersViewModel}"><v:ImportTiersView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:VenteComptoirViewModel}"><v:VenteComptoirView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:TicketsViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DevisViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ProformasViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:BonsLivraisonViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:FacturesViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:AvoirsViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReglementsViewModel}"><v:ReglementsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CaisseViewModel}"><v:CaisseView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DepensesViewModel}"><v:DepensesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ConsignesViewModel}"><v:ConsignesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ModelesDocumentsViewModel}"><v:ModelesDocumentsView/></DataTemplate>
 </ResourceDictionary>

@@ -35,6 +35,7 @@ public sealed class ParametresService(
         {
             ClesParametres.Sauvegarde => Permissions.SauvegardeGerer,
             ClesParametres.TarifsClients => Permissions.TiersConditions,
+            ClesParametres.ModelesImpression => Permissions.ModelesModifier,
             _ => Permissions.ParametresModifier,
         };
         if (!session.Peut(droit)) return Resultat.Echec("Vous n'avez pas le droit de modifier ces paramètres.");

@@ -72,6 +72,7 @@ public partial class App : Application
         }
 
         await _services.GetRequiredService<ThemeService>().ChargerPreferenceAsync();
+        _services.GetRequiredService<ServiceImpression>(); // écoute les demandes d'impression
         if (restauree)
             await _services.GetRequiredService<AuditService>().EnregistrerAsync(AuditActions.RestaurationAppliquee, "Sauvegarde");
         _ = SauvegardeAuDemarrageAsync();
@@ -113,6 +114,19 @@ public partial class App : Application
         services.AddTransient<FournisseursViewModel>();
         services.AddTransient<FicheFournisseurViewModel>();
         services.AddTransient<ImportTiersViewModel>();
+        services.AddSingleton<ServiceImpression>();
+        services.AddTransient<VenteComptoirViewModel>();
+        services.AddTransient<TicketsViewModel>();
+        services.AddTransient<DevisViewModel>();
+        services.AddTransient<ProformasViewModel>();
+        services.AddTransient<BonsLivraisonViewModel>();
+        services.AddTransient<FacturesViewModel>();
+        services.AddTransient<AvoirsViewModel>();
+        services.AddTransient<ReglementsViewModel>();
+        services.AddTransient<CaisseViewModel>();
+        services.AddTransient<DepensesViewModel>();
+        services.AddTransient<ConsignesViewModel>();
+        services.AddTransient<ModelesDocumentsViewModel>();
         return services.BuildServiceProvider();
     }
 

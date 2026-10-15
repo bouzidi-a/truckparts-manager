@@ -401,4 +401,29 @@ public class VenteTests
         Assert.Equal(StatutDocument.Annule, (await t.Ventes.LireAsync(devis))!.Statut);
         Assert.False((await t.Ventes.PreparerConversionAsync(devis, TypeDocument.Facture)).Ok);
     }
+
+    [Fact]
+    public async Task En_tete_de_vente_client_comptoir_camions_et_solde()
+    {
+        using var t = new BaseDeTest();
+        var m = await MagasinAsync(t);
+        var premium = (await t.Referentiels.ListerModelesAsync()).Single(x => x.Nom == "Premium").Id;
+        var fiche = (await t.Clients.LireAsync(m.Garage))!;
+        fiche.Vehicules = [new VehiculeSaisie(premium, "12345 116 19", null, "P-07", 2008, null, null)];
+        await t.Clients.EnregistrerAsync(fiche);
+        await t.Ventes.ValiderAsync(Vente(TypeDocument.BonLivraison, m.Garage, new LigneSaisie(m.Filtre, 1)));
+
+        Assert.True((await t.Clients.ComptoirAsync()).EstComptoir);
+        var camion = Assert.Single(await t.Clients.VehiculesAsync(m.Garage));
+        Assert.Equal("Renault Trucks Premium · 12345 116 19 · parc P-07", camion.Libelle);
+        Assert.Equal(900, (await t.Clients.ResumeAsync(m.Garage))!.Solde);
+
+        // Le camion choisi est gardé sur le document.
+        var bl = await t.Ventes.ValiderAsync(new DocumentSaisie
+        {
+            Type = TypeDocument.BonLivraison, ClientId = m.Garage, VehiculeClientId = camion.Id, Lignes = [new LigneSaisie(m.Filtre, 1)],
+        });
+        Assert.Equal("12345 116 19", (await t.Ventes.LireAsync(bl.Valeur))!.Vehicule!.Immatriculation);
+        Assert.Contains(await t.Clients.RechercherAsync(new FiltreClients(AvecSoldeSeulement: true)), c => c.Id == m.Garage && c.Solde == 1_800);
+    }
 }

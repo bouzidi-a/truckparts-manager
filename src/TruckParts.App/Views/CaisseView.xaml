@@ -1,0 +1,95 @@
+<UserControl x:Class="TruckParts.App.Views.CaisseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="420"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+            <TextBlock Text="Caisse" Style="{StaticResource Titre}"/>
+            <TextBlock Style="{StaticResource Secondaire}" Text="Ouvrez votre caisse le matin avec le fond, clôturez-la le soir en comptant les espèces : l'écart et le rapport Z sont calculés."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource BandeauMessage}" Margin="0,0,0,10">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+            <!-- Fermée : ouvrir -->
+            <Border Style="{StaticResource Carte}" Visibility="{Binding EstOuverte, Converter={StaticResource SiFaux}}">
+                <StackPanel>
+                    <TextBlock Text="Votre caisse est fermée" Style="{StaticResource SousTitre}"/>
+                    <TextBlock Text="Fond de caisse (espèces au départ, en DA)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                    <TextBox Text="{Binding Fond, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
+                    <Button Content="Ouvrir la caisse" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,12,0,0" Command="{Binding OuvrirCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Ouverte : situation et clôture -->
+            <Border Style="{StaticResource Carte}" Visibility="{Binding EstOuverte, Converter={StaticResource SiVrai}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource SousTitre}">
+                        <Run Text="Caisse ouverte le"/>
+                        <Run Text="{Binding Ouverte.OuvertureUtc, Mode=OneWay, Converter={StaticResource DateLocale}}"/>
+                    </TextBlock>
+                    <TextBlock><Run Text="Fond :"/> <Run Text="{Binding RapportEnCours.Session.FondInitial, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/></TextBlock>
+                    <TextBlock><Run Text="Espèces encaissées :"/> <Run Text="{Binding RapportEnCours.EspecesEncaissees, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/></TextBlock>
+                    <TextBlock><Run Text="Espèces rendues :"/> <Run Text="{Binding RapportEnCours.EspecesRemboursees, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/></TextBlock>
+                    <TextBlock><Run Text="Dépenses en espèces :"/> <Run Text="{Binding RapportEnCours.DepensesEspeces, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/></TextBlock>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,6,0,0"><Run Text="Espèces attendues :"/> <Run Text="{Binding RapportEnCours.Attendu, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/> <Run Text="DA"/></TextBlock>
+                    <Button Content="Actualiser" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Left" Command="{Binding ActualiserCommand}"/>
+                    <TextBlock Text="Espèces comptées (DA)" Style="{StaticResource Etiquette}"/>
+                    <TextBox Text="{Binding Compte, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}" FontSize="16"/>
+                    <TextBlock Text="Note (explication d'un écart…)" Style="{StaticResource Etiquette}"/>
+                    <TextBox Text="{Binding NoteCloture, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Content="Clôturer et imprimer le rapport Z" Style="{StaticResource BoutonPrincipal}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                            Command="{Binding CloturerCommand}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <DockPanel Grid.Row="2" Grid.Column="2">
+            <TextBlock DockPanel.Dock="Top" Text="Journées de caisse" Style="{StaticResource SousTitre}"/>
+            <Border DockPanel.Dock="Bottom" Style="{StaticResource Carte}" Margin="0,10,0,0" Visibility="{Binding Rapport, Converter={StaticResource SiRempli}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Imprimer le Z" VerticalAlignment="Top" Command="{Binding ImprimerZCommand}"/>
+                    <StackPanel>
+                        <TextBlock><Run Text="Ventes :"/> <Run Text="{Binding Rapport.NombreVentes, Mode=OneWay}"/> <Run Text="· chiffre d'affaires"/> <Run Text="{Binding Rapport.ChiffreAffaires, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/> <Run Text="DA"/></TextBlock>
+                        <ItemsControl ItemsSource="{Binding Rapport.ParMode}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding ModeLibelle, Mode=OneWay}" FontWeight="SemiBold"/>
+                                        <Run Text=": encaissé"/>
+                                        <Run Text="{Binding Encaisse, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                        <Run Text="· rendu"/>
+                                        <Run Text="{Binding Rembourse, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <DataGrid ItemsSource="{Binding Sessions}" SelectedItem="{Binding Selection}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Rapport" Width="110" Binding="{Binding NumeroZ}" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="Caissier" Width="100" Binding="{Binding NomUtilisateur}"/>
+                    <DataGridTextColumn Header="Ouverture" Width="125" Binding="{Binding OuvertureUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Clôture" Width="125" Binding="{Binding ClotureUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Attendu" Width="100" Binding="{Binding Attendu, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                    <DataGridTextColumn Header="Compté" Width="100" Binding="{Binding Compte, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                    <DataGridTextColumn Header="Écart" Width="*" Binding="{Binding Ecart, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Grid>
+</UserControl>

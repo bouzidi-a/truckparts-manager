@@ -23,6 +23,9 @@ public sealed record VehiculeSaisie(
     int? ModeleVehiculeId, string? Immatriculation, string? Vin, string? NumeroParc, int? Annee, string? Moteur, string? Notes,
     string? ModeleNom = null);
 
+/// <summary>Un camion du client, pour le choisir dans une vente.</summary>
+public sealed record VehiculeChoix(int Id, int? ModeleVehiculeId, string Libelle);
+
 public sealed record FavoriSaisie(int ArticleId, string? Code = null, string? Designation = null, decimal Stock = 0, decimal Prix = 0);
 
 /// <summary>Tout le contenu d'une fiche client.</summary>
@@ -119,6 +122,36 @@ public sealed class ClientService(
             .Where(c => !filtre.AvecSoldeSeulement || c.Solde != 0)
             .Take(filtre.Maximum)
             .ToList();
+    }
+
+    /// <summary>Résumé d'un client (avec son solde), pour l'en-tête d'une vente.</summary>
+    public async Task<ClientResume?> ResumeAsync(int id)
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var c = await db.Clients.AsNoTracking().Where(x => x.Id == id)
+            .Select(c => new ClientResume(c.Id, c.Code, c.Nom, c.Type, c.Telephone, c.Ville, c.NiveauPrix, c.RemisePct,
+                c.PlafondCredit, c.Bloque, c.Actif, c.EstComptoir, c.SoldeInitial))
+            .SingleOrDefaultAsync();
+        return c is null ? null : c with { Solde = await Ventes.ComptesClients.SoldeAsync(db, id) };
+    }
+
+    public async Task<IReadOnlyList<VehiculeChoix>> VehiculesAsync(int clientId)
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var liste = await db.VehiculesClients.AsNoTracking().Where(v => v.ClientId == clientId).OrderBy(v => v.Id)
+            .Select(v => new { v.Id, v.ModeleVehiculeId, Modele = v.ModeleVehicule != null ? v.ModeleVehicule.MarqueVehicule.Nom + " " + v.ModeleVehicule.Nom : null,
+                v.Immatriculation, v.NumeroParc })
+            .ToListAsync();
+        return liste.Select(v => new VehiculeChoix(v.Id, v.ModeleVehiculeId,
+            string.Join(" · ", new[] { v.Modele, v.Immatriculation, v.NumeroParc is null ? null : $"parc {v.NumeroParc}" }.Where(x => !string.IsNullOrWhiteSpace(x))))).ToList();
+    }
+
+    /// <summary>Le client « Comptoir » des ventes anonymes.</summary>
+    public async Task<ClientResume> ComptoirAsync()
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var id = await db.Clients.Where(c => c.EstComptoir).Select(c => c.Id).FirstAsync();
+        return (await ResumeAsync(id))!;
     }
 
     public async Task<ClientFiche?> LireAsync(int id)

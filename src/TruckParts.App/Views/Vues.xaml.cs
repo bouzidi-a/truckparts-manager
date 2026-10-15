@@ -176,3 +176,105 @@ public partial class ImportTiersView : UserControl
 {
     public ImportTiersView() => InitializeComponent();
 }
+
+/// <summary>
+/// Vente au comptoir : le curseur revient toujours dans la recherche d'articles ; F4 → client, ↓ → résultats ou lignes,
+/// Entrée dans les résultats → ajoute, Suppr dans les lignes → retire, F9 ouvre l'encaissement avec le curseur sur « Espèces ».
+/// </summary>
+public partial class VenteComptoirView : UserControl
+{
+    private VenteComptoirViewModel? _vm;
+
+    public VenteComptoirView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche -= FocusRecherche;
+                _vm.PropertyChanged -= Vm_PropertyChanged;
+            }
+            _vm = DataContext as VenteComptoirViewModel;
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche += FocusRecherche;
+                _vm.PropertyChanged += Vm_PropertyChanged;
+            }
+        };
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) FocusRecherche(this, EventArgs.Empty);
+        };
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.F4) return;
+            ChampClient.Focus();
+            e.Handled = true; // sinon F4 ouvrirait l'écran Clients
+        };
+        ChampArticle.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Down || _vm is null) return;
+            if (_vm.ResultatsVisibles) GrilleResultats.Focus();
+            else GrilleLignes.Focus();
+            e.Handled = true;
+        };
+        GrilleResultats.PreviewKeyDown += (_, e) =>
+        {
+            if (_vm is null) return;
+            if (e.Key == Key.Return) _vm.AjouterResultatCommand.Execute(null);
+            else if (e.Key == Key.Escape) _vm.FermerResultatsCommand.Execute(null);
+            else return;
+            e.Handled = true;
+        };
+        GrilleLignes.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Delete || e.OriginalSource is TextBox || _vm is null) return;
+            _vm.RetirerLigneCommand.Execute(null);
+            e.Handled = true;
+        };
+    }
+
+    private void FocusRecherche(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+
+    private void Vm_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(VenteComptoirViewModel.PaiementVisible) && _vm?.PaiementVisible == true)
+            Dispatcher.BeginInvoke(() =>
+            {
+                ChampEspeces.Focus();
+                ChampEspeces.SelectAll();
+            }, System.Windows.Threading.DispatcherPriority.Input);
+    }
+}
+
+public partial class DocumentsView : UserControl
+{
+    public DocumentsView() => InitializeComponent();
+}
+
+public partial class ReglementsView : UserControl
+{
+    public ReglementsView() => InitializeComponent();
+}
+
+public partial class CaisseView : UserControl
+{
+    public CaisseView() => InitializeComponent();
+}
+
+public partial class DepensesView : UserControl
+{
+    public DepensesView() => InitializeComponent();
+}
+
+public partial class ConsignesView : UserControl
+{
+    public ConsignesView() => InitializeComponent();
+}
+
+public partial class ModelesDocumentsView : UserControl
+{
+    public ModelesDocumentsView() => InitializeComponent();
+}

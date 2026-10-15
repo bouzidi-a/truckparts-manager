@@ -7,6 +7,7 @@ public static class ClesParametres
     public const string Fiscalite = "fiscalite";
     public const string Sauvegarde = "sauvegarde";
     public const string TarifsClients = "tarifs_clients";
+    public const string ModelesImpression = "modeles_impression";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -89,4 +90,60 @@ public sealed class TarifsClients
 
     public TarifTypeClient Pour(Entities.TypeClient type) =>
         Types.FirstOrDefault(t => t.Type == type) ?? new TarifTypeClient { Type = type, NiveauPrix = Entities.NiveauPrix.Detail };
+}
+
+/// <summary>
+/// Réglages d'impression des documents (premier éditeur de factures, docs/11) : modèle de départ, couleurs, police,
+/// titres, colonnes affichées et leurs noms, textes. Toujours A4 pour les documents, 80 mm pour les tickets.
+/// </summary>
+public sealed class ModelesImpression
+{
+    /// <summary>Modèle de départ : « Classique », « Moderne » ou « Compact ».</summary>
+    public string Modele { get; set; } = "Classique";
+    public string CouleurPrincipale { get; set; } = "#185FA5";
+    public string Police { get; set; } = "Segoe UI";
+    public double TaillePolice { get; set; } = 10;
+    public bool AfficherLogo { get; set; } = true;
+
+    /// <summary>« Gauche », « Droite » ou « Centre ».</summary>
+    public string PositionLogo { get; set; } = "Gauche";
+
+    public string TitreFacture { get; set; } = "FACTURE";
+    public string TitreBonLivraison { get; set; } = "BON DE LIVRAISON";
+    public string TitreDevis { get; set; } = "DEVIS";
+    public string TitreProforma { get; set; } = "FACTURE PROFORMA";
+    public string TitreAvoir { get; set; } = "FACTURE D'AVOIR";
+    public string TitreTicket { get; set; } = "TICKET";
+    public string TitreRetourConsigne { get; set; } = "RETOUR DE CONSIGNE";
+
+    public bool ColonneCode { get; set; } = true;
+    public bool ColonneReference { get; set; } = true;
+    public bool ColonneRemise { get; set; } = true;
+
+    /// <summary>Emplacement de chaque ligne sur le bon de livraison (aide à la préparation).</summary>
+    public bool ColonneEmplacementBL { get; set; } = true;
+
+    public string LibelleCode { get; set; } = "Code";
+    public string LibelleDesignation { get; set; } = "Désignation";
+    public string LibelleReference { get; set; } = "Réf. OE";
+    public string LibelleQuantite { get; set; } = "Qté";
+    public string LibellePrix { get; set; } = "P.U. (DA)";
+    public string LibelleRemise { get; set; } = "Rem. %";
+    public string LibelleMontant { get; set; } = "Montant (DA)";
+
+    /// <summary>Petite phrase sous le nom du magasin (spécialités, marques).</summary>
+    public string TexteEntete { get; set; } = "Pièces de rechange poids lourds — Renault Trucks, Volvo, MAN, Mercedes, DAF, Scania, Iveco";
+
+    /// <summary>Mention à faire confirmer par le comptable (ex. « Non assujetti à la TVA »).</summary>
+    public string MentionFiscale { get; set; } = "";
+    public string TexteConditions { get; set; } = "Les marchandises voyagent aux risques et périls du destinataire. Toute réclamation doit être faite à la livraison.";
+    public string TextePied { get; set; } = "Merci de votre confiance.";
+    public bool MontantEnLettres { get; set; } = true;
+    public bool CadreSignature { get; set; } = true;
+    public string PiedTicket { get; set; } = "Merci de votre visite. Les pièces électriques ne sont ni reprises ni échangées.";
+
+    /// <summary>Après une vente au comptoir : « Apercu », « Direct » (imprimante par défaut) ou « Rien ».</summary>
+    public string ApresVente { get; set; } = "Apercu";
+    public string? ImprimanteA4 { get; set; }
+    public string? ImprimanteTicket { get; set; }
 }

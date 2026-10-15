@@ -1,0 +1,172 @@
+<UserControl x:Class="TruckParts.App.Views.ModelesDocumentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="430"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="Réglages d'origine" Style="{StaticResource BoutonDiscret}" Margin="0,0,8,0" Command="{Binding RetablirCommand}"/>
+                <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Command="{Binding EnregistrerCommand}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Modèles de documents" Style="{StaticResource Titre}"/>
+                <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap"
+                           Text="Choisissez l'allure de vos factures, BL, devis et tickets. Le logo et les coordonnées viennent de « Société ». Cliquez sur « Actualiser l'aperçu » pour voir vos changements."/>
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource BandeauMessage}" Margin="0,0,0,10">
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                </Border>
+                <Border Style="{StaticResource Carte}">
+                    <StackPanel>
+                        <TextBlock Text="Allure" Style="{StaticResource SousTitre}"/>
+                        <TextBlock Text="Modèle de départ" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <ComboBox ItemsSource="{Binding ModelesDepart}" SelectedItem="{Binding Modele.Modele}"/>
+                        <TextBlock Text="Couleur principale" Style="{StaticResource Etiquette}"/>
+                        <DockPanel>
+                            <TextBox DockPanel.Dock="Right" Width="100" Text="{Binding Modele.CouleurPrincipale}" Margin="8,4,0,4" ToolTip="Code couleur, ex. #185FA5"/>
+                            <ItemsControl ItemsSource="{Binding Couleurs}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="28" Height="28" MinHeight="0" Padding="0" Margin="0,0,6,0" Background="{Binding}" ToolTip="{Binding}"
+                                                Command="{Binding DataContext.ChoisirCouleurCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="90"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Police" Style="{StaticResource Etiquette}"/>
+                                <ComboBox ItemsSource="{Binding Polices}" SelectedItem="{Binding Modele.Police}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Taille" Style="{StaticResource Etiquette}"/>
+                                <TextBox Text="{Binding Modele.TaillePolice}" Style="{StaticResource ChampNombre}"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox Content="Afficher le logo" IsChecked="{Binding Modele.AfficherLogo}" Margin="0,10,0,0"/>
+                        <TextBlock Text="Place du logo et du nom du magasin" Style="{StaticResource Etiquette}"/>
+                        <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Modele.PositionLogo}"/>
+                        <TextBlock Text="Phrase sous le nom du magasin" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Modele.TexteEntete}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Titres" Style="{StaticResource SousTitre}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Facture" VerticalAlignment="Center"/>
+                            <TextBox Grid.Column="1" Text="{Binding Modele.TitreFacture}"/>
+                            <TextBlock Grid.Row="1" Text="Bon de livraison" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Modele.TitreBonLivraison}"/>
+                            <TextBlock Grid.Row="2" Text="Devis" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Modele.TitreDevis}"/>
+                            <TextBlock Grid.Row="3" Text="Proforma" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Modele.TitreProforma}"/>
+                            <TextBlock Grid.Row="4" Text="Avoir" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Modele.TitreAvoir}"/>
+                            <TextBlock Grid.Row="5" Text="Ticket" VerticalAlignment="Center"/>
+                            <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Modele.TitreTicket}"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Colonnes" Style="{StaticResource SousTitre}"/>
+                        <CheckBox Content="Code de l'article" IsChecked="{Binding Modele.ColonneCode}"/>
+                        <CheckBox Content="Référence OE" IsChecked="{Binding Modele.ColonneReference}" Margin="0,4,0,0"/>
+                        <CheckBox Content="Remise % (seulement s'il y en a une)" IsChecked="{Binding Modele.ColonneRemise}" Margin="0,4,0,0"/>
+                        <CheckBox Content="Emplacement sur le bon de livraison" IsChecked="{Binding Modele.ColonneEmplacementBL}" Margin="0,4,0,0"/>
+                        <TextBlock Text="Noms des colonnes" Style="{StaticResource Etiquette}"/>
+                        <UniformGrid Columns="2">
+                            <TextBox Text="{Binding Modele.LibelleCode}" Margin="0,4,4,4" ToolTip="Code"/>
+                            <TextBox Text="{Binding Modele.LibelleDesignation}" Margin="4,4,0,4" ToolTip="Désignation"/>
+                            <TextBox Text="{Binding Modele.LibelleReference}" Margin="0,4,4,4" ToolTip="Référence"/>
+                            <TextBox Text="{Binding Modele.LibelleQuantite}" Margin="4,4,0,4" ToolTip="Quantité"/>
+                            <TextBox Text="{Binding Modele.LibellePrix}" Margin="0,4,4,4" ToolTip="Prix unitaire"/>
+                            <TextBox Text="{Binding Modele.LibelleRemise}" Margin="4,4,0,4" ToolTip="Remise"/>
+                            <TextBox Text="{Binding Modele.LibelleMontant}" Margin="0,4,4,4" ToolTip="Montant"/>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Textes" Style="{StaticResource SousTitre}"/>
+                        <CheckBox Content="Montant en toutes lettres (« Arrêtée la présente facture à la somme de… »)" IsChecked="{Binding Modele.MontantEnLettres}"/>
+                        <CheckBox Content="Cadres de signature (facture, BL)" IsChecked="{Binding Modele.CadreSignature}" Margin="0,4,0,0"/>
+                        <TextBlock Text="Mention fiscale (à faire confirmer par le comptable)" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Modele.MentionFiscale}" ToolTip="Ex. : Non assujetti à la TVA"/>
+                        <TextBlock Text="Conditions (bas de page, petit texte)" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Modele.TexteConditions}" TextWrapping="Wrap" AcceptsReturn="True" Height="54" VerticalContentAlignment="Top"/>
+                        <TextBlock Text="Phrase de fin" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Modele.TextePied}"/>
+                        <TextBlock Text="Bas du ticket" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Modele.PiedTicket}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Carte}" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Imprimantes" Style="{StaticResource SousTitre}"/>
+                        <TextBlock Text="Après une vente au comptoir" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <ComboBox ItemsSource="{Binding ChoixApresVente}" DisplayMemberPath="Libelle" SelectedItem="{Binding ApresVente}"/>
+                        <TextBlock Text="Imprimante A4 (factures, BL, devis)" Style="{StaticResource Etiquette}"/>
+                        <ComboBox ItemsSource="{Binding Imprimantes}" SelectedItem="{Binding Modele.ImprimanteA4}"/>
+                        <TextBlock Text="Imprimante tickets (80 mm)" Style="{StaticResource Etiquette}"/>
+                        <ComboBox ItemsSource="{Binding Imprimantes}" SelectedItem="{Binding Modele.ImprimanteTicket}"/>
+                        <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Text="Vide : l'imprimante par défaut de Windows. « Imprimer directement » envoie le ticket sans aperçu."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="1" Grid.Column="2">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                <ComboBox ItemsSource="{Binding TypesApercu}" DisplayMemberPath="Libelle" SelectedItem="{Binding TypeApercu}" Width="200"/>
+                <Button Content="Actualiser l'aperçu" Margin="8,0,0,0" Command="{Binding ActualiserCommand}"/>
+            </StackPanel>
+            <Border BorderBrush="{DynamicResource B.Bordure}" BorderThickness="1" Background="#FFE9ECF0">
+                <FlowDocumentReader Document="{Binding Apercu}" ViewingMode="Page" Zoom="80"/>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

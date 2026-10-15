@@ -81,6 +81,11 @@ Migrations are applied automatically when the app starts.
 - **Excel imports** share `Excel/LecteurExcel` (header row detection with synonyms, number parsing, template).
 - **Balances (from Stage 3)**: clients and suppliers carry a `SoldeInitial`; the displayed balance is the
   opening balance until documents and payments are added (Stage 4 for clients, Stage 5 for suppliers).
+- **Sales (Stage 4)**: one `Document` table for all sale documents; `SensSolde` (+1 sale, −1 avoir / consigne
+  return, 0 offers and invoices of tickets/BL) and `MouvementeStock` say what a validated document did. Validation
+  runs in one transaction and takes its number there (`NumerotationService.PrendreAsync`), so a refused sale never
+  consumes a number. Client balance = opening balance + Σ(SensSolde × net) − Σ(payment direction × amount),
+  computed in memory (`ComptesClients`). Printing uses WPF `FlowDocument` (A4 and 80 mm) in `ImpressionDocuments`.
 - **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
   with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).
