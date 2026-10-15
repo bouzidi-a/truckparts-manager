@@ -102,6 +102,45 @@ public static class Libelles
         return null;
     }
 
+    public static string Document(TypeDocument type) => type switch
+    {
+        TypeDocument.Ticket => "Ticket",
+        TypeDocument.Devis => "Devis",
+        TypeDocument.Proforma => "Facture proforma",
+        TypeDocument.BonLivraison => "Bon de livraison",
+        TypeDocument.Facture => "Facture",
+        TypeDocument.Avoir => "Facture d'avoir",
+        TypeDocument.RetourConsigne => "Retour de consigne",
+        _ => type.ToString(),
+    };
+
+    public static string Statut(StatutDocument statut) => statut switch
+    {
+        StatutDocument.Brouillon => "Brouillon",
+        StatutDocument.EnAttente => "En attente",
+        StatutDocument.Valide => "Validé",
+        StatutDocument.Annule => "Annulé",
+        _ => statut.ToString(),
+    };
+
+    public static string Mode(ModePaiement mode) => mode switch
+    {
+        ModePaiement.Especes => "Espèces",
+        ModePaiement.Cheque => "Chèque",
+        ModePaiement.Virement => "Virement",
+        ModePaiement.Carte => "Carte",
+        _ => mode.ToString(),
+    };
+
+    public static IReadOnlyList<Choix<ModePaiement>> ModesPaiement { get; } =
+        Enum.GetValues<ModePaiement>().Select(m => new Choix<ModePaiement>(m, Mode(m))).ToList();
+
+    public static IReadOnlyList<Choix<TypeDocument>> TypesDocument { get; } =
+        Enum.GetValues<TypeDocument>().Select(t => new Choix<TypeDocument>(t, Document(t))).ToList();
+
+    public static IReadOnlyList<string> CategoriesDepense { get; } =
+        ["Loyer", "Électricité / eau / gaz", "Téléphone / internet", "Transport", "Salaires", "Carburant", "Entretien", "Fournitures", "Impôts et taxes", "Divers"];
+
     public static IReadOnlyList<Choix<EtatArticle>> Etats { get; } =
         Enum.GetValues<EtatArticle>().Select(e => new Choix<EtatArticle>(e, Etat(e))).ToList();
 

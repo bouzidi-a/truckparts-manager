@@ -55,8 +55,9 @@ public class InitialisationTests
             roles.Select(r => r.Code).Order());
         var admin = roles.Single(r => r.Code == RoleCodes.Admin);
         Assert.Equal(Permissions.Toutes.Count, admin.Permissions.Count);
-        // Le vendeur peut seulement créer des clients au comptoir (sans toucher aux conditions de vente).
-        Assert.Equal([Permissions.TiersGerer], roles.Single(r => r.Code == RoleCodes.Vendeur).Permissions.Select(p => p.Permission));
+        // Le vendeur vend et crée des clients au comptoir, sans toucher aux conditions de vente.
+        Assert.Equal([Permissions.TiersGerer, Permissions.VentesVendre],
+            roles.Single(r => r.Code == RoleCodes.Vendeur).Permissions.Select(p => p.Permission).Order());
     }
 
     [Fact]

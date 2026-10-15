@@ -29,4 +29,21 @@ public sealed class NumerotationService(IDbContextFactory<TruckPartsDbContext> f
     }
 
     public static string Formater(string prefixe, int annee, int numero) => $"{prefixe}-{annee}-{numero:D5}";
+
+    /// <summary>
+    /// Prend le numéro suivant dans le contexte (et donc la transaction) de l'appelant : si la validation du document
+    /// échoue, la transaction est annulée et le numéro n'est pas consommé — pas de trou.
+    /// </summary>
+    internal static async Task<string> PrendreAsync(TruckPartsDbContext db, string prefixe, int annee)
+    {
+        var compteur = db.Compteurs.Local.FirstOrDefault(c => c.TypeDocument == prefixe && c.Annee == annee)
+            ?? await db.Compteurs.SingleOrDefaultAsync(c => c.TypeDocument == prefixe && c.Annee == annee);
+        if (compteur is null)
+        {
+            compteur = new Compteur { TypeDocument = prefixe, Annee = annee, Dernier = 0 };
+            db.Compteurs.Add(compteur);
+        }
+        compteur.Dernier++;
+        return Formater(prefixe, annee, compteur.Dernier);
+    }
 }

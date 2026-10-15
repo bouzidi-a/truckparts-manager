@@ -54,7 +54,7 @@ public sealed class ClientFiche
     public bool Bloque { get; set; }
     public decimal SoldeInitial { get; set; }
 
-    /// <summary>Lecture seule : solde actuel (solde initial pour l'instant ; les documents s'y ajoutent à l'étape 4).</summary>
+    /// <summary>Lecture seule : solde actuel (solde initial + ventes − avoirs − règlements).</summary>
     public decimal Solde { get; set; }
     public bool EstComptoir { get; set; }
 
@@ -87,7 +87,6 @@ public sealed class ClientService(
         if (!filtre.InclureInactifs) requete = requete.Where(c => c.Actif);
         if (filtre.Type is { } type) requete = requete.Where(c => c.Type == type);
         if (filtre.BloquesSeulement) requete = requete.Where(c => c.Bloque);
-        if (filtre.AvecSoldeSeulement) requete = requete.Where(c => c.SoldeInitial != 0m);
 
         if (!string.IsNullOrWhiteSpace(filtre.Texte))
         {
@@ -108,12 +107,18 @@ public sealed class ClientService(
             requete = requete.Where(c => idsNom.Contains(c.Id) || idsAutres.Contains(c.Id));
         }
 
-        return await requete
+        // Sans filtre sur le solde, on ne lit que le maximum demandé ; avec, on calcule le solde de tous les candidats.
+        var candidats = await requete
             .OrderByDescending(c => c.EstComptoir).ThenBy(c => c.NomRecherche)
-            .Take(filtre.Maximum)
+            .Take(filtre.AvecSoldeSeulement ? int.MaxValue : filtre.Maximum)
             .Select(c => new ClientResume(c.Id, c.Code, c.Nom, c.Type, c.Telephone, c.Ville, c.NiveauPrix, c.RemisePct,
                 c.PlafondCredit, c.Bloque, c.Actif, c.EstComptoir, c.SoldeInitial))
             .ToListAsync();
+        var soldes = await Ventes.ComptesClients.SoldesAsync(db, candidats.Select(c => c.Id).ToList());
+        return candidats.Select(c => c with { Solde = soldes.GetValueOrDefault(c.Id) })
+            .Where(c => !filtre.AvecSoldeSeulement || c.Solde != 0)
+            .Take(filtre.Maximum)
+            .ToList();
     }
 
     public async Task<ClientFiche?> LireAsync(int id)
@@ -132,7 +137,7 @@ public sealed class ClientService(
             Contact = c.Contact, Telephone = c.Telephone, Telephone2 = c.Telephone2, Email = c.Email, Adresse = c.Adresse,
             Ville = c.Ville, Rc = c.Rc, Nif = c.Nif, Nis = c.Nis, Ai = c.Ai, Notes = c.Notes, Actif = c.Actif,
             NiveauPrix = c.NiveauPrix, RemisePct = c.RemisePct, PlafondCredit = c.PlafondCredit,
-            DelaiPaiementJours = c.DelaiPaiementJours, Bloque = c.Bloque, SoldeInitial = c.SoldeInitial, Solde = c.SoldeInitial,
+            DelaiPaiementJours = c.DelaiPaiementJours, Bloque = c.Bloque, SoldeInitial = c.SoldeInitial, Solde = await Ventes.ComptesClients.SoldeAsync(db, c.Id),
             EstComptoir = c.EstComptoir,
             Vehicules = c.Vehicules.OrderBy(v => v.Id).Select(v => new VehiculeSaisie(v.ModeleVehiculeId, v.Immatriculation, v.Vin,
                 v.NumeroParc, v.Annee, v.Moteur, v.Notes,

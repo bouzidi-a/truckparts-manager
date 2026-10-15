@@ -60,4 +60,14 @@ public static class AuditActions
     public const string SoldeInitialModifie = "Solde initial modifié";
     public const string TarifsModifies = "Tarifs par type de client modifiés";
     public const string TiersImportes = "Tiers importés";
+    public const string DocumentValide = "Document validé";
+    public const string DocumentAnnule = "Document annulé";
+    public const string VenteSousCout = "Vente sous le prix de revient";
+    public const string CreditDepasse = "Plafond de crédit dépassé";
+    public const string ReglementEnregistre = "Règlement enregistré";
+    public const string RemboursementEspeces = "Remboursement en espèces";
+    public const string CaisseOuverte = "Caisse ouverte";
+    public const string CaisseCloturee = "Caisse clôturée";
+    public const string DepenseSaisie = "Dépense saisie";
+    public const string ConsigneRetournee = "Consigne retournée";
 }

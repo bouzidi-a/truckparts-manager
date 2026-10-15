@@ -176,7 +176,7 @@ public class DroitsEtape2Tests
         Assert.Contains(Permissions.ArticlesGerer, droits[RoleCodes.Gerant]);
         Assert.Contains(Permissions.ArticlesImporter, droits[RoleCodes.Gerant]);
         Assert.DoesNotContain(Permissions.StockAjuster, droits[RoleCodes.Gerant]);
-        Assert.Equal([Permissions.TiersGerer], droits[RoleCodes.Vendeur]);
+        Assert.Equal([Permissions.TiersGerer, Permissions.VentesVendre], droits[RoleCodes.Vendeur].Order());
     }
 }
 

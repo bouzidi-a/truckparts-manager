@@ -32,6 +32,14 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<Fournisseur> Fournisseurs => Set<Fournisseur>();
     public DbSet<ArticleFournisseur> ArticleFournisseurs => Set<ArticleFournisseur>();
 
+    public DbSet<Document> Documents => Set<Document>();
+    public DbSet<LigneDocument> LignesDocuments => Set<LigneDocument>();
+    public DbSet<Reglement> Reglements => Set<Reglement>();
+    public DbSet<AffectationReglement> AffectationsReglements => Set<AffectationReglement>();
+    public DbSet<Consigne> Consignes => Set<Consigne>();
+    public DbSet<SessionCaisse> SessionsCaisse => Set<SessionCaisse>();
+    public DbSet<Depense> Depenses => Set<Depense>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -42,6 +50,10 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<TypeMouvement>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeClient>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<NiveauPrix>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<TypeDocument>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<StatutDocument>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<ModePaiement>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<StatutConsigne>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -100,6 +112,94 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerCatalogue(modelBuilder);
         ConfigurerStock(modelBuilder);
         ConfigurerTiers(modelBuilder);
+        ConfigurerVentes(modelBuilder);
+    }
+
+    private static void ConfigurerVentes(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Document>(e =>
+        {
+            e.ToTable("Documents");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => new { x.Type, x.Statut, x.DateUtc });
+            e.HasIndex(x => new { x.ClientId, x.Statut });
+            e.Property(x => x.ClientNom).HasMaxLength(150);
+            e.Property(x => x.ClientAdresse).HasMaxLength(300);
+            e.Property(x => x.ClientIdentifiants).HasMaxLength(200);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Document>().WithMany().HasForeignKey(x => x.OrigineId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Document>().WithMany().HasForeignKey(x => x.FactureId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<VehiculeClient>().WithMany().HasForeignKey(x => x.VehiculeClientId).OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LigneDocument>(e =>
+        {
+            e.ToTable("LignesDocuments");
+            e.Property(x => x.Code).HasMaxLength(40);
+            e.Property(x => x.Designation).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Reference).HasMaxLength(60);
+            e.Property(x => x.Emplacement).HasMaxLength(30);
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.ArticleId);
+        });
+
+        modelBuilder.Entity<Reglement>(e =>
+        {
+            e.ToTable("Reglements");
+            e.Property(x => x.Numero).HasMaxLength(20).IsRequired();
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => new { x.ClientId, x.DateUtc });
+            e.HasIndex(x => x.SessionCaisseId);
+            e.Property(x => x.NumeroCheque).HasMaxLength(30);
+            e.Property(x => x.Banque).HasMaxLength(60);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.HasOne(x => x.Client).WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<SessionCaisse>().WithMany().HasForeignKey(x => x.SessionCaisseId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Affectations).WithOne().HasForeignKey(x => x.ReglementId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AffectationReglement>(e =>
+        {
+            e.ToTable("AffectationsReglements");
+            e.HasOne(x => x.Document).WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.DocumentId);
+        });
+
+        modelBuilder.Entity<Consigne>(e =>
+        {
+            e.ToTable("Consignes");
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.HasIndex(x => new { x.ClientId, x.Statut });
+            e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Article).WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.Document).WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Document>().WithMany().HasForeignKey(x => x.RetourDocumentId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<SessionCaisse>(e =>
+        {
+            e.ToTable("SessionsCaisse");
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.Property(x => x.NumeroZ).HasMaxLength(20);
+            e.HasIndex(x => new { x.UtilisateurId, x.ClotureUtc });
+        });
+
+        modelBuilder.Entity<Depense>(e =>
+        {
+            e.ToTable("Depenses");
+            e.Property(x => x.Categorie).HasMaxLength(60).IsRequired();
+            e.Property(x => x.Note).HasMaxLength(300);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasIndex(x => x.DateUtc);
+            e.HasOne<SessionCaisse>().WithMany().HasForeignKey(x => x.SessionCaisseId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerTiers(ModelBuilder modelBuilder)
