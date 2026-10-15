@@ -40,6 +40,9 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<SessionCaisse> SessionsCaisse => Set<SessionCaisse>();
     public DbSet<Depense> Depenses => Set<Depense>();
 
+    public DbSet<ModeleDocument> ModelesDocuments => Set<ModeleDocument>();
+    public DbSet<ModeleVersion> ModelesVersions => Set<ModeleVersion>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -54,6 +57,7 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<StatutDocument>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<ModePaiement>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<StatutConsigne>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<Domain.Impression.TypeModele>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -113,6 +117,27 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerStock(modelBuilder);
         ConfigurerTiers(modelBuilder);
         ConfigurerVentes(modelBuilder);
+        ConfigurerModeles(modelBuilder);
+    }
+
+    private static void ConfigurerModeles(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ModeleDocument>(e =>
+        {
+            e.ToTable("ModelesDocuments");
+            e.Property(x => x.Nom).HasMaxLength(80).IsRequired();
+            e.Property(x => x.Depart).HasMaxLength(20);
+            e.HasIndex(x => new { x.Type, x.Actif });
+        });
+
+        modelBuilder.Entity<ModeleVersion>(e =>
+        {
+            e.ToTable("ModelesVersions");
+            e.HasIndex(x => new { x.ModeleId, x.Numero }).IsUnique();
+            e.Property(x => x.Contenu).IsRequired();
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne(x => x.Modele).WithMany().HasForeignKey(x => x.ModeleId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerVentes(ModelBuilder modelBuilder)
@@ -133,6 +158,7 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.HasOne<Document>().WithMany().HasForeignKey(x => x.OrigineId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Document>().WithMany().HasForeignKey(x => x.FactureId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<VehiculeClient>().WithMany().HasForeignKey(x => x.VehiculeClientId).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<ModeleVersion>().WithMany().HasForeignKey(x => x.ModeleVersionId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Cascade);
         });
 

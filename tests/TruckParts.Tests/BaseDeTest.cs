@@ -4,6 +4,7 @@ using TruckParts.Data;
 using TruckParts.Services;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Etiquettes;
+using TruckParts.Services.Impression;
 using TruckParts.Services.Stock;
 using TruckParts.Services.Tiers;
 using TruckParts.Services.Ventes;
@@ -56,6 +57,7 @@ public sealed class BaseDeTest : IDisposable
         Ventes = new VenteService(Fabrique_, Session, Audit, Horloge);
         Reglements = new ReglementService(Fabrique_, Session, Audit, Horloge);
         Caisse = new CaisseService(Fabrique_, Session, Audit, Horloge);
+        Modeles = new ModeleService(Fabrique_, Session, Audit, Parametres, Chemins, Horloge);
     }
 
     public string Dossier { get; }
@@ -82,6 +84,7 @@ public sealed class BaseDeTest : IDisposable
     public VenteService Ventes { get; }
     public ReglementService Reglements { get; }
     public CaisseService Caisse { get; }
+    public ModeleService Modeles { get; }
 
     public TruckPartsDbContext Db() => Fabrique_.CreateDbContext();
 

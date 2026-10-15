@@ -603,6 +603,9 @@ namespace TruckParts.Data.Migrations
                     b.Property<int?>("FactureId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ModeleVersionId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("MouvementeStock")
                         .HasColumnType("INTEGER");
 
@@ -659,6 +662,8 @@ namespace TruckParts.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("FactureId");
+
+                    b.HasIndex("ModeleVersionId");
 
                     b.HasIndex("Numero")
                         .IsUnique();
@@ -1041,6 +1046,46 @@ namespace TruckParts.Data.Migrations
                     b.ToTable("MarquesVehicules", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.ModeleDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Actif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Depart")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ParDefaut")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VersionCourante")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Type", "Actif");
+
+                    b.ToTable("ModelesDocuments", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.ModeleVehicule", b =>
                 {
                     b.Property<int>("Id")
@@ -1070,6 +1115,38 @@ namespace TruckParts.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("ModelesVehicules", (string)null);
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.ModeleVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Contenu")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ModeleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NomUtilisateur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModeleId", "Numero")
+                        .IsUnique();
+
+                    b.ToTable("ModelesVersions", (string)null);
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.MouvementStock", b =>
@@ -1594,6 +1671,11 @@ namespace TruckParts.Data.Migrations
                         .HasForeignKey("FactureId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("TruckParts.Domain.Entities.ModeleVersion", null)
+                        .WithMany()
+                        .HasForeignKey("ModeleVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TruckParts.Domain.Entities.Document", null)
                         .WithMany()
                         .HasForeignKey("OrigineId")
@@ -1676,6 +1758,17 @@ namespace TruckParts.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("MarqueVehicule");
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.ModeleVersion", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.ModeleDocument", "Modele")
+                        .WithMany()
+                        .HasForeignKey("ModeleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Modele");
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.MouvementStock", b =>

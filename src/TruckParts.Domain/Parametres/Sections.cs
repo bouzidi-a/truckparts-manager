@@ -8,6 +8,7 @@ public static class ClesParametres
     public const string Sauvegarde = "sauvegarde";
     public const string TarifsClients = "tarifs_clients";
     public const string ModelesImpression = "modeles_impression";
+    public const string CalibrationImpression = "calibration_impression";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -146,4 +147,27 @@ public sealed class ModelesImpression
     public string ApresVente { get; set; } = "Apercu";
     public string? ImprimanteA4 { get; set; }
     public string? ImprimanteTicket { get; set; }
+}
+
+/// <summary>Décalage d'une imprimante qui imprime quelques millimètres à côté (docs/11 §7).</summary>
+public sealed class CalibrationImprimante
+{
+    public string Imprimante { get; set; } = "";
+
+    /// <summary>Millimètres vers la droite (négatif = vers la gauche).</summary>
+    public double DecalageX { get; set; }
+
+    /// <summary>Millimètres vers le bas (négatif = vers le haut).</summary>
+    public double DecalageY { get; set; }
+}
+
+/// <summary>Calibrage des imprimantes A4 de ce magasin.</summary>
+public sealed class CalibrationImpression
+{
+    public List<CalibrationImprimante> Imprimantes { get; set; } = [];
+
+    /// <summary>Le calibrage de cette imprimante ; vide = aucun décalage.</summary>
+    public CalibrationImprimante Pour(string? imprimante) =>
+        Imprimantes.FirstOrDefault(i => string.Equals(i.Imprimante, imprimante ?? "", StringComparison.OrdinalIgnoreCase))
+        ?? new CalibrationImprimante { Imprimante = imprimante ?? "" };
 }

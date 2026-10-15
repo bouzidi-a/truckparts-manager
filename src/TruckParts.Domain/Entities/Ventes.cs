@@ -75,6 +75,9 @@ public class Document
     public string? Note { get; set; }
     public int NombreImpressions { get; set; }
 
+    /// <summary>Version du modèle A4 utilisée à la première impression : les réimpressions la reprennent (docs/11 §9).</summary>
+    public int? ModeleVersionId { get; set; }
+
     public List<LigneDocument> Lignes { get; set; } = [];
 }
 

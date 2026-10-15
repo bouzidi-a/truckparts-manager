@@ -68,7 +68,7 @@ public sealed record DocumentDetail(
     DateTime? DateValiditeUtc, DateTime? DateEcheanceUtc, string? Note, string? OrigineNumero, string? FactureNumero,
     IReadOnlyList<string> NumerosRepris, decimal TotalBrut, decimal TotalRemise, decimal TotalConsigne, decimal NetAPayer,
     int SensSolde, decimal Paye, IReadOnlyList<LigneDetail> Lignes, IReadOnlyList<PaiementDetail> Paiements, int NombreImpressions,
-    VehiculeSaisie? Vehicule)
+    VehiculeSaisie? Vehicule, int? ModeleVersionId = null, string? ClientCode = null)
 {
     public string TypeLibelle => Libelles.Document(Type);
     public decimal Reste => SensSolde == 0 ? 0 : NetAPayer - Math.Abs(Paye);
@@ -588,17 +588,19 @@ public sealed class VenteService(
             d.SensSolde, paiements.Sum(p => p.Sens * p.Montant),
             d.Lignes.OrderBy(l => l.Ordre).Select(l => new LigneDetail(l.Id, l.ArticleId, l.Code, l.Designation, l.Reference, l.Emplacement,
                 l.Quantite, l.PrixUnitaire, l.RemisePct, l.ConsigneUnitaire, l.Total, retourne.GetValueOrDefault(l.Id), l.RetourEnStock)).ToList(),
-            paiements, d.NombreImpressions, vehicule);
+            paiements, d.NombreImpressions, vehicule, d.ModeleVersionId, d.Client.Code);
     }
 
     /// <summary>Compte une impression (la 2e et les suivantes s'impriment « DUPLICATA »). Renvoie le nombre d'impressions avant celle-ci.</summary>
-    public async Task<int> NoterImpressionAsync(int id)
+    /// <param name="modeleVersionId">Version du modèle A4 imprimée : gardée à la première impression pour les réimpressions.</param>
+    public async Task<int> NoterImpressionAsync(int id, int? modeleVersionId = null)
     {
         await using var db = await fabrique.CreateDbContextAsync();
         var d = await db.Documents.SingleOrDefaultAsync(x => x.Id == id);
         if (d is null) return 0;
         var avant = d.NombreImpressions;
         d.NombreImpressions++;
+        d.ModeleVersionId ??= modeleVersionId;
         await db.SaveChangesAsync();
         return avant;
     }

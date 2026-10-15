@@ -70,4 +70,8 @@ public static class AuditActions
     public const string CaisseCloturee = "Caisse clôturée";
     public const string DepenseSaisie = "Dépense saisie";
     public const string ConsigneRetournee = "Consigne retournée";
+    public const string ModeleCree = "Modèle d'impression créé";
+    public const string ModeleModifie = "Modèle d'impression modifié";
+    public const string ModeleSupprime = "Modèle d'impression supprimé";
+    public const string ModeleImporte = "Modèle d'impression importé";
 }
