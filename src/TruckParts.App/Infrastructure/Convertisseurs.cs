@@ -116,3 +116,30 @@ public sealed class NombreFrancais : IValueConverter
         return TruckParts.Services.Catalogue.ImportArticlesService.LireNombre(texte) is { } d ? d : DependencyProperty.UnsetValue;
     }
 }
+
+/// <summary>
+/// Millimètres, points, opacité… (double) ↔ texte : « 12,5 » ou « 12.5 » acceptés. Vide → null pour un double? (ex. haut du
+/// tableau sur les pages suivantes), sinon la saisie est refusée.
+/// </summary>
+public sealed class NombreDecimal : IValueConverter
+{
+    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = "," };
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        double d => d.ToString("0.##", Format),
+        int i => i.ToString(CultureInfo.InvariantCulture),
+        _ => "",
+    };
+
+    public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var texte = (value as string)?.Trim().Replace(" ", "").Replace(',', '.');
+        var nullable = Nullable.GetUnderlyingType(targetType) is not null;
+        if (string.IsNullOrEmpty(texte)) return nullable ? null : DependencyProperty.UnsetValue;
+        if (texte is "-" or "." or "-.") return DependencyProperty.UnsetValue;
+        var entier = (Nullable.GetUnderlyingType(targetType) ?? targetType) == typeof(int);
+        if (entier) return int.TryParse(texte, NumberStyles.Integer, CultureInfo.InvariantCulture, out var i) ? i : DependencyProperty.UnsetValue;
+        return double.TryParse(texte, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : DependencyProperty.UnsetValue;
+    }
+}

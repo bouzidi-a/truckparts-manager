@@ -53,9 +53,9 @@ public static class ModelesDepart
         var centre = r.PositionLogo == "Centre";
         var droite = r.PositionLogo == "Droite";
         if (moderne)
-            Ajouter(new ElementModele { Type = TypeElement.Rectangle, Nom = "Bandeau", X = 10, Y = 10, Largeur = 190, Hauteur = centre ? 36 : 30, Fond = accent, RayonCoins = 2.5, Preimprime = true });
+            Ajouter(new ElementModele { Type = TypeElement.Rectangle, Nom = "Bandeau", X = 10, Y = 10, Largeur = 190, Hauteur = centre ? 38 : 30, Fond = accent, RayonCoins = 2.5, Preimprime = true });
 
-        double xMagasin = droite ? 105 : 10, largeurMagasin = 95, xTitre = droite ? 10 : 120, largeurTitre = 80;
+        double xMagasin = droite ? 92 : 10, largeurMagasin = 108, xTitre = droite ? 10 : 120, largeurTitre = 80;
         var alignMagasin = droite ? AlignementTexte.Droite : AlignementTexte.Gauche;
         var alignTitre = droite ? AlignementTexte.Gauche : AlignementTexte.Droite;
         var avecLogo = r.AfficherLogo;
@@ -66,8 +66,8 @@ public static class ModelesDepart
         if (centre)
         {
             if (avecLogo) Ajouter(Logo(94, 11, 22, 14));
-            Ajouter(Texte("Nom du magasin", "{magasin.nom}", 10, 26, 190, 8, taille + 6, gras: true, couleur: surBandeau ?? accent, aligne: AlignementTexte.Centre, preimprime: true));
-            Ajouter(Texte("Coordonnées", coordonnees, 10, 34, 190, 12, taille - 1, couleur: surBandeau, aligne: AlignementTexte.Centre, preimprime: true));
+            Ajouter(Texte("Nom du magasin", "{magasin.nom}", 10, 26, 190, 8, taille + 6, gras: true, couleur: surBandeau ?? accent, aligne: AlignementTexte.Centre, preimprime: true)).AjusterTaille = true;
+            Ajouter(Texte("Coordonnées", coordonnees, 10, 34, 190, 13.5, taille - 1, couleur: surBandeau, aligne: AlignementTexte.Centre, preimprime: true));
             xTitre = 10; largeurTitre = 190;
         }
         else
@@ -76,26 +76,26 @@ public static class ModelesDepart
             if (avecLogo) Ajouter(Logo(droite ? 200 - 32 - marge : 10 + marge, 10 + marge * 0.6, 30, moderne ? 24 : 22));
             var largeurTexte = largeurMagasin - decalLogo;
             var xTexte = droite ? xMagasin - marge : xMagasin + decalLogo + marge;
-            Ajouter(Texte("Nom du magasin", "{magasin.nom}", xTexte, 11, largeurTexte, 9, taille + 6, gras: true, couleur: surBandeau ?? accent, aligne: alignMagasin, preimprime: true));
-            Ajouter(Texte("Coordonnées", coordonnees, xTexte, 20.5, largeurTexte, 15, taille - 1.5, couleur: surBandeau, aligne: alignMagasin, preimprime: true));
+            Ajouter(Texte("Nom du magasin", "{magasin.nom}", xTexte, 11, largeurTexte, 9, taille + 6, gras: true, couleur: surBandeau ?? accent, aligne: alignMagasin, preimprime: true)).AjusterTaille = true;
+            Ajouter(Texte("Coordonnées", coordonnees, xTexte, 20, largeurTexte, 17, taille - 1.5, couleur: surBandeau, aligne: alignMagasin, preimprime: true));
         }
 
         var titre = Titre(type, r);
         if (centre)
         {
-            Ajouter(Texte("Titre", titre, 10 + marge, 47, 110, 9, taille + 10, gras: true, couleur: accent));
-            Ajouter(Texte("Numéro", releve ? "Date : {document.date}" : "N° {document.numero}", 120, 47, 80 - marge, 6, taille + 2, gras: true, aligne: AlignementTexte.Droite));
-            Ajouter(Texte("Date", releve ? "Période : {releve.periode}" : DatesTexte(type), 120, 53, 80 - marge, 9, taille - 0.5, aligne: AlignementTexte.Droite));
+            Ajouter(Texte("Titre", titre, 10 + marge, 49, 110, 9, taille + 10, gras: true, couleur: accent)).AjusterTaille = true;
+            Ajouter(Texte("Numéro", releve ? "Date : {document.date}" : "N° {document.numero}", 120, 49, 80 - marge, 6, taille + 2, gras: true, aligne: AlignementTexte.Droite));
+            Ajouter(Texte("Date", releve ? "Période : {releve.periode}" : DatesTexte(type), 120, 55, 80 - marge, 9, taille - 0.5, aligne: AlignementTexte.Droite));
         }
         else
         {
             var xt = droite ? xTitre + marge : xTitre - marge;
-            Ajouter(Texte("Titre", titre, xt, 11, largeurTitre, 11, taille + 12, gras: true, couleur: surBandeau ?? accent, aligne: alignTitre));
+            Ajouter(Texte("Titre", titre, xt, 11, largeurTitre, 11, taille + 12, gras: true, couleur: surBandeau ?? accent, aligne: alignTitre)).AjusterTaille = true;
             Ajouter(Texte("Numéro", releve ? "Date : {document.date}" : "N° {document.numero}", xt, 23, largeurTitre, 6, taille + 2, gras: true, couleur: surBandeau, aligne: alignTitre));
             Ajouter(Texte("Date", releve ? "Période : {releve.periode}" : DatesTexte(type), xt, 29, largeurTitre, 10, taille - 0.5, couleur: surBandeau, aligne: alignTitre));
         }
 
-        var yId = centre ? 62.5 : 42.5;
+        var yId = centre ? 64.5 : 42.5;
         Ajouter(Texte("Identifiants du magasin", "[RC {magasin.rc}][ · NIF {magasin.nif}][ · NIS {magasin.nis}][ · AI {magasin.ai}][ · RIB {magasin.rib}][ · Capital {magasin.capital}]",
             10, yId, 190, 4.5, taille - 2, couleur: gris, preimprime: true));
         Ajouter(new ElementModele { Type = TypeElement.Ligne, Nom = "Trait sous l'en-tête", X = 10, Y = yId + 5.5, Largeur = 190, Hauteur = 0, EpaisseurBordure = 0.35, Couleur = accent, Preimprime = true });
@@ -139,7 +139,7 @@ public static class ModelesDepart
             Bordures = style == Classique ? BorduresTableau.Grille : BorduresTableau.Horizontales,
             FondAlterne = moderne ? "#F1F4F8" : null, Taille = taille - 0.5,
         });
-        tableau.Colonnes.AddRange(releve ? ColonnesReleve() : Colonnes(type, r));
+        foreach (var c in releve ? ColonnesReleve() : Colonnes(type, r)) tableau.Colonnes.Add(c);
 
         // ----- Bas de la dernière page -----
         var avecPrix = "document.chiffre";
@@ -149,7 +149,7 @@ public static class ModelesDepart
                 10, 224, 108, 16, taille - 1, visibilite: VisibilitePage.DernierePage));
             var totalReleve = Ajouter(new ElementModele
             {
-                Type = TypeElement.Totaux, Nom = "Solde", X = 122, Y = 224, Largeur = 78, Hauteur = 12, Visibilite = VisibilitePage.DernierePage,
+                Type = TypeElement.Totaux, Nom = "Solde", X = 105, Y = 224, Largeur = 95, Hauteur = 12, Visibilite = VisibilitePage.DernierePage,
                 CouleurBordure = accent, Taille = taille,
             });
             totalReleve.LignesTotaux.Add(new LigneTotal { Champ = "releve.solde", Libelle = "Solde au {releve.au}", Fort = true });
@@ -164,7 +164,7 @@ public static class ModelesDepart
                 Type = TypeElement.Totaux, Nom = "Totaux", X = 122, Y = 224, Largeur = 78, Hauteur = 30, Visibilite = VisibilitePage.DernierePage,
                 Condition = avecPrix, CouleurBordure = accent, Taille = taille,
             });
-            totaux.LignesTotaux.AddRange(LignesTotaux(type));
+            foreach (var l in LignesTotaux(type)) totaux.LignesTotaux.Add(l);
 
             var y = 238.0;
             if (type == TypeModele.Proforma)
@@ -238,14 +238,14 @@ public static class ModelesDepart
 
     public static IEnumerable<ColonneTableau> Colonnes(TypeModele type, ModelesImpression r)
     {
-        if (r.ColonneCode) yield return new ColonneTableau { Champ = "code", Titre = r.LibelleCode, Largeur = 22 };
-        yield return new ColonneTableau { Champ = "designation", Titre = r.LibelleDesignation, Largeur = 70 };
-        if (r.ColonneReference) yield return new ColonneTableau { Champ = "reference", Titre = r.LibelleReference, Largeur = 27 };
-        if (type == TypeModele.BonLivraison && r.ColonneEmplacementBL) yield return new ColonneTableau { Champ = "emplacement", Titre = "Empl.", Largeur = 18 };
-        yield return new ColonneTableau { Champ = "quantite", Titre = r.LibelleQuantite, Largeur = 13, Alignement = AlignementTexte.Droite };
+        if (r.ColonneCode) yield return new ColonneTableau { Champ = "code", Titre = r.LibelleCode, Largeur = 20 };
+        yield return new ColonneTableau { Champ = "designation", Titre = r.LibelleDesignation, Largeur = type == TypeModele.BonLivraison ? 54 : 64 };
+        if (r.ColonneReference) yield return new ColonneTableau { Champ = "reference", Titre = r.LibelleReference, Largeur = 25 };
+        if (type == TypeModele.BonLivraison && r.ColonneEmplacementBL) yield return new ColonneTableau { Champ = "emplacement", Titre = "Empl.", Largeur = 21 };
+        yield return new ColonneTableau { Champ = "quantite", Titre = r.LibelleQuantite, Largeur = 12, Alignement = AlignementTexte.Droite };
         yield return new ColonneTableau { Champ = "prix", Titre = r.LibellePrix, Largeur = 22, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
-        if (r.ColonneRemise) yield return new ColonneTableau { Champ = "remise", Titre = r.LibelleRemise, Largeur = 12, Alignement = AlignementTexte.Droite, Condition = "document.chiffre & lignes.remise" };
-        yield return new ColonneTableau { Champ = "montant", Titre = r.LibelleMontant, Largeur = 24, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
+        if (r.ColonneRemise) yield return new ColonneTableau { Champ = "remise", Titre = r.LibelleRemise, Largeur = 15, Alignement = AlignementTexte.Droite, Condition = "document.chiffre & lignes.remise" };
+        yield return new ColonneTableau { Champ = "montant", Titre = r.LibelleMontant, Largeur = 30, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
     }
 
     private static IEnumerable<ColonneTableau> ColonnesReleve() =>

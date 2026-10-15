@@ -190,5 +190,11 @@ resolution, table too narrow for the selected columns.
   multi-page options, pre-printed paper, calibration, versions, import/export, Arabic RTL.
 - Then reuse the same editor for every other A4 document.
 
+**Built in Stage 4b** (2026-10-15): everything above for Facture, BL, Devis, Proforma, Avoir and Relevé, plus the simple
+ticket editor and printer calibration. Not built yet: amount in words **in Arabic** (French only; Arabic text and
+right-to-left are supported), a default template per client (optional), templates for Bon de commande (arrives with
+Stage 5 — Achats). PDF output goes through the Windows « Microsoft Print to PDF » printer. No fonts are bundled:
+Windows fonts that write Arabic (Segoe UI, Arial, Tahoma) are used.
+
 **Done when**: the owner, alone, recreates the store's current paper invoice in the editor in
 under 30 minutes, prints it, and it matches on paper.

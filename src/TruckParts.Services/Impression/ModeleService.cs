@@ -111,10 +111,12 @@ public sealed class ModeleService(
     // ---------- Écriture ----------
 
     /// <summary>Nouveau modèle depuis la galerie de départ (Classique, Moderne, Compact).</summary>
-    public async Task<Resultat<int>> CreerAsync(string nom, TypeModele type, string depart)
+    /// <param name="couleur">Couleur principale du nouveau modèle ; vide = celle des réglages d'impression.</param>
+    public async Task<Resultat<int>> CreerAsync(string nom, TypeModele type, string depart, string? couleur = null)
     {
         if (!session.Peut(Permissions.ModelesModifier)) return Resultat<int>.Echec(PasLeDroit);
         var reglages = await parametres.LireAsync<ModelesImpression>(ClesParametres.ModelesImpression);
+        if (!string.IsNullOrWhiteSpace(couleur)) reglages.CouleurPrincipale = couleur.Trim();
         return await AjouterAsync(nom, type, depart, ModelesDepart.Creer(type, depart, reglages), AuditActions.ModeleCree);
     }
 

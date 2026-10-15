@@ -91,11 +91,15 @@ remise_pct, taux_tva, montant_consigne, cout_unitaire (for margin), total
 
 ## Print templates — details in [11-editeur-factures.md](11-editeur-factures.md)
 
-**ModeleImpression**: id, nom*, type_document*, format (`A4` | `TICKET_80`), par_defaut (bool), actif, version_courante
+**ModeleDocument** (built in Stage 4b): id, nom*, type (Facture, BonLivraison, Devis, Proforma, Avoir, Releve), par_defaut (bool),
+actif, version_courante, depart (Classique / Moderne / Compact) — A4 only; the 80 mm ticket keeps its simple settings
 
-**ModeleVersion**: modele →, numero_version, contenu (page settings + elements: type, position/size in mm, style, text with variables, visibility rules), cree_par →, cree_le
+**ModeleVersion**: modele →, numero, contenu (JSON: page settings + elements: type, position/size in mm, style, text with variables, visibility rules), nom_utilisateur, cree_le
 
-**ImageModele**: id, nom, fichier (logo, cachet, signature, fond de page)
+**Document.modele_version →**: version used at the first print (reprints use it)
+
+Images (logo, cachet, signature, fond de page) are files in the `Images` data folder, referenced by name in the
+template — no separate table (export embeds them in the `.tpmodele` file).
 
 **ClientModele** (optional): client →, type_document, modele → (default template for one client)
 

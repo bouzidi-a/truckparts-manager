@@ -6,6 +6,43 @@
   `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
 
+## 0.5.0 — Stage 4b: Éditeur de factures complet (2026-10-15)
+
+- **Éditeur de modèles A4** (Paramètres › Modèles de documents): a real A4 page with rulers in mm, grid, 1 mm snapping
+  (Alt = free) and margins shown. Add **texts, title, logo, images** (cachet, signature…), **frames, circles, lines**,
+  the **lines table**, the **totals**, **QR codes and barcodes** of the document number. Move with the mouse or the
+  arrows (1 mm, Shift 5 mm, Ctrl 0.1 mm), resize with the handles, Ctrl+click to select several; **align**
+  (left / centre / right / top / middle / bottom — one element aligns on the page margins), **distribute**, same width,
+  **layers** (order, show / hide, lock), duplicate (Ctrl+D), delete, **undo / redo** (Ctrl+Z / Ctrl+Y), Ctrl+S to save.
+- **Properties** of each element: position and size in mm, rotation 0/90°, shown on all pages / first / last /
+  following pages, « only if » (e.g. only with prices, only if a logo is chosen), font, size, bold / italic /
+  underline, colours, alignment, **right-to-left (Arabic)**, frame, background, rounded corners, transparency,
+  « one line, shrunk if too long ». Table: columns in any order, renamed, width, alignment, shown only if…, row and
+  header heights, header colours, lines or grid, alternate rows, maximum lines per page, top on following pages,
+  **« À reporter » / « Report »** subtotals, text of the consigne line. Totals: each line renamed, hidden if zero,
+  highlighted.
+- **Variables** ({client.nom}, {magasin.nif}, {total.lettres}, {page}/{pages}…) with a **picker** — no braces to
+  type; `[Tél. {magasin.tel}]` prints only when the phone is filled in; empty lines disappear.
+- **Several pages**: the table continues automatically; header elements on every page, client block on the first,
+  totals and signatures on the last. **Pre-printed paper** mode (letterhead elements and background shown, not
+  printed), **background image** (scanned letterhead), **watermark** (DUPLICATA added on reprints).
+- **Templates**: several per document (Facture, BL, Devis, Proforma, Avoir, **Relevé de compte**), one by default,
+  **starter gallery** Classique / Moderne / Compact with a colour, duplicate, rename, delete (never the last), back to
+  the original design, **export / import** of a `.tpmodele` file with its images. The first use creates one template
+  per document from the Stage 4 settings, so the invoice keeps its look.
+- **Versions**: each save makes a new version; a document remembers the version of its first print and **reprints
+  identically** (with DUPLICATA); the preview offers « current template » and the other templates. Version history
+  with « restore this version ». Every change is in the audit journal (right « modeles.modifier »).
+- **Checks, never blocking**: missing RC, NIF, NIS, AI, store name or address, number, date, client, amount in words,
+  table columns or net total on an invoice / avoir (with **Afficher** to fix), element outside the margins, text under
+  7 pt, table too narrow or too low, blurry logo, unknown variable.
+- **Printing**: one engine for the editor, the preview and the printer (what you see is what prints); preview with
+  template choice, Print and **Save as PDF**; **printer calibration** (X / Y shift in mm) with a test page.
+- **Ticket 80 mm**: simple editor — logo, lines under the store name, address, phone, NIF, clerk, client, article
+  code, titles and bottom text, with a live preview.
+- Not yet: amount in words in Arabic, default template per client, Bon de commande (Stage 5).
+- 173 automated tests (30 new).
+
 ## 0.4.0 — Stage 4: Vente en comptoir & documents de vente (2026-10-15)
 
 - **Vente en comptoir** (F2): client (Client comptoir by default, F4 to search by name, phone, registration…,

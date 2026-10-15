@@ -273,8 +273,3 @@ public partial class ConsignesView : UserControl
 {
     public ConsignesView() => InitializeComponent();
 }
-
-public partial class ModelesDocumentsView : UserControl
-{
-    public ModelesDocumentsView() => InitializeComponent();
-}

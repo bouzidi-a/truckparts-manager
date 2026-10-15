@@ -94,8 +94,9 @@ public sealed class TarifsClients
 }
 
 /// <summary>
-/// Réglages d'impression des documents (premier éditeur de factures, docs/11) : modèle de départ, couleurs, police,
-/// titres, colonnes affichées et leurs noms, textes. Toujours A4 pour les documents, 80 mm pour les tickets.
+/// Réglages d'impression : imprimantes, ce qui se passe après une vente, le ticket 80 mm, et les réglages du premier
+/// éditeur (étape 4 : couleur, police, titres, colonnes, textes) qui servent de point de départ aux nouveaux modèles A4.
+/// Les documents A4 eux-mêmes sont dessinés dans les modèles (<see cref="Entities.ModeleDocument"/>).
 /// </summary>
 public sealed class ModelesImpression
 {
@@ -142,6 +143,18 @@ public sealed class ModelesImpression
     public bool MontantEnLettres { get; set; } = true;
     public bool CadreSignature { get; set; } = true;
     public string PiedTicket { get; set; } = "Merci de votre visite. Les pièces électriques ne sont ni reprises ni échangées.";
+
+    // Ticket 80 mm (éditeur simple, docs/11 §6) : pas de dessin libre, le papier est étroit.
+    public bool TicketLogo { get; set; } = true;
+
+    /// <summary>Lignes libres sous le nom du magasin (spécialités, horaires…).</summary>
+    public string TicketEntete { get; set; } = "";
+    public bool TicketAdresse { get; set; } = true;
+    public bool TicketTelephone { get; set; } = true;
+    public bool TicketNif { get; set; } = true;
+    public bool TicketVendeur { get; set; } = true;
+    public bool TicketClient { get; set; } = true;
+    public bool TicketCodeArticle { get; set; } = true;
 
     /// <summary>Après une vente au comptoir : « Apercu », « Direct » (imprimante par défaut) ou « Rien ».</summary>
     public string ApresVente { get; set; } = "Apercu";

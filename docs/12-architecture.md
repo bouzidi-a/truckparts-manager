@@ -85,7 +85,14 @@ Migrations are applied automatically when the app starts.
   return, 0 offers and invoices of tickets/BL) and `MouvementeStock` say what a validated document did. Validation
   runs in one transaction and takes its number there (`NumerotationService.PrendreAsync`), so a refused sale never
   consumes a number. Client balance = opening balance + Σ(SensSolde × net) − Σ(payment direction × amount),
-  computed in memory (`ComptesClients`). Printing uses WPF `FlowDocument` (A4 and 80 mm) in `ImpressionDocuments`.
+  computed in memory (`ComptesClients`). Tickets, receipts and Z reports (80 mm) use WPF `FlowDocument` in
+  `ImpressionDocuments`.
+- **A4 printing (Stage 4b)**: templates (`ModeleDocument`, one `ModeleVersion` per save, content = `ModeleContenu` in
+  JSON, enums as text). `MiseEnPage.Composer` (Services, no WPF) turns a template + `DonneesImpression` into pages of
+  positioned shapes in mm (`FormeTexte`, `FormeRectangle`, `FormeTrait`, `FormeImage`, `FormeCode`); `RenduModele`
+  (App) draws those shapes for the editor, the preview and the printer, so all three are identical. A document keeps
+  `ModeleVersionId` from its first print; reprints use it. Template images live in the `Images` folder (file name in
+  the element) — no separate `ImageModele` table.
 - **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
   with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).

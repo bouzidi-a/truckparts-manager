@@ -14,6 +14,9 @@ namespace TruckParts.App.ViewModels;
 /// <summary>Demande d'impression d'un document (ticket 80 mm ou A4 selon le type).</summary>
 public sealed record ImprimerDocumentMessage(int DocumentId);
 
+/// <summary>Demande d'impression d'un relevé de compte (modèle A4 « Relevé »).</summary>
+public sealed record ImprimerReleveMessage(Releve Releve);
+
 /// <summary>Ouvre les règlements sur un client.</summary>
 public sealed record OuvrirReglementsMessage(int ClientId);
 
@@ -311,7 +314,7 @@ public sealed partial class ReglementsViewModel : ModuleViewModel, IRecipient<Ou
     [RelayCommand]
     private void ImprimerReleve()
     {
-        if (Releve is { } r) ImpressionDocuments.ApercuReleve(r);
+        if (Releve is { } r) WeakReferenceMessenger.Default.Send(new ImprimerReleveMessage(r));
     }
 
     private async Task ChargerReleveAsync()

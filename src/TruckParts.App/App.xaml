@@ -21,6 +21,7 @@
             <infra:DateUtcVersLocale x:Key="DateLocale"/>
             <infra:TailleFichier x:Key="Taille"/>
             <infra:NombreFrancais x:Key="Nombre"/>
+            <infra:NombreDecimal x:Key="Decimal"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

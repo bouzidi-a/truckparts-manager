@@ -1,7 +1,11 @@
+using System.Windows.Documents;
 using CommunityToolkit.Mvvm.Messaging;
 using TruckParts.App.ViewModels;
+using TruckParts.Domain.Entities;
+using TruckParts.Domain.Impression;
 using TruckParts.Domain.Parametres;
 using TruckParts.Services;
+using TruckParts.Services.Impression;
 using TruckParts.Services.Ventes;
 
 namespace TruckParts.App.Infrastructure;
@@ -9,19 +13,26 @@ namespace TruckParts.App.Infrastructure;
 /// <summary>
 /// Imprime les documents à la demande (bouton Imprimer) et après chaque vente au comptoir selon le réglage
 /// « Après une vente » : aperçu, impression directe sur l'imprimante choisie, ou rien. Compte les impressions (DUPLICATA).
+/// Les documents A4 suivent les modèles dessinés par le gérant (docs/11) ; une réimpression reprend la version du modèle
+/// de la première impression. Les tickets 80 mm restent sur leur mise en page simple.
 /// </summary>
-public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>
+public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>
 {
     private readonly VenteService _ventes;
     private readonly ParametresService _parametres;
+    private readonly ModeleService _modeles;
+    private readonly TimeProvider _horloge;
 
-    public ServiceImpression(VenteService ventes, ParametresService parametres)
+    public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge)
     {
         _ventes = ventes;
         _parametres = parametres;
+        _modeles = modeles;
+        _horloge = horloge;
         ImpressionDocuments.Contexte = ContexteAsync;
         WeakReferenceMessenger.Default.Register<ImprimerDocumentMessage>(this);
         WeakReferenceMessenger.Default.Register<DocumentValideMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerReleveMessage>(this);
     }
 
     public async Task<ContexteImpression> ContexteAsync()
@@ -31,11 +42,33 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         return new ContexteImpression(societe, _parametres.CheminImage(societe.LogoFichier), modele);
     }
 
+    /// <summary>Chemin complet d'une image des modèles (dossier Images).</summary>
+    public string? CheminImage(string fichier) => string.IsNullOrWhiteSpace(fichier) ? null : _modeles.CheminImage(fichier);
+
+    public static TypeModele? TypeModeleDe(TypeDocument type) => type switch
+    {
+        TypeDocument.Facture => TypeModele.Facture,
+        TypeDocument.BonLivraison => TypeModele.BonLivraison,
+        TypeDocument.Devis => TypeModele.Devis,
+        TypeDocument.Proforma => TypeModele.Proforma,
+        TypeDocument.Avoir => TypeModele.Avoir,
+        _ => null,
+    };
+
     public void Receive(ImprimerDocumentMessage message) => _ = ImprimerAsync(message.DocumentId, "Apercu");
 
     public void Receive(DocumentValideMessage message)
     {
         if (message.DepuisComptoir) _ = ImprimerAsync(message.DocumentId, null);
+    }
+
+    public void Receive(ImprimerReleveMessage message) => _ = ReleveAsync(message.Releve);
+
+    /// <summary>Document A4 d'un modèle, prêt pour l'aperçu ou l'imprimante (calibrage et papier pré-imprimé).</summary>
+    public FixedDocument Construire(ModeleContenu modele, DonneesImpression donnees, bool pourImprimante, CalibrationImprimante? calibration)
+    {
+        var pages = MiseEnPage.Composer(modele, donnees, new OptionsComposition(PourImprimante: pourImprimante));
+        return RenduModele.Document(pages, CheminImage, pourImprimante ? calibration : null);
     }
 
     private async Task ImprimerAsync(int documentId, string? mode)
@@ -47,18 +80,79 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
             var contexte = await ContexteAsync();
             mode ??= contexte.Modele.ApresVente;
             if (mode == "Rien") return;
-
-            var document = ImpressionDocuments.Document(detail, contexte, duplicata: detail.NombreImpressions > 0);
-            var page = ImpressionDocuments.TaillePage(document);
-            var imprimante = ImpressionDocuments.EstTicket(detail.Type) ? contexte.Modele.ImprimanteTicket : contexte.Modele.ImprimanteA4;
             var titre = $"{detail.TypeLibelle} {detail.Numero}";
-            if (mode == "Direct")
+
+            if (TypeModeleDe(detail.Type) is not { } type)
             {
-                if (ImpressionDocuments.Imprimer(document, titre, page, imprimante, demander: false))
-                    await _ventes.NoterImpressionAsync(documentId);
+                ImprimerTicket(detail, contexte, titre, mode);
                 return;
             }
-            ImpressionDocuments.Apercu(document, titre, page, imprimante, () => _ = _ventes.NoterImpressionAsync(documentId));
+
+            var donnees = DonneesImpression.Depuis(detail, contexte.Societe);
+            var calibration = (await _parametres.LireAsync<CalibrationImpression>(ClesParametres.CalibrationImpression)).Pour(contexte.Modele.ImprimanteA4);
+            var choix = await ChoixAsync(type, detail.ModeleVersionId);
+            if (mode == "Direct")
+            {
+                var modele = choix[0].Modele;
+                if (RenduModele.Imprimer(Construire(modele.Contenu, donnees, true, calibration), titre, contexte.Modele.ImprimanteA4, demander: false))
+                    await _ventes.NoterImpressionAsync(documentId, modele.VersionId);
+                return;
+            }
+            ApercuA4.Afficher(titre, choix, 0, (c, imprimante) => Construire(c.Modele.Contenu, donnees, imprimante, calibration), contexte.Modele.ImprimanteA4,
+                c => _ = _ventes.NoterImpressionAsync(documentId, c.Modele.VersionId),
+                donnees.Duplicata ? "Réimpression : DUPLICATA" : null);
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
+
+    private void ImprimerTicket(DocumentDetail detail, ContexteImpression contexte, string titre, string mode)
+    {
+        var document = ImpressionDocuments.Document(detail, contexte, duplicata: detail.NombreImpressions > 0);
+        var page = ImpressionDocuments.TaillePage(document);
+        if (mode == "Direct")
+        {
+            if (ImpressionDocuments.Imprimer(document, titre, page, contexte.Modele.ImprimanteTicket, demander: false))
+                _ = _ventes.NoterImpressionAsync(detail.Id);
+            return;
+        }
+        ImpressionDocuments.Apercu(document, titre, page, contexte.Modele.ImprimanteTicket, () => _ = _ventes.NoterImpressionAsync(detail.Id));
+    }
+
+    /// <summary>
+    /// Modèles proposés : d'abord celui gardé par le document (réimpression à l'identique), puis le modèle par défaut
+    /// et les autres modèles du type (« réimprimer avec le modèle actuel »).
+    /// </summary>
+    private async Task<List<ChoixApercu>> ChoixAsync(TypeModele type, int? versionGardee)
+    {
+        var choix = new List<ChoixApercu>();
+        if (versionGardee is { } v)
+        {
+            var origine = await _modeles.PourImpressionAsync(type, v);
+            if (origine.VersionId == v) choix.Add(new ChoixApercu($"Modèle de la première impression — {origine.Nom}", origine));
+        }
+        foreach (var m in await _modeles.ListerAsync(type))
+        {
+            var modele = await _modeles.PourImpressionAsync(type, modeleId: m.Id);
+            if (choix.Count > 0 && modele.VersionId == choix[0].Modele.VersionId) continue;
+            choix.Add(new ChoixApercu((choix.Count > 0 && m.ParDefaut ? "Modèle actuel — " : "") + m.Nom + (m.ParDefaut ? " (par défaut)" : ""), modele));
+        }
+        return choix;
+    }
+
+    private async Task ReleveAsync(Releve releve)
+    {
+        try
+        {
+            var contexte = await ContexteAsync();
+            var donnees = DonneesImpression.Depuis(releve, contexte.Societe, _horloge.GetUtcNow().UtcDateTime);
+            var calibration = (await _parametres.LireAsync<CalibrationImpression>(ClesParametres.CalibrationImpression)).Pour(contexte.Modele.ImprimanteA4);
+            var choix = await ChoixAsync(TypeModele.Releve, null);
+            ApercuA4.Afficher($"Relevé — {releve.ClientNom}", choix, 0, (c, imprimante) => Construire(c.Modele.Contenu, donnees, imprimante, calibration),
+                contexte.Modele.ImprimanteA4);
         }
         catch (Exception ex)
         {

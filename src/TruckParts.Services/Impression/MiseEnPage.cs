@@ -15,7 +15,7 @@ public readonly record struct ZoneMm(double X, double Y, double Largeur, double 
 public sealed record StyleTexte(
     string Police, double Taille, bool Gras, bool Italique, bool Souligne, string Couleur,
     AlignementTexte Alignement, AlignementVertical Vertical, bool DroiteAGauche,
-    bool UneSeuleLigne = false);
+    bool UneSeuleLigne = false, bool Ajuster = false);
 
 /// <summary>Ce que l'imprimante doit dessiner, en mm : un rendu (WPF, PDF) n'a qu'à suivre ces formes.</summary>
 public abstract record Forme(string? ElementId);
@@ -32,7 +32,8 @@ public sealed record FormeImage(ZoneMm Zone, string Fichier, bool ConserverPropo
 
 public sealed record FormeCode(ZoneMm Zone, string Valeur, bool Qr, string Couleur, string? ElementId) : Forme(ElementId);
 
-public sealed record PageComposee(int Numero, int Total, IReadOnlyList<Forme> Formes, string? FondDePage, double OpaciteFond, IReadOnlyList<string> Filigranes);
+public sealed record PageComposee(int Numero, int Total, IReadOnlyList<Forme> Formes, string? FondDePage, double OpaciteFond, IReadOnlyList<string> Filigranes,
+    string CouleurFiligrane = "#000000", double OpaciteFiligrane = 0.08, double TailleFiligrane = 90);
 
 /// <summary>Options de composition.</summary>
 /// <param name="PourImprimante">Vrai à l'impression : les éléments pré-imprimés et le fond sont omis en mode papier pré-imprimé.</param>
@@ -103,7 +104,7 @@ public static class MiseEnPage
             if (!string.IsNullOrWhiteSpace(page.Filigrane)) filigranes.Add(Variables.Remplacer(page.Filigrane, Valeur));
             if (donnees.Duplicata) filigranes.Add("DUPLICATA");
             var fond = preimprime || string.IsNullOrWhiteSpace(page.FondDePage) ? null : page.FondDePage;
-            pages.Add(new PageComposee(n, total, formes, fond, page.OpaciteFond, filigranes));
+            pages.Add(new PageComposee(n, total, formes, fond, page.OpaciteFond, filigranes, page.CouleurFiligrane, page.OpaciteFiligrane, page.TailleFiligrane));
         }
         return pages;
     }
@@ -223,7 +224,7 @@ public static class MiseEnPage
         Cadre(e, p, formes);
         var texte = Variables.Remplacer(e.Texte, valeur, e.MasquerLignesVides);
         if (texte.Length == 0) return;
-        formes.Add(new FormeTexte(Zone(e).Reduire(e.Marge), texte, Style(e, p), e.Rotation, e.Id));
+        formes.Add(new FormeTexte(Zone(e).Reduire(e.Marge), texte, Style(e, p) with { Ajuster = e.AjusterTaille }, e.Rotation, e.Id));
     }
 
     private static void Image(ElementModele e, Func<string, string?> valeur, List<Forme> formes)
@@ -299,12 +300,14 @@ public static class MiseEnPage
 
         var alterne = Vide(t.FondAlterne);
         var principal = 0;
+        var sousLignes = new List<(double Haut, double Bas)>();
         for (var i = tranche.Debut; i < tranche.Fin; i++)
         {
             var rang = rangs[i];
             if (rang.Consigne)
             {
                 var texte = Variables.Remplacer(t.TexteConsigne, c => rang.Ligne.Champs.TryGetValue(c, out var v) ? v : null, masquerLignesVides: false);
+                sousLignes.Add((y, y + t.HauteurLigne));
                 formes.Add(new FormeTexte(new ZoneMm(t.X + marge * 3, y, t.Largeur - 4 * marge, t.HauteurLigne), texte, styleSous, 0, t.Id));
             }
             else
@@ -339,8 +342,26 @@ public static class MiseEnPage
         {
             formes.Add(new FormeRectangle(new ZoneMm(t.X, haut, t.Largeur, bas - haut), null, traits, 0.3, 0, false, 1, t.Id));
             if (t.Bordures == BorduresTableau.Grille)
+            {
+                // Les séparations s'arrêtent aux lignes qui courent sur toute la largeur (consigne, report).
+                var finColonnes = tranche.AvecAReporter ? bas - t.HauteurLigne : bas;
+                var coupures = sousLignes.ToList();
+                if (tranche.AvecReport)
+                {
+                    var d = haut + Math.Max(t.HauteurEntete, 0);
+                    coupures.Insert(0, (d, d + t.HauteurLigne));
+                }
                 foreach (var (_, x, _) in colonnes.Skip(1))
-                    formes.Add(new FormeTrait(x, haut, x, tranche.AvecAReporter ? bas - t.HauteurLigne : bas, traits, 0.2, t.Id));
+                {
+                    var debut = haut;
+                    foreach (var (h, b) in coupures)
+                    {
+                        if (h > debut) formes.Add(new FormeTrait(x, debut, x, h, traits, 0.2, t.Id));
+                        debut = b;
+                    }
+                    if (finColonnes > debut) formes.Add(new FormeTrait(x, debut, x, finColonnes, traits, 0.2, t.Id));
+                }
+            }
         }
         return cumul;
     }

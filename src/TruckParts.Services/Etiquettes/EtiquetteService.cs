@@ -43,6 +43,19 @@ public static class CodesBarres
         if (ascii.Length == 0) throw new ArgumentException("Texte vide ou sans caractère imprimable.", nameof(texte));
         return new(ascii, Symbologie.Code128, new Code128Writer().encode(ascii));
     }
+
+    /// <summary>Code QR (modules noirs = vrai), sans marge : le dessin ajoute sa zone blanche.</summary>
+    public static bool[,] EncoderQr(string texte)
+    {
+        if (string.IsNullOrEmpty(texte)) throw new ArgumentException("Texte vide.", nameof(texte));
+        var matrice = new ZXing.QrCode.QRCodeWriter().encode(texte, BarcodeFormat.QR_CODE, 0, 0,
+            new Dictionary<EncodeHintType, object> { [EncodeHintType.MARGIN] = 0, [EncodeHintType.CHARACTER_SET] = "UTF-8" });
+        var modules = new bool[matrice.Width, matrice.Height];
+        for (var x = 0; x < matrice.Width; x++)
+            for (var y = 0; y < matrice.Height; y++)
+                modules[x, y] = matrice[x, y];
+        return modules;
+    }
 }
 
 public sealed class EtiquetteService(IDbContextFactory<TruckPartsDbContext> fabrique)
