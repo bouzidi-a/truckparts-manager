@@ -18,6 +18,126 @@
                 </DockPanel>
             </Border>
 
+            <!-- Chiffres du magasin -->
+            <DockPanel Margin="0,16,0,8" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Rapports" Margin="0,0,8,0" Command="{Binding OuvrirModuleCommand}" CommandParameter="rapports"
+                            Visibility="{Binding PeutVoirRapports, Converter={StaticResource SiVrai}}"/>
+                    <Button Content="Actualiser" Style="{StaticResource BoutonDiscret}" Command="{Binding ActualiserCommand}"/>
+                </StackPanel>
+                <TextBlock Text="Le magasin aujourd'hui" Style="{StaticResource SousTitre}" Margin="0" VerticalAlignment="Center"/>
+            </DockPanel>
+            <WrapPanel Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
+                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Aujourd'hui" Style="{StaticResource Secondaire}"/>
+                        <TextBlock FontSize="22" FontWeight="SemiBold">
+                            <Run Text="{Binding Chiffres.CaJour, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="DA" FontSize="13"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}">
+                            <Run Text="{Binding Chiffres.VentesJour, Mode=OneWay}"/>
+                            <Run Text="vente(s) · encaissé :"/>
+                            <Run Text="{Binding Chiffres.EncaissementsJour, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Ce mois-ci" Style="{StaticResource Secondaire}"/>
+                        <TextBlock FontSize="22" FontWeight="SemiBold">
+                            <Run Text="{Binding Chiffres.CaMois, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="DA" FontSize="13"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}">
+                            <Run Text="{Binding Chiffres.VentesMois, Mode=OneWay}"/>
+                            <Run Text="vente(s)"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}" Visibility="{Binding PeutVoirMarge, Converter={StaticResource SiVrai}}">
+                            <Run Text="Marge :"/>
+                            <Run Text="{Binding Chiffres.MargeMois, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="DA ("/><Run Text="{Binding Chiffres.MargeMoisPct, Mode=OneWay, Converter={StaticResource Nombre}}"/><Run Text=" %)"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Stock" Style="{StaticResource Secondaire}"/>
+                        <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource B.Danger}">
+                            <Run Text="{Binding Chiffres.Ruptures, Mode=OneWay}"/>
+                            <Run Text="en rupture" FontSize="13"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}">
+                            <Run Text="{Binding Chiffres.SousMinimum, Mode=OneWay}"/>
+                            <Run Text="sous le minimum"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}" Visibility="{Binding PeutVoirMarge, Converter={StaticResource SiVrai}}">
+                            <Run Text="Valeur :"/>
+                            <Run Text="{Binding Chiffres.ValeurStock, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="DA"/>
+                        </TextBlock>
+                        <Button Content="Réapprovisionner" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Left" Padding="0,4"
+                                Command="{Binding OuvrirModuleCommand}" CommandParameter="reapprovisionnement"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Clients et fournisseurs" Style="{StaticResource Secondaire}"/>
+                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                            <Run Text="On nous doit :"/>
+                            <Run Text="{Binding Chiffres.Creances, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        </TextBlock>
+                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                            <Run Text="On doit :"/>
+                            <Run Text="{Binding Chiffres.Dettes, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}">
+                            <Run Text="{Binding Chiffres.ClientsAuDelaPlafond, Mode=OneWay}"/>
+                            <Run Text="client(s) au-delà de leur plafond"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Chèques des 7 prochains jours" Style="{StaticResource Secondaire}"/>
+                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                            <Run Text="À encaisser :"/>
+                            <Run Text="{Binding Chiffres.ChequesClientsSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Secondaire}">
+                            <Run Text="{Binding Chiffres.NombreChequesClients, Mode=OneWay}"/>
+                            <Run Text="chèque(s) de clients"/>
+                        </TextBlock>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0">
+                            <Run Text="À payer :"/>
+                            <Run Text="{Binding Chiffres.ChequesFournisseursSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+            <Border Style="{StaticResource Carte}" HorizontalAlignment="Left" Margin="0,0,0,4" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
+                <StackPanel>
+                    <TextBlock Text="Chiffre d'affaires des 14 derniers jours" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Barres}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Width="56" ToolTip="{Binding Montant}">
+                                    <Grid Height="92">
+                                        <Border Width="30" Height="{Binding Hauteur}" VerticalAlignment="Bottom" CornerRadius="3,3,0,0" Background="{DynamicResource B.Accent}"/>
+                                    </Grid>
+                                    <TextBlock Text="{Binding Jour}" HorizontalAlignment="Center" FontSize="11" Style="{StaticResource Secondaire}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
             <WrapPanel Margin="0,16,0,0">
                 <Border Style="{StaticResource Carte}" Width="320" Margin="0,0,16,16">
                     <StackPanel>

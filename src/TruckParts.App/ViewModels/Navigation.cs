@@ -102,7 +102,8 @@ public static class CatalogueModules
         ]),
         ("Rapports", false,
         [
-            new("rapports", "Rapports", "", "6", "Ventes, marges, stock dormant, créances, valeur du stock."),
+            new("rapports", "Rapports", "", "6", "Ventes, marges, stock dormant, créances, valeur du stock.",
+                typeof(RapportsViewModel), Permissions.RapportsConsulter),
         ]),
         ("Paramètres", true,
         [

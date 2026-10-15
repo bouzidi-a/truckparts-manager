@@ -317,3 +317,46 @@ public partial class AchatEditeurView : UserControl
 
     private void Focaliser(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
 }
+
+/// <summary>Rapports : la grille prend les colonnes du rapport affiché ; la liste des rapports est groupée.</summary>
+public partial class RapportsView : UserControl
+{
+    private RapportsViewModel? _vm;
+
+    public RapportsView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (_vm is not null) _vm.ColonnesChangees -= Reconstruire;
+            _vm = DataContext as RapportsViewModel;
+            if (_vm is null) return;
+            _vm.ColonnesChangees += Reconstruire;
+            var vue = System.Windows.Data.CollectionViewSource.GetDefaultView(_vm.Catalogue);
+            vue.GroupDescriptions.Clear();
+            vue.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(TruckParts.Services.Rapports.RapportInfo.Groupe)));
+            ListeRapports.ItemsSource = vue;
+            Reconstruire(this, EventArgs.Empty);
+        };
+    }
+
+    private void Reconstruire(object? sender, EventArgs e)
+    {
+        Grille.Columns.Clear();
+        if (_vm?.Resultat is not { } r) return;
+        for (var i = 0; i < r.Colonnes.Count; i++)
+        {
+            var c = r.Colonnes[i];
+            var droite = c.Format is not (TruckParts.Services.Rapports.FormatValeur.Texte or TruckParts.Services.Rapports.FormatValeur.Date);
+            var style = new System.Windows.Style(typeof(TextBlock));
+            if (droite) style.Setters.Add(new System.Windows.Setter(TextBlock.TextAlignmentProperty, System.Windows.TextAlignment.Right));
+            Grille.Columns.Add(new DataGridTextColumn
+            {
+                Header = c.Titre,
+                Binding = new System.Windows.Data.Binding($"Valeurs[{i}]"),
+                Width = new DataGridLength(c.Largeur, DataGridLengthUnitType.Star),
+                ElementStyle = style,
+            });
+        }
+    }
+}
