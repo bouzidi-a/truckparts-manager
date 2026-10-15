@@ -360,3 +360,27 @@ public partial class RapportsView : UserControl
         }
     }
 }
+
+/// <summary>Inventaire au scanner : code → Entrée → quantité → Entrée → retour au code.</summary>
+public partial class InventairesView : UserControl
+{
+    private InventairesViewModel? _vm;
+
+    public InventairesView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (_vm is not null) _vm.Focus -= Focaliser;
+            _vm = DataContext as InventairesViewModel;
+            if (_vm is not null) _vm.Focus += Focaliser;
+        };
+    }
+
+    private void Focaliser(object? sender, bool quantite) => Dispatcher.BeginInvoke(() =>
+    {
+        var champ = quantite ? ChampQuantite : ChampCode;
+        champ.Focus();
+        champ.SelectAll();
+    }, System.Windows.Threading.DispatcherPriority.Input);
+}

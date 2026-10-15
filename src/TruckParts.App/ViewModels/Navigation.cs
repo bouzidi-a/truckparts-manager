@@ -80,7 +80,8 @@ public static class CatalogueModules
                 typeof(ReapprovisionnementViewModel), Permissions.AchatsGerer),
             new("bons-sortie", "Bons de sortie", "", "5", "Sorties de stock sans vente : casse, perte, usage interne, échantillon.",
                 typeof(BonsSortieViewModel), Permissions.StockSortie),
-            new("inventaire", "Inventaire", "", "6", "Comptage par allée avec scanner et ajustements."),
+            new("inventaire", "Inventaire", "", "6", "Comptage par allée avec scanner et ajustements.",
+                typeof(InventairesViewModel), Permissions.InventaireGerer),
         ]),
         ("Tiers", true,
         [

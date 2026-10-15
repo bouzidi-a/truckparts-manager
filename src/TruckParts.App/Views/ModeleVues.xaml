@@ -44,4 +44,5 @@
     <DataTemplate DataType="{x:Type vm:ReglementsFournisseursViewModel}"><v:ReglementsFournisseursView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReapprovisionnementViewModel}"><v:ReapprovisionnementView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:RapportsViewModel}"><v:RapportsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InventairesViewModel}"><v:InventairesView/></DataTemplate>
 </ResourceDictionary>

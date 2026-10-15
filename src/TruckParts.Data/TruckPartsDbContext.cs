@@ -49,6 +49,9 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<ReglementFournisseur> ReglementsFournisseurs => Set<ReglementFournisseur>();
     public DbSet<AffectationReglementFournisseur> AffectationsReglementsFournisseurs => Set<AffectationReglementFournisseur>();
 
+    public DbSet<Inventaire> Inventaires => Set<Inventaire>();
+    public DbSet<LigneInventaire> LignesInventaires => Set<LigneInventaire>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -68,6 +71,8 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<StatutAchat>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeFrais>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<RepartitionFrais>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<StatutInventaire>().HaveConversion<string>().HaveMaxLength(20);
+        configurationBuilder.Properties<PerimetreInventaire>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -129,6 +134,37 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerVentes(modelBuilder);
         ConfigurerModeles(modelBuilder);
         ConfigurerAchats(modelBuilder);
+        ConfigurerInventaires(modelBuilder);
+    }
+
+    private static void ConfigurerInventaires(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Inventaire>(e =>
+        {
+            e.ToTable("Inventaires");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => new { x.Statut, x.CreeLeUtc });
+            e.Property(x => x.Libelle).HasMaxLength(120);
+            e.Property(x => x.PerimetreValeur).HasMaxLength(40);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.Property(x => x.NomValidePar).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.InventaireId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LigneInventaire>(e =>
+        {
+            e.ToTable("LignesInventaires");
+            e.HasIndex(x => new { x.InventaireId, x.ArticleId }).IsUnique();
+            e.Property(x => x.Code).HasMaxLength(40);
+            e.Property(x => x.Designation).HasMaxLength(200);
+            e.Property(x => x.Emplacement).HasMaxLength(40);
+            e.Property(x => x.CompteePar).HasMaxLength(50);
+            e.Property(x => x.QuantiteTheorique).HasConversion<MilliemesConverter>();
+            e.Property(x => x.QuantiteComptee).HasConversion<MilliemesConverter>();
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerAchats(ModelBuilder modelBuilder)

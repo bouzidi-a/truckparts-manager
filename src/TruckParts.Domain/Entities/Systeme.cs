@@ -78,4 +78,6 @@ public static class AuditActions
     public const string CommandeCloturee = "Commande fournisseur clôturée";
     public const string ReglementFournisseur = "Règlement fournisseur";
     public const string BonSortie = "Bon de sortie";
+    public const string InventaireValide = "Inventaire validé";
+    public const string InventaireAnnule = "Inventaire annulé";
 }

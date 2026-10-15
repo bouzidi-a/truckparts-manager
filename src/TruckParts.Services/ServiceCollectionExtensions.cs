@@ -40,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AchatService>();
         services.AddSingleton<ReglementFournisseurService>();
         services.AddSingleton<RapportService>();
+        services.AddSingleton<InventaireService>();
         return services;
     }
 }

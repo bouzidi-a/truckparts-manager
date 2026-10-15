@@ -1058,6 +1058,65 @@ namespace TruckParts.Data.Migrations
                     b.ToTable("FraisApproche", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.Inventaire", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Libelle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NomUtilisateur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NomValidePar")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Perimetre")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PerimetreValeur")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Statut")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ValideLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("Statut", "CreeLeUtc");
+
+                    b.ToTable("Inventaires", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.JournalAudit", b =>
                 {
                     b.Property<long>("Id")
@@ -1257,6 +1316,64 @@ namespace TruckParts.Data.Migrations
                     b.HasIndex("DocumentId");
 
                     b.ToTable("LignesDocuments", (string)null);
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.LigneInventaire", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Ajoutee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ArticleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("CompteeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CompteePar")
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CoutUnitaire")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Emplacement")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("InventaireId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OrdreParcours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("QuantiteComptee")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("QuantiteTheorique")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("InventaireId", "ArticleId")
+                        .IsUnique();
+
+                    b.ToTable("LignesInventaires", (string)null);
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.MarqueFabricant", b =>
@@ -2133,6 +2250,21 @@ namespace TruckParts.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.LigneInventaire", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.Article", null)
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TruckParts.Domain.Entities.Inventaire", null)
+                        .WithMany("Lignes")
+                        .HasForeignKey("InventaireId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.ModeleVehicule", b =>
                 {
                     b.HasOne("TruckParts.Domain.Entities.MarqueVehicule", "MarqueVehicule")
@@ -2278,6 +2410,11 @@ namespace TruckParts.Data.Migrations
             modelBuilder.Entity("TruckParts.Domain.Entities.Famille", b =>
                 {
                     b.Navigation("SousFamilles");
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.Inventaire", b =>
+                {
+                    b.Navigation("Lignes");
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.MarqueVehicule", b =>

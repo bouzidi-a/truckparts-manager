@@ -31,6 +31,9 @@ public enum TypeRapport
     AchatsParFournisseur,
     EvolutionPrixAchat,
     ChiffreAffairesComptable,
+
+    /// <summary>Pas dans la liste des rapports : la fiche de comptage d'un inventaire, imprimée comme un rapport.</summary>
+    FicheInventaire,
 }
 
 public enum FormatValeur
