@@ -10,10 +10,10 @@
 
 param(
     [switch]$SansLancer,      # met à jour et compile, sans ouvrir l'application
-    [switch]$Diagnostic       # affiche seulement le test de connexion à GitHub
+    [switch]$Diagnostic,      # affiche seulement le test de connexion à GitHub
+    [string]$Branche = 'main-acavkg'   # branche à installer (ex. -Branche etape-5-achats pour essayer une étape)
 )
 
-$Branche = 'main-acavkg'
 $Depot = 'https://github.com/bouzidi-a/truckparts-manager.git'
 $Dossier = $PSScriptRoot
 $Projet = Join-Path $Dossier 'src\TruckParts.App\TruckParts.App.csproj'

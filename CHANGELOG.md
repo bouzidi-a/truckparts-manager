@@ -5,6 +5,7 @@
 - **One-click update** (`MettreAJour.cmd` + `MettreAJour.ps1`): gets the latest version from GitHub, or from a
   `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
+- `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main-acavkg`).
 
 ## 0.6.0 — Stage 5: Achats (2026-10-15)
 
