@@ -18,31 +18,31 @@ reference for all of them.
 | 1 | **Ticket de caisse** | Vente comptoir | 80 mm | `TK` | Yes (out) | No (paid at once) — Yes if à crédit | No | ✅ |
 | 2 | **Devis** | Avant-vente | A4 | `DV` | No | No | No | ✅ |
 | 3 | **Facture proforma** | Avant-vente | A4 | `PF` | No | No | No | ✅ |
-| 4 | **Bon de commande client** | Avant-vente | A4 | `BCC` | No (reserves) | No | No | Later |
+| 4 | **Bon de commande client** | Avant-vente | A4 | `BCC` | No (no reservation yet) | No | No | Stage 7 ✅ |
 | 5 | **Bon de livraison (BL)** chiffré / non chiffré | Livraison | A4 / A5 | `BL` | Yes (out) | Yes (debit) | No | ✅ |
 | 6 | **Facture** (standard) | Facturation | A4 | `FA` | Yes if direct, No if from BL | Yes (debit) | **Yes** | ✅ |
 | 7 | **Facture récapitulative** (groupe de BL) | Facturation | A4 | `FA` | No (BL already did) | No (BL already did) | **Yes** | ✅ |
-| 8 | **Facture d'acompte** | Facturation | A4 | `FAC` | No | Yes (credit when paid) | **Yes** | Later |
+| 8 | **Facture d'acompte** | Facturation | A4 | `FAC` | No | Yes (credit when paid) | **Yes** | Stage 7 ✅ |
 | 9 | **Facture d'avoir** (avoir) | Correction | A4 | `AV` | Yes (in) if goods return | Yes (credit) | **Yes** | ✅ |
-| 10 | **Facture rectificative** (remplacement) | Correction | A4 | `FA` | Same as original | Replaces original | **Yes** | Later |
+| 10 | **Facture rectificative** (remplacement) | Correction | A4 | `FA` | Same as original | Replaces original | **Yes** | Stage 7 ✅ |
 | 11 | **Bon de retour client** | Retours | A4 / 80 mm | `BRC` | Yes (in) | Via avoir | No | ✅ |
 | 12 | **Reçu de consigne** | Consignes | 80 mm / A5 | `CS` | No | Yes (deposit) | No | ✅ |
 | 13 | **Bon de retour consigne** | Consignes | 80 mm / A5 | `RCS` | Old part → zone Consignes | Yes (refund) | No | ✅ |
-| 14 | **Certificat / bon de garantie** | Après-vente | A5 | `GR` | No | No | No | Later |
+| 14 | **Certificat / bon de garantie** | Après-vente | A4 | `GR` | No | No | No | Stage 7 ✅ |
 | 15 | **Reçu de paiement** (bon de versement) | Trésorerie | 80 mm / A5 | `RG` | No | Yes (credit) | No | ✅ |
 | 16 | **Relevé de compte client** | Trésorerie | A4 | — | No | No (report) | No | ✅ |
-| 17 | **Lettre de relance** | Trésorerie | A4 | — | No | No | No | Later |
+| 17 | **Lettre de relance** | Trésorerie | A4 | — | No | No | No | Stage 7 ✅ |
 | 18 | **Rapport de clôture de caisse (Z)** | Trésorerie | 80 mm / A4 | `Z` | No | No | No | ✅ |
 | 19 | **Bon de commande fournisseur** | Achats | A4 | `BCF` | No (en commande) | No | No | ✅ |
 | 20 | **Bon de réception** | Achats | A4 | `BR` | Yes (in) | Yes (we owe) | No | ✅ |
 | 21 | **Bon de retour fournisseur** | Achats | A4 | `BRF` | Yes (out) | Yes (they owe) | No | ✅ |
-| 22 | **Bon de transfert** (entre dépôts) | Stock | A4 | `BT` | Yes (move) | No | No | Later |
+| 22 | **Bon de transfert** (entre dépôts) | Stock | A4 | `BT` | Yes (move) | No | No | Stage 7 ✅ |
 | 23 | **Bon de sortie** (casse, usage interne) | Stock | A4 | `BS` | Yes (out) | No | No | ✅ |
 | 24 | **Bon de préparation** (picking list) | Stock | A4 / 80 mm | — | No | No | No | ✅ |
 | 25 | **Fiche d'inventaire** (feuille de comptage) | Stock | A4 | `INV` | On validation | No | No | ✅ |
 | 26 | **Étiquettes** (article / emplacement) | Stock | Label 50×25 / 100×50 | — | No | No | No | ✅ |
 
-**v1 = 19 documents.** The 7 "Later" documents are designed now but built in Stage 7.
+**v1 = 19 documents.** The "Later" documents were built in Stage 7 (v0.8.0); the facture export / en devise is still later.
 
 The **Facture** also has 4 **variants** (§3.5b): facture sur ticket, **facture exonérée de TVA**,
 facture avec droit de timbre, facture export. The printed layouts are in §7.
@@ -153,17 +153,22 @@ of the client or the payment. The app picks the variant automatically.
   client's non-invoiced BL → one facture listing them (grouped by BL number and date, or merged).
 - It's a normal legal invoice (same `FA` numbering); it only references BLs.
 
-### 3.7 Facture d'acompte `FAC` *(later)*
+### 3.7 Facture d'acompte `FAC` *(Stage 7)*
 - When a client pays an advance (e.g., an ordered gearbox). The final facture deducts it.
+- Built: created from a BCC, devis or proforma (« Acompte »), paid at once (it counts in the cash register like a
+  payment). The BL or facture made from that order deducts every unused deposit once; an unused deposit can be refunded
+  with an avoir.
 
 ### 3.8 Facture d'avoir `AV`
 - Cancels all or part of a facture: return of goods, price error after payment, commercial gesture.
 - Always linked to the original facture.
 - The credit can be **refunded** (cash) or **kept as a credit** on the client account.
 
-### 3.9 Facture rectificative `FA` *(later)*
+### 3.9 Facture rectificative `FA` *(Stage 7)*
 - Replaces an invoice that has an error **and no payment yet** (like Dolibarr's "replacement invoice").
   The original becomes "abandonnée". After payment → use an avoir instead.
+- Built: only for a direct facture (not a récapitulative) without payment, avoir or consigne. The new facture takes a
+  new FA number; the original is cancelled, its stock comes back, and both carry « annule et remplace » notes.
 
 ### 3.10 Bon de retour client `BRC`
 - Records what came back, why (erreur de référence, défectueux, non monté…), and where it goes:
@@ -176,8 +181,10 @@ of the client or the payment. The app picks the variant automatically.
 - When the old part comes back: inspection result (bon / incomplet / refusé), refunded amount,
   and the old part goes to the **Consignes** zone, waiting to be sent to the supplier.
 
-### 3.12 Certificat de garantie `GR` *(later)*
+### 3.12 Certificat de garantie `GR` *(Stage 7)*
 - For expensive parts: article, serial number (if any), date, warranty months, conditions.
+- Built on A4 (the store prints everything on A4): one per piece sold, months from the article fiche by default,
+  conditions from the settings (kept on the certificate), searchable by serial number.
 
 ### 3.13 Reçu de paiement `RG`
 - Every payment received from a client: amount, mode (espèces, chèque n°/banque/échéance,
@@ -187,8 +194,10 @@ of the client or the payment. The app picks the variant automatically.
 - Statement for a period: opening balance, every document and payment, closing balance,
   aging (0–30 / 31–60 / 61–90 / >90 days).
 
-### 3.15 Lettre de relance *(later)*
+### 3.15 Lettre de relance *(Stage 7)*
 - Payment reminder for overdue amounts, 3 levels (amicale, ferme, mise en demeure).
+- Built: overdue = due date passed (or N days after the document when it has none); the next level is proposed after
+  N days since the last reminder; texts and delays in the settings; every letter is kept (history, reprint).
 
 ### 3.16 Rapport de clôture de caisse `Z`
 - Opening float, sales by payment mode, cash in/out, expenses, expected cash, counted cash,
@@ -205,9 +214,13 @@ of the client or the payment. The app picks the variant automatically.
 ### 3.19 Bon de retour fournisseur `BRF`
 - Defective/warranty parts or consignes (old cores) sent back to the supplier.
 
-### 3.20 Bon de transfert `BT` *(later)*
+### 3.20 Bon de transfert `BT` *(Stage 7)*
 - Moves stock between two **dépôts** (e.g., store → second store or warehouse). Both
   sides sign. (The Algerian décret 05-468 names "bon de transfert" as a regulated document.)
+- Built: needs the detailed location mode (quantity per location, so per depot). Each line goes from a location of the
+  departure depot to one of the arrival depot (default: where the part already is there, otherwise the depot's
+  reception `CODE-REC`). Location codes are unique across depots. Sales still take stock from the main location
+  first, whatever its depot.
 
 ### 3.21 Bon de sortie `BS`
 - Stock out with no sale: casse, perte, usage interne (store's own truck), échantillon.

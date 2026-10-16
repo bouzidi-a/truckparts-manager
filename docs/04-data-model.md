@@ -70,7 +70,7 @@ cout_unitaire, emplacement, ligne_commande →, mouvemente_stock), **FraisApproc
 
 **Zone**: depot →, code*, nom, type (`RAYONNAGE` | `COMPTOIR` | `SOL` | `EXTERIEUR` | `RESERVE` | `RECEPTION` | `QUARANTAINE` | `CONSIGNES`), vendable (bool)
 
-**Emplacement**: depot →, zone →, code* (unique per depot, e.g. `A-03-2-05`), allee, travee, niveau, casier, ordre_parcours, poids_max, actif, notes
+**Emplacement**: depot →, zone →, code* (unique across all depots since Stage 7, e.g. `A-03-2-05`), allee, travee, niveau, casier, ordre_parcours, poids_max, actif, notes
 
 **StockEmplacement**: article →, emplacement →, quantite
 
@@ -91,6 +91,14 @@ cout_unitaire, emplacement, ligne_commande →, mouvemente_stock), **FraisApproc
 **SessionCaisse**: utilisateur, ouverture (date, fond), cloture (date, compté, attendu, écart)
 
 **Depense**: date, categorie, montant, mode, note
+
+**BonTransfert** (Stage 7, `BT`): numero, date, depot_source →, depot_destination → (names kept), transporteur, note, utilisateur, impressions, modele_version; **LigneTransfert**: article →, code, designation, quantite, emplacement_source, emplacement_destination (codes kept), cout_unitaire (PMP)
+
+**CertificatGarantie** (Stage 7, `GR`): numero, document →, ligne →, article →, client →, numero_serie, date_debut, mois, date_fin, conditions (copied), impressions, modele_version
+
+**RelanceClient** (Stage 7): client →, niveau (1–3), date, montant_echu, documents (numbers), utilisateur, modele_version
+
+**Document** gets `total_acomptes` (deposits deducted) and the FAC / BCC types; a facture d'acompte points to the final document through `facture`.
 
 ## System
 

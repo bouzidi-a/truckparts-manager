@@ -7,6 +7,35 @@
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main-acavkg`).
 
+## 0.8.0 — Stage 7: later documents (2026-10-16)
+
+- **Bon de commande client** (BCC): from a quote or proforma, or typed at the counter; turned into a BL or an invoice.
+  No stock is reserved in this version (the order is a document only).
+- **Facture d'acompte** (FAC): advance paid on an order (cash or other mode, counted in the cash register); the final
+  BL or invoice deducts the unused deposits once (« Acomptes déduits » on the print). An unused deposit can be refunded
+  with an avoir; an order with an unrefunded deposit cannot be cancelled.
+- **Facture rectificative**: replaces a direct invoice that has an error and **no payment, avoir or consigne yet**. The
+  original is cancelled (its stock comes back), both carry a note « annule et remplace » and the change is audited.
+  After a payment, use an avoir.
+- **Certificat de garantie** (GR): « Garantie » button on a sold line (ticket, BL, invoice): serial number (optional),
+  months taken from the article (or typed), end date, conditions from the settings; one certificate per piece sold, a
+  serial number only once per article. New **Garanties** screen: search by serial number, client, article or document,
+  « en cours / terminée », reprint, edit the default conditions. Printed on A4 (letter layout).
+- **Lettres de relance**: new **Relances** screen (Trésorerie): clients with overdue documents (due date passed, or N
+  days without due date), oldest delay, last reminder, **proposed level** (1 rappel amical → 2 relance ferme → 3 mise en
+  demeure, after N days between reminders). The letter lists the overdue documents and the total due; each letter is
+  kept in the history (reprint) and audited. Texts, objects and delays are editable (variables {relance.montant},
+  {relance.date_limite}, {relance.delai}).
+- **Bon de transfert** (BT) between depots: new **Transferts entre dépôts** screen (right « inventaire.gerer »): from
+  depot → to depot, parts searched in what is stored in the departure depot, quantity and optional destination
+  location (default: where the part already is in the arrival depot, otherwise its reception). Total stock does not
+  change; one « Transfert » movement per line. Printed with « Pris en / Rangé en » and two signature boxes (sent by /
+  received by). Needs the **detailed location mode** (stock per depot). Tab **Dépôts**: create a second store or a
+  warehouse (it gets a rayonnage zone and a reception « CODE-REC »).
+- Location codes are now unique across all depots (a code always points to one place).
+- Starter templates for all new documents in Modèles de documents (Classique, Moderne, Compact).
+- 220 automated tests (13 new).
+
 ## 0.7.0 — Stage 6: Rapports, Inventaire & Tableau de bord (2026-10-15)
 
 - **Tableau de bord** (home): today's turnover, number of sales and cash received; this month's turnover and margin;
