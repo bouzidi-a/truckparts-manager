@@ -92,7 +92,7 @@ under 30 minutes, prints it on A4, and it matches.
 **Done when**: owner gets month-end figures (CA, marge, créances, valeur stock) without Excel.
 
 ## Stage 7 — Go-live & extensions (ongoing)
-- ✅ Go-live kit — done 2026-10-16 (v0.10.0): Système › Mise en service (checklist, data checks with duplicate merge,
+- ✅ Go-live kit — done 2026-10-16 (v0.10.0): Paramètres › Mise en service (checklist, data checks with duplicate merge,
   opening figures) and the switching and training plan in [14-mise-en-service.md](14-mise-en-service.md).
   **Owner check**: import the real data, reach zero « À corriger », compare the opening figures with the old system,
   then follow the list to the switch day.

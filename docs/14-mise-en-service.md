@@ -1,7 +1,7 @@
 # 14 — Going live in the store (Stage 7)
 
 How to move the store from the old system (software, notebooks, Excel) to TruckParts Manager, and how to train the
-team. In the app: **Système › Mise en service** (Gérant). It has three tabs:
+team. In the app: **Paramètres › Mise en service** (Gérant). It has three tabs:
 
 | Tab | What it is for |
 |-----|----------------|
@@ -82,4 +82,4 @@ If something goes wrong on day D, keep selling on paper (numbered pages), then t
 ## Going back
 
 Nothing is lost by trying: every action is in the audit log, and a backup taken before training or before day D can
-be restored (Système › Sauvegarde). The old system stays available read-only until D + 7.
+be restored (Paramètres › Sauvegarde). The old system stays available read-only until D + 7.

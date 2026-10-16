@@ -18,19 +18,25 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTe
                                 Paragraph, Spacer, Table, TableStyle)
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "0.4.0"
-ETAPES = "Étapes 0 à 4 / Stages 0 to 4"
+VERSION = "0.10.0"
+ETAPES = "Étapes 0 à 7 / Stages 0 to 7"
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog.pdf")
 
 # ---------------------------------------------------------------- polices et couleurs
-POLICES = "/usr/share/fonts/truetype/liberation"
-pdfmetrics.registerFont(TTFont("Corps", f"{POLICES}/LiberationSans-Regular.ttf"))
-pdfmetrics.registerFont(TTFont("Corps-Gras", f"{POLICES}/LiberationSans-Bold.ttf"))
-pdfmetrics.registerFont(TTFont("Corps-Italique", f"{POLICES}/LiberationSans-Italic.ttf"))
-pdfmetrics.registerFont(TTFont("Corps-GrasItalique", f"{POLICES}/LiberationSans-BoldItalic.ttf"))
+# Liberation et DejaVu sous Linux ; Arial, Georgia et Segoe UI Symbol sous Windows (mêmes métriques qu'Arial).
+if os.name == "nt":
+    _W = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts")
+    _POLICES = {"Corps": "arial.ttf", "Corps-Gras": "arialbd.ttf", "Corps-Italique": "ariali.ttf", "Corps-GrasItalique": "arialbi.ttf",
+                "Titre": "georgiab.ttf", "Symbole": "seguisym.ttf"}
+    _POLICES = {nom: os.path.join(_W, f) for nom, f in _POLICES.items()}
+else:
+    _L = "/usr/share/fonts/truetype/liberation"
+    _POLICES = {"Corps": f"{_L}/LiberationSans-Regular.ttf", "Corps-Gras": f"{_L}/LiberationSans-Bold.ttf",
+                "Corps-Italique": f"{_L}/LiberationSans-Italic.ttf", "Corps-GrasItalique": f"{_L}/LiberationSans-BoldItalic.ttf",
+                "Titre": f"{_L}/../dejavu/DejaVuSerif-Bold.ttf", "Symbole": f"{_L}/../dejavu/DejaVuSans-Bold.ttf"}
+for _nom, _chemin in _POLICES.items():
+    pdfmetrics.registerFont(TTFont(_nom, _chemin))
 pdfmetrics.registerFontFamily("Corps", normal="Corps", bold="Corps-Gras", italic="Corps-Italique", boldItalic="Corps-GrasItalique")
-pdfmetrics.registerFont(TTFont("Titre", f"{POLICES}/../dejavu/DejaVuSerif-Bold.ttf"))
-pdfmetrics.registerFont(TTFont("Symbole", f"{POLICES}/../dejavu/DejaVuSans-Bold.ttf"))
 
 BLEU = colors.HexColor("#185FA5")
 BLEU_FONCE = colors.HexColor("#0C447C")
@@ -131,7 +137,7 @@ histoire = []
 
 
 def p(texte, style="corps"):
-    # La coche ✓ n'existe pas dans Liberation Sans : on la prend dans DejaVu.
+    # La coche ✓ n'existe pas dans Liberation Sans ni Arial : on la prend dans DejaVu (Linux) ou Segoe UI Symbol (Windows).
     return Paragraph(texte.replace("✓", "<font name='Symbole' color='#3B6D11'>✓</font>"), S[style])
 
 
@@ -218,11 +224,11 @@ deux_colonnes(
     "<b>TruckParts Manager</b> est le logiciel de gestion d'un magasin de pièces de rechange pour camions européens "
     "(Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco) et pour les pièces des grands fabricants "
     "(ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi…). Il fonctionne sur un PC Windows, sans internet : "
-    "toutes les données restent dans le magasin.",
+    "toutes les données restent dans le magasin. Plusieurs PC du magasin peuvent travailler ensemble sur le réseau local.",
     "<b>TruckParts Manager</b> is the management software of a spare-parts store for European trucks "
     "(Renault Trucks, Volvo, MAN, Mercedes-Benz, DAF, Scania, Iveco) and for parts from the big makers "
     "(ZF, Knorr-Bremse, WABCO, Bosch, Sachs, Mann-Filter, Febi…). It runs on a Windows PC, without internet: "
-    "all data stays in the store.")
+    "all data stays in the store. Several PCs of the store can work together over the local network.")
 deux_colonnes(
     "Le magasin est en <b>Algérie</b> et <b>ne facture pas la TVA</b> : les prix sont des prix finaux en dinars (DA), "
     "les factures montrent le Total et le Net à payer, et portent les identifiants légaux (RC, NIF, NIS, AI). "
@@ -245,7 +251,10 @@ tableau(["Étape / Stage", "Contenu", "Content", "État / Status"], [
     ["2", "Articles, stock, emplacements, recherche, étiquettes, import Excel", "Articles, stock, locations, search, labels, Excel import", "Terminée / Done"],
     ["3", "Clients, fournisseurs, tarifs, soldes initiaux, import Excel", "Customers, suppliers, price levels, opening balances, Excel import", "Terminée / Done"],
     ["4", "Vente en comptoir, documents de vente, règlements, caisse, impression", "Counter sale, sales documents, payments, cash register, printing", "Terminée / Done"],
-    ["4b → 7", "Éditeur de factures complet, achats, rapports, inventaire, mise en service", "Full invoice editor, purchases, reports, inventory, go-live", "À venir / Coming"],
+    ["4b", "Éditeur de factures complet (A4)", "Full invoice editor (A4)", "Terminée / Done"],
+    ["5", "Achats : commandes, réceptions, factures, retours, règlements fournisseurs, réapprovisionnement", "Purchases: orders, receptions, invoices, returns, supplier payments, reordering", "Terminée / Done"],
+    ["6", "Rapports, tableau de bord, inventaire, plan du magasin, emplacements détaillés", "Reports, dashboard, stock counts, store map, detailed locations", "Terminée / Done"],
+    ["7", "Documents « plus tard », plusieurs postes en réseau, mise en service", "“Later” documents, several networked PCs, go-live", "Terminée / Done"],
 ], [0.12, 0.36, 0.34, 0.18])
 
 # ---------------------------------------------------------------- 2. Premiers pas
@@ -277,10 +286,15 @@ fonction("Fenêtre principale", "Main window", "Après la connexion / After logi
          "logout. At the bottom: the status bar (workstation, last backup, version). A module not built yet shows what it "
          "will do and in which stage.")
 fonction("Tableau de bord", "Dashboard", "Menu › Tableau de bord (toujours ouvert / always open)",
-         "Message d'accueil, nom du magasin, avertissement si des informations obligatoires des factures manquent "
-         "(RC, NIF…), date de la dernière sauvegarde et avancement des étapes du projet.",
-         "Welcome message, store name, warning if mandatory invoice information is missing (RC, NIF…), date of the "
-         "last backup and progress of the project stages.")
+         "Les chiffres du jour (chiffre d'affaires, nombre de ventes, encaissé) et du mois (chiffre d'affaires, marge), les "
+         "articles en rupture et sous leur minimum, la valeur du stock, ce que doivent les clients et ce que le magasin doit, "
+         "les clients au-dessus de leur plafond, les chèques à encaisser et à payer dans les 7 jours, un graphique des 14 "
+         "derniers jours. La marge et la valeur du stock seulement avec le droit « voir les prix d'achat ». Un avertissement "
+         "s'affiche si des informations obligatoires des factures manquent (RC, NIF…).",
+         "Today's figures (turnover, number of sales, cash received) and this month's (turnover, margin), articles out of "
+         "stock and under their minimum, stock value, what customers owe and what the store owes, customers over their credit "
+         "limit, cheques to cash and to pay in the next 7 days, a chart of the last 14 days. Margin and stock value only with "
+         "the “see purchase prices” right. A warning shows if mandatory invoice information is missing (RC, NIF…).")
 fonction("Thème clair / sombre", "Light / dark theme", "Barre du haut / Top bar",
          "Un clic change les couleurs de toute l'application. Le choix est gardé pour ce poste.",
          "One click changes the colours of the whole application. The choice is kept for this workstation.")
@@ -386,6 +400,45 @@ fonction("Import Excel des articles", "Excel import of articles", "Menu › Arti
          "(usual names are recognised: “Réf. OE”, “Prix vente”, “Qté”, “Rayon”…). Line-by-line <b>preview</b> with errors, "
          "then import. Unknown families, brands and locations are created; stock comes in as “opening stock”; known "
          "articles can be updated. “Import articles” right.")
+
+fonction("Inventaire", "Stock count", "Menu › Articles &amp; Stock › Inventaire",
+         "Compter tout le magasin, une zone, une <b>allée</b> (comptage tournant : les allées sont classées par date du dernier "
+         "comptage) ou une famille. <b>Fiche de comptage</b> dans l'ordre de passage, à l'aveugle ou avec le stock de "
+         "l'application. Au <b>scanner</b> : code ou référence → Entrée → quantité → Entrée ; un second comptage s'ajoute, une "
+         "pièce trouvée mais non prévue est ajoutée. Les écarts et leur valeur se voient en direct ; la validation transforme "
+         "les écarts en mouvements « Inventaire » (option : mettre à zéro ce qui n'a pas été trouvé). Les ventes faites "
+         "pendant le comptage ne sont pas perdues. Droit « faire les inventaires ».",
+         "Count the whole store, a zone, an <b>aisle</b> (cycle counting: aisles are listed by last count date) or a family. "
+         "<b>Count sheet</b> in walking order, blind or with the app's stock. With a <b>scanner</b>: code or reference → Enter → "
+         "quantity → Enter; a second count adds up, a part found but not expected is added. Differences and their value show "
+         "live; validation turns differences into “Inventaire” movements (option: set what was not found to zero). Sales made "
+         "during the count are not lost. “Stock counts” right.")
+fonction("Plan et rangement", "Store map and put-away", "Menu › Articles &amp; Stock › Plan et rangement",
+         "<b>Plan du magasin</b> (allées × travées, vides, occupées, trop lourdes) et « où est cette pièce ? ». <b>Mode "
+         "détaillé</b> (option du gérant) : quantité par emplacement ; une vente prend d'abord à l'emplacement principal puis "
+         "aux autres dans l'ordre de passage ; une réception range là où la ligne le dit ; <b>transferts</b> d'un emplacement "
+         "à l'autre. <b>Contrôles</b> : en stock sans emplacement, emplacements vides, même pièce à plusieurs endroits, pièces "
+         "restées trop longtemps en réception ou en quarantaine. <b>Suggestions</b> ABC sur 12 mois : ce qui se vend souvent "
+         "près du comptoir, le lourd en bas.",
+         "<b>Store map</b> (aisles × bays, empty, used, too heavy) and “where is this part?”. <b>Detailed mode</b> (manager's "
+         "option): quantity per location; a sale takes from the main location first, then the others in walking order; a "
+         "reception puts parts where the line says; <b>transfers</b> from one location to another. <b>Checks</b>: in stock "
+         "without a location, empty locations, the same part in several places, parts left too long in reception or "
+         "quarantine. ABC <b>suggestions</b> over 12 months: fast movers near the counter, heavy parts low.")
+fonction("Bon de préparation", "Picking list", "Ticket, BL ou facture › Bon de préparation",
+         "Les lignes d'un document dans l'ordre de passage dans le magasin, avec l'emplacement de chaque pièce : on prend tout "
+         "en un seul tour.",
+         "The lines of a document in walking order through the store, with the location of each part: everything is picked "
+         "in one round.")
+fonction("Transferts entre dépôts", "Transfers between depots", "Menu › Articles &amp; Stock › Transferts entre dépôts",
+         "Pour un deuxième magasin ou un entrepôt. <b>Bon de transfert</b> (BT) : dépôt de départ → dépôt d'arrivée, pièces "
+         "choisies dans ce qui est rangé au départ, quantité et emplacement d'arrivée (facultatif). Le stock total ne change "
+         "pas ; le bon s'imprime avec « Pris en / Rangé en » et deux signatures (expédié par, reçu par). Onglet <b>Dépôts</b> "
+         "pour créer un dépôt (avec sa réception « CODE-REC »). Demande le mode détaillé.",
+         "For a second store or a warehouse. <b>Transfer slip</b> (BT): from depot → to depot, parts chosen from what is stored "
+         "at departure, quantity and arrival location (optional). Total stock does not change; the slip prints with “Taken "
+         "from / Put in” and two signatures (sent by, received by). <b>Depots</b> tab to create a depot (with its reception "
+         "“CODE-REC”). Needs the detailed mode.")
 
 # ---------------------------------------------------------------- 4. Clients et fournisseurs
 chapitre(4, "Clients et fournisseurs", "Customers and suppliers")
@@ -519,8 +572,84 @@ fonction("Consignes", "Core deposits", "Menu › Ventes › Consignes",
          "lost), as a customer credit or in cash; a numbered “deposit return” is created and the part goes to the Cores "
          "zone (CON).")
 
-# ---------------------------------------------------------------- 6. Trésorerie
-chapitre(6, "Trésorerie", "Cash and payments")
+fonction("Bon de commande client", "Customer order", "Menu › Ventes › Commandes clients — ou devis / proforma › Commande",
+         "Pour une pièce commandée (boîte de vitesses…) : créée depuis un devis ou une proforma, ou tapée au comptoir, puis "
+         "transformée en BL ou en facture. Elle ne réserve pas encore le stock.",
+         "For an ordered part (gearbox…): made from a quote or a proforma, or typed at the counter, then turned into a delivery "
+         "note or an invoice. It does not reserve stock yet.")
+fonction("Facture d'acompte", "Deposit invoice", "Commande, devis ou proforma › Acompte",
+         "Le client paie une avance (espèces ou autre mode, comptée dans la caisse) : facture d'acompte FAC. Le BL ou la facture "
+         "faits depuis la commande <b>déduisent</b> les acomptes une seule fois (« Acomptes déduits » à l'impression). Un acompte "
+         "non utilisé se rembourse par un avoir ; une commande avec un acompte non remboursé ne peut pas être annulée.",
+         "The customer pays an advance (cash or another mode, counted in the register): deposit invoice FAC. The delivery note or "
+         "invoice made from the order <b>deducts</b> the deposits once (“Acomptes déduits” on the print). An unused deposit is "
+         "refunded with a credit note; an order with an unrefunded deposit cannot be cancelled.")
+fonction("Facture rectificative", "Corrective invoice", "Facture › Rectifier",
+         "Remplace une facture directe qui a une erreur et <b>aucun paiement, avoir ni consigne</b> : la nouvelle facture prend "
+         "un nouveau numéro, l'ancienne est annulée (son stock revient), toutes deux portent « annule et remplace ». Après un "
+         "paiement, faire un avoir.",
+         "Replaces a direct invoice that has an error and <b>no payment, credit note or deposit</b>: the new invoice takes a new "
+         "number, the old one is cancelled (its stock comes back), both say “cancels and replaces”. After a payment, make a "
+         "credit note.")
+fonction("Certificat de garantie", "Warranty certificate", "Ticket, BL ou facture › ligne vendue › Garantie ; Menu › Ventes › Garanties",
+         "Pour une pièce chère : numéro de série (facultatif), durée en mois reprise de la fiche article (ou tapée), date de fin, "
+         "conditions des réglages. Un certificat par pièce vendue, un numéro de série une seule fois par article. L'écran "
+         "<b>Garanties</b> retrouve un certificat par numéro de série, client, article ou document (« en cours » ou "
+         "« terminée ») et le réimprime ; les conditions imprimées se modifient là.",
+         "For an expensive part: serial number (optional), months taken from the article card (or typed), end date, terms from "
+         "the settings. One certificate per piece sold, a serial number only once per article. The <b>Garanties</b> screen finds a "
+         "certificate by serial number, customer, article or document (“running” or “ended”) and reprints it; the printed terms "
+         "are edited there.")
+
+# ---------------------------------------------------------------- 6. Achats (étape 5)
+chapitre(6, "Achats", "Purchases")
+fonction("Commandes fournisseurs", "Supplier orders", "Menu › Achats › Commandes fournisseurs",
+         "Bon de commande BCF : fournisseur, lignes avec <b>la référence du fournisseur</b> et le dernier prix (en DA ou dans "
+         "sa devise), date de livraison prévue, brouillon puis validation. État : en attente, reçue en partie, reçue, "
+         "clôturée. Imprimé en A4 avec son propre modèle.",
+         "Purchase order BCF: supplier, lines with <b>the supplier's reference</b> and last price (in DA or in their currency), "
+         "expected delivery date, draft then validation. State: waiting, partly received, received, closed. Printed on A4 with "
+         "its own template.")
+fonction("Réceptions", "Receptions", "Menu › Achats › Réceptions",
+         "Bon de réception BR depuis une commande (seulement ce qui reste attendu, <b>livraisons partielles</b>) ou sans "
+         "commande ; la recherche trouve aussi une pièce par la référence du fournisseur. Devise et <b>taux de change</b> pour "
+         "l'import, <b>frais d'approche</b> (transport, douane, transitaire, banque…) répartis par valeur, poids ou quantité. "
+         "À la validation : le stock entre au <b>coût de revient</b> (le PMP est recalculé), dernier prix et référence mis à "
+         "jour, emplacement donné à une pièce qui n'en a pas, et le magasin doit le montant. <b>Étiquettes</b> des pièces reçues "
+         "et bon imprimé avec « Ranger en ».",
+         "Reception BR from an order (only what is still expected, <b>partial deliveries</b>) or without order; the search also "
+         "finds a part by the supplier's reference. Currency and <b>exchange rate</b> for imports, <b>landed costs</b> "
+         "(transport, customs, forwarder, bank…) spread by value, weight or quantity. On validation: stock comes in at "
+         "<b>landed cost</b> (WAC recalculated), last price and reference updated, a location given to a part that has none, and "
+         "the store owes the amount. <b>Labels</b> of the received parts and printed note with “Put in”.")
+fonction("Factures et retours fournisseurs", "Supplier invoices and returns", "Menu › Achats › Factures fournisseurs, Retours fournisseurs",
+         "Facture FF : cocher les réceptions d'un fournisseur (sans double stock ni double dette), avec l'<b>écart</b> par "
+         "rapport au montant écrit sur sa facture ; ou facture directe sans réception. Retour BRF : pièces défectueuses, "
+         "garantie, erreur de livraison (le stock sort) et anciennes pièces / consignes renvoyées ; le fournisseur doit le "
+         "montant.",
+         "Invoice FF: tick the receptions of a supplier (no double stock or debt), with the <b>difference</b> from the amount "
+         "written on their invoice; or a direct invoice without reception. Return BRF: defective parts, warranty, delivery "
+         "errors (stock goes out) and old parts / cores sent back; the supplier owes the amount.")
+fonction("Règlements fournisseurs", "Supplier payments", "Menu › Trésorerie › Règlements fournisseurs",
+         "Ce que le magasin doit à chaque fournisseur ; payer une ou plusieurs réceptions (partiel possible, les plus anciennes "
+         "d'abord), <b>chèques avec échéance</b> et liste des chèques à venir, remboursement d'un retour. Les espèces payées "
+         "sortent de la caisse ouverte et figurent sur le rapport Z. Droit « payer les fournisseurs ».",
+         "What the store owes each supplier; pay one or several receptions (partial allowed, oldest first), <b>cheques with due "
+         "date</b> and list of cheques coming due, refund of a return. Cash paid leaves the open register and shows on the Z "
+         "report. “Pay suppliers” right.")
+fonction("Bons de sortie", "Stock exits", "Menu › Achats › Bons de sortie",
+         "Sortie de stock sans vente : casse, perte, usage interne (camion du magasin), échantillon. Motif obligatoire, valorisé "
+         "au PMP, tracé. Droit « faire des bons de sortie ».",
+         "Stock out without a sale: breakage, loss, internal use (the store's truck), sample. Reason required, valued at WAC, "
+         "logged. “Stock exits” right.")
+fonction("Réapprovisionnement", "Reordering", "Menu › Achats › Réapprovisionnement",
+         "Les articles sous leur minimum (ce qui est déjà commandé est déduit), quantité jusqu'au maximum, fournisseur préféré "
+         "avec sa référence et son dernier prix → <b>un bon de commande brouillon par fournisseur</b>.",
+         "Articles under their minimum (what is already ordered is deducted), quantity up to the maximum, preferred supplier "
+         "with their reference and last price → <b>one draft order per supplier</b>.")
+
+# ---------------------------------------------------------------- 7. Trésorerie
+chapitre(7, "Trésorerie", "Cash and payments")
 fonction("Règlements clients", "Customer payments", "Menu › Trésorerie › Règlements",
          "Choisir le client (nom, téléphone…) : ses <b>documents non payés</b> s'affichent. Cocher ceux qu'il paie et ajuster "
          "les montants (paiement partiel possible), ou ne rien cocher : le paiement règle les plus anciens d'abord, le surplus "
@@ -551,8 +680,38 @@ fonction("Dépenses", "Expenses", "Menu › Trésorerie › Dépenses",
          "Rent, electricity, transport, salaries…: category, amount, payment mode, note. A cash expense comes out of the user's "
          "open register. List by period with the total. “Enter expenses” right.")
 
-# ---------------------------------------------------------------- 7. Impression
-chapitre(7, "Impression et modèles de documents", "Printing and document templates")
+fonction("Relances", "Payment reminders", "Menu › Trésorerie › Relances",
+         "Les clients en retard (échéance passée, ou N jours sans échéance), leur plus vieux retard, leur dernière relance et le "
+         "<b>niveau proposé</b> : 1 rappel amical, 2 relance ferme, 3 mise en demeure (après N jours entre deux relances). La "
+         "lettre liste les documents en retard et le total dû ; chaque lettre est gardée (historique, réimpression) et tracée. "
+         "Textes, objets et délais modifiables.",
+         "Customers who are late (due date passed, or N days without due date), their oldest delay, their last reminder and the "
+         "<b>proposed level</b>: 1 friendly reminder, 2 firm reminder, 3 formal notice (after N days between reminders). The "
+         "letter lists the overdue documents and the total due; each letter is kept (history, reprint) and logged. Texts, "
+         "subjects and delays can be edited.")
+
+# ---------------------------------------------------------------- 8. Rapports (étape 6)
+chapitre(8, "Rapports", "Reports")
+fonction("Rapports", "Reports", "Menu › Rapports",
+         "Bilan de la période (chiffre d'affaires, marge, encaissé, dépenses, achats, dettes, valeur du stock), chiffre "
+         "d'affaires mensuel pour le comptable, ventes par jour, mois, vendeur, client, famille, marque de camion, meilleurs "
+         "articles, marge par article et par famille, valeur et rotation du stock, <b>stock dormant</b> (3 à 24 mois), "
+         "ruptures et sous le minimum, <b>ancienneté des créances</b> (0–30, 31–60, 61–90, plus de 90 jours), dettes "
+         "fournisseurs, journal de caisse, dépenses par catégorie, achats par fournisseur, évolution des prix d'achat. "
+         "Périodes rapides (aujourd'hui, semaine, mois, mois dernier, 3 mois, année…). Droit « consulter les rapports ».",
+         "Period summary (turnover, margin, cash received, expenses, purchases, debts, stock value), monthly turnover for the "
+         "accountant, sales by day, month, clerk, customer, family, truck brand, best articles, margin by article and family, "
+         "stock value and turnover, <b>dead stock</b> (3 to 24 months), shortages and under minimum, <b>receivables aging</b> "
+         "(0–30, 31–60, 61–90, over 90 days), supplier debts, cash journal, expenses by category, purchases by supplier, purchase "
+         "price history. Quick periods (today, week, month, last month, 3 months, year…). “View reports” right.")
+fonction("Export Excel et PDF", "Excel and PDF export", "Rapports › Exporter, Imprimer",
+         "Chaque rapport s'exporte en <b>Excel</b> (.xlsx, vrais nombres, filtre, en-tête figé) ou s'imprime en A4 sur "
+         "plusieurs pages ; « Enregistrer en PDF » pour l'envoyer au comptable.",
+         "Every report exports to <b>Excel</b> (.xlsx, real numbers, filter, frozen header) or prints on A4 over several pages; "
+         "“Save as PDF” to send it to the accountant.")
+
+# ---------------------------------------------------------------- 9. Impression
+chapitre(9, "Impression et modèles de documents", "Printing and document templates")
 fonction("Documents A4", "A4 documents", "Bouton Imprimer / Print button",
          "Factures, bons de livraison, devis, proformas et avoirs sur A4 : logo et coordonnées du magasin, identifiants légaux "
          "(RC, NIF, NIS, AI, RIB, capital), bloc client (avec ses identifiants et son camion), lignes, totaux, <b>montant en "
@@ -574,23 +733,48 @@ fonction("Aperçu et duplicata", "Preview and duplicate", "Fenêtre d'aperçu / 
          "l'imprimante. L'application compte les impressions : à partir de la 2e, le document porte « <b>DUPLICATA</b> ».",
          "Each print first opens in a preview (zoom, pages) with a <b>Print</b> button that offers the printer. The app counts "
          "prints: from the 2nd one, the document says “<b>DUPLICATA</b>”.")
-fonction("Modèles de documents (premier éditeur)", "Document templates (first editor)", "Menu › Paramètres › Modèles de documents",
-         "Le gérant choisit l'allure de ses documents, avec un <b>aperçu en direct</b> (facture, BL, proforma ou ticket "
-         "d'exemple) : modèle de départ <b>Classique</b>, <b>Moderne</b> ou <b>Compact</b> ; couleur principale ; police et "
-         "taille ; logo affiché et sa place (gauche, centre, droite) ; phrase sous le nom du magasin ; titres de chaque "
-         "document ; colonnes affichées (code, référence OE, remise, emplacement sur le BL) et leurs noms ; montant en "
-         "lettres ; cadres de signature ; mention fiscale ; conditions ; phrase de fin ; bas du ticket ; imprimantes A4 et "
-         "tickets ; après une vente : aperçu, impression directe ou rien. Droit « modifier les modèles d'impression ». "
-         "L'éditeur complet (positions libres, formes, calques) arrive à l'étape 4b.",
-         "The manager chooses how documents look, with a <b>live preview</b> (sample invoice, delivery note, proforma or "
-         "ticket): starting design <b>Classic</b>, <b>Modern</b> or <b>Compact</b>; main colour; font and size; logo shown and "
-         "its place (left, centre, right); sentence under the store name; title of each document; columns shown (code, OE "
-         "reference, discount, location on delivery notes) and their names; amount in words; signature boxes; tax mention; "
-         "terms; closing sentence; ticket footer; A4 and ticket printers; after a sale: preview, direct print or nothing. "
-         "“Edit print templates” right. The full editor (free positions, shapes, layers) comes in stage 4b.")
+fonction("Éditeur de modèles A4", "A4 template editor", "Menu › Paramètres › Modèles de documents",
+         "Une vraie page A4 avec règles en mm, grille, aimantation au mm (Alt = libre) et marges. On ajoute des <b>textes</b>, "
+         "le <b>logo</b>, des <b>images</b> (cachet, signature), des <b>cadres, cercles, traits</b>, le <b>tableau des "
+         "lignes</b>, les <b>totaux</b>, un <b>QR code</b> ou un code-barres du numéro. Déplacer à la souris ou aux flèches (1 mm, "
+         "Maj 5 mm, Ctrl 0,1 mm), redimensionner, Ctrl+clic pour en choisir plusieurs ; <b>aligner</b>, <b>répartir</b>, même "
+         "largeur, <b>calques</b> (ordre, masquer, verrouiller), dupliquer (Ctrl+D), annuler / rétablir (Ctrl+Z / Ctrl+Y), "
+         "Ctrl+S pour enregistrer. Un modèle par type : facture, BL, devis, proforma, avoir, relevé, commande client, facture "
+         "d'acompte, bons d'achat, bon de sortie, certificat de garantie, lettre de relance, bon de transfert.",
+         "A real A4 page with rulers in mm, grid, 1 mm snapping (Alt = free) and margins. You add <b>texts</b>, the <b>logo</b>, "
+         "<b>images</b> (stamp, signature), <b>frames, circles, lines</b>, the <b>lines table</b>, the <b>totals</b>, a <b>QR "
+         "code</b> or barcode of the number. Move with the mouse or the arrows (1 mm, Shift 5 mm, Ctrl 0.1 mm), resize, Ctrl+click "
+         "to select several; <b>align</b>, <b>distribute</b>, same width, <b>layers</b> (order, hide, lock), duplicate (Ctrl+D), "
+         "undo / redo (Ctrl+Z / Ctrl+Y), Ctrl+S to save. One template per type: invoice, delivery note, quote, proforma, credit "
+         "note, statement, customer order, deposit invoice, purchase documents, stock exit, warranty certificate, reminder "
+         "letter, transfer slip.")
+fonction("Propriétés et variables", "Properties and variables", "Éditeur › panneau Propriétés / Properties panel",
+         "Position et taille en mm, rotation, pages où l'élément apparaît (toutes, première, dernière, suivantes), « seulement "
+         "si » (avec les prix, si un logo est choisi…), police, gras, couleurs, alignement, <b>de droite à gauche (arabe)</b>, "
+         "cadre, fond, coins arrondis. Tableau : colonnes dans l'ordre voulu, renommées, largeur, hauteurs, couleurs, nombre "
+         "de lignes par page, « À reporter ». <b>Variables</b> choisies dans une liste ({client.nom}, {magasin.nif}, "
+         "{total.lettres}, {page}/{pages}…) ; « [Tél. {magasin.tel}] » ne s'imprime que si le téléphone est rempli.",
+         "Position and size in mm, rotation, pages where the element shows (all, first, last, following), “only if” (with prices, "
+         "if a logo is chosen…), font, bold, colours, alignment, <b>right-to-left (Arabic)</b>, frame, background, rounded "
+         "corners. Table: columns in any order, renamed, width, heights, colours, lines per page, “carried forward”. "
+         "<b>Variables</b> picked from a list ({client.nom}, {magasin.nif}, {total.lettres}, {page}/{pages}…); “[Tél. "
+         "{magasin.tel}]” prints only when the phone is filled in.")
+fonction("Galerie, versions et contrôles", "Gallery, versions and checks", "Modèles de documents",
+         "Départ <b>Classique</b>, <b>Moderne</b> ou <b>Compact</b> ; plusieurs modèles par document, un par défaut ; dupliquer, "
+         "renommer, exporter / importer un fichier .tpmodele avec ses images. Papier <b>pré-imprimé</b> (l'en-tête ne s'imprime "
+         "pas), image de fond, filigrane. Chaque enregistrement crée une <b>version</b> : un document se réimprime toujours "
+         "comme la première fois (avec DUPLICATA). Contrôles jamais bloquants : RC, NIF, NIS, AI, numéro, date, client, montant "
+         "en lettres manquants sur une facture, élément hors marges, texte trop petit. <b>Calibrage</b> de l'imprimante "
+         "(décalage en mm) avec une page d'essai. Ticket 80 mm : petit éditeur à part.",
+         "Start from <b>Classic</b>, <b>Modern</b> or <b>Compact</b>; several templates per document, one by default; duplicate, "
+         "rename, export / import a .tpmodele file with its images. <b>Pre-printed paper</b> (the letterhead is not printed), "
+         "background image, watermark. Each save makes a <b>version</b>: a document always reprints as the first time (with "
+         "DUPLICATA). Checks, never blocking: RC, NIF, NIS, AI, number, date, customer, amount in words missing on an invoice, "
+         "element outside the margins, text too small. Printer <b>calibration</b> (shift in mm) with a test page. 80 mm ticket: "
+         "small separate editor.")
 
 # ---------------------------------------------------------------- 8. Paramètres et sécurité
-chapitre(8, "Paramètres et sécurité", "Settings and security")
+chapitre(10, "Paramètres et sécurité", "Settings and security")
 fonction("Société", "Company", "Menu › Paramètres › Société",
          "Identité du magasin imprimée sur les documents : raison sociale, forme juridique, activité, capital, adresse, ville, "
          "téléphones, e-mail, <b>RC, NIF, NIS, Article d'imposition, RIB</b>, logo. Un avertissement liste les champs "
@@ -628,18 +812,48 @@ fonction("Journal d'audit", "Audit log", "Menu › Paramètres › Journal d'aud
 fonction("Sauvegarde et restauration", "Backup and restore", "Menu › Paramètres › Sauvegarde",
          "Sauvegarde <b>automatique une fois par jour</b> (au démarrage et toutes les 30 minutes si besoin), sauvegarde "
          "manuelle, choix du dossier (une clé USB ou un autre disque est conseillé), conservation des <b>30</b> dernières "
-         "(réglable). Restauration d'une sauvegarde : appliquée au prochain démarrage, la base actuelle étant gardée de côté.",
+         "(réglable). Restauration d'une sauvegarde : appliquée au prochain démarrage, la base actuelle étant gardée de côté. "
+         "En réseau, la sauvegarde du jour est faite par le PC serveur, et une restauration remplace tout de suite les données "
+         "de tous les postes (après une sauvegarde de sécurité).",
          "<b>Automatic backup once a day</b> (at start and every 30 minutes if needed), manual backup, choice of folder (a USB "
          "key or another disk is advised), keeps the last <b>30</b> (adjustable). Restoring a backup: applied at the next start, "
-         "the current database being kept aside.")
+         "the current database being kept aside. On a network, the daily backup is made by the server PC, and a restore "
+         "replaces the data of all PCs at once (after a safety backup).")
+fonction("Poste et base de données", "Workstation and database", "Menu › Paramètres › Poste et base de données",
+         "Où ce PC trouve ses données : seul (base sur ce PC) ou <b>serveur du magasin</b> (plusieurs postes : un PC a "
+         "PostgreSQL, les autres s'y branchent). Postes connectés, <b>Régler la connexion</b> (nom ou adresse du serveur, mot "
+         "de passe gardé chiffré), « Ce PC est le serveur » (il fait la sauvegarde du jour), et une seule fois, sur le PC qui a "
+         "les données : <b>copier les données de ce PC sur le serveur</b>. Le script Serveur\\PreparerServeur.ps1 prépare le "
+         "PC serveur. Deux postes qui valident en même temps passent l'un après l'autre : numéros et stock restent justes. "
+         "Chaque poste garde ses imprimantes ; les images sont partagées.",
+         "Where this PC finds its data: alone (database on this PC) or <b>store server</b> (several PCs: one PC runs PostgreSQL, "
+         "the others connect to it). Connected PCs, <b>Set the connection</b> (server name or address, password kept "
+         "encrypted), “This PC is the server” (it makes the daily backup), and once, on the PC that has the data: <b>copy this "
+         "PC's data to the server</b>. The Serveur\\PreparerServeur.ps1 script prepares the server PC. Two PCs validating at "
+         "the same moment go one after the other: numbers and stock stay right. Each PC keeps its printers; images are shared.")
+fonction("Mise en service", "Go-live", "Menu › Paramètres › Mise en service",
+         "Pour passer de l'ancien système à TruckParts. <b>Liste de mise en service</b> : 24 étapes (préparation, reprise des "
+         "données, essais en vrai, formation, bascule) cochées par le gérant, avec qui, quand et une note ; imprimable. "
+         "<b>Contrôle des données</b> reprises : stock négatif, prix de vente manquant, codes ou désignations en double, prix "
+         "sous le coût, stock sans coût, clients et fournisseurs en double (nom, téléphone, NIF), sans emplacement, famille, NIF "
+         "ou téléphone ; <b>fusion</b> d'un doublon qui n'a encore aucune vente ni achat. <b>Chiffres d'ouverture</b> : valeur du "
+         "stock, dû par les clients, dû aux fournisseurs, à comparer avec l'ancien système.",
+         "To move from the old system to TruckParts. <b>Go-live checklist</b>: 24 steps (preparation, data import, real-life "
+         "trials, training, switch) ticked by the manager, with who, when and a note; printable. <b>Checks</b> of the imported "
+         "data: negative stock, missing sale price, duplicate codes or designations, price under cost, stock without cost, "
+         "duplicate customers and suppliers (name, phone, NIF), no location, family, NIF or phone; <b>merge</b> of a duplicate "
+         "that has no sale or purchase yet. <b>Opening figures</b>: stock value, owed by customers, owed to suppliers, to "
+         "compare with the old system.")
 section("Où sont les données", "Where the data lives")
 deux_colonnes(
-    "Tout est dans <b>%LOCALAPPDATA%\\TruckPartsManager</b> : la base <b>truckparts.db</b>, le dossier <b>Sauvegardes</b>, "
-    "le dossier <b>Images</b> (logo, photos d'articles) et le dossier <b>Journaux</b> (erreurs inattendues, à envoyer en cas "
-    "de problème).",
-    "Everything is in <b>%LOCALAPPDATA%\\TruckPartsManager</b>: the database <b>truckparts.db</b>, the <b>Sauvegardes</b> "
-    "(backups) folder, the <b>Images</b> folder (logo, article photos) and the <b>Journaux</b> folder (unexpected errors, to "
-    "send if there is a problem).")
+    "Tout est dans <b>%LOCALAPPDATA%\\TruckPartsManager</b> : la base <b>truckparts.db</b> (sur un seul PC), le dossier "
+    "<b>Sauvegardes</b>, le dossier <b>Images</b> (logo, photos d'articles), le dossier <b>Journaux</b> (erreurs inattendues, à "
+    "envoyer en cas de problème) et <b>connexion.json</b> (base locale ou serveur du magasin). En réseau, les données sont "
+    "sur le PC serveur ; une sauvegarde reste un fichier .db qui s'ouvre sur un PC seul comme sur le serveur.",
+    "Everything is in <b>%LOCALAPPDATA%\\TruckPartsManager</b>: the database <b>truckparts.db</b> (on a single PC), the "
+    "<b>Sauvegardes</b> (backups) folder, the <b>Images</b> folder (logo, article photos), the <b>Journaux</b> folder (unexpected "
+    "errors, to send if there is a problem) and <b>connexion.json</b> (local database or store server). On a network, the data "
+    "is on the server PC; a backup is still a .db file that opens on a single PC as well as on the server.")
 
 # ---------------------------------------------------------------- Annexes
 chapitre("A", "Annexe — Documents et numérotation", "Appendix — Documents and numbering")
@@ -654,6 +868,18 @@ tableau(["Document", "Préfixe", "Stock", "Solde client / Customer balance", "Fo
     ["Retour de consigne / Deposit return", "RCS", "— (zone CON)", "Crédit / Credit", "80 mm"],
     ["Reçu de paiement / Payment receipt", "RG", "—", "Crédit / Credit", "80 mm"],
     ["Rapport de caisse Z / Z report", "Z", "—", "—", "80 mm"],
+    ["Bon de commande client / Customer order", "BCC", "—", "—", "A4"],
+    ["Facture d'acompte / Deposit invoice", "FAC", "—", "Crédit à la déduction / Credit when deducted", "A4"],
+    ["Facture rectificative / Corrective invoice", "FA", "Comme l'originale / As the original", "Remplace l'originale / Replaces the original", "A4"],
+    ["Certificat de garantie / Warranty certificate", "GR", "—", "—", "A4"],
+    ["Lettre de relance / Payment reminder", "—", "—", "—", "A4"],
+    ["Bon de commande fournisseur / Purchase order", "BCF", "—", "—", "A4"],
+    ["Bon de réception / Reception note", "BR", "Entre / In", "Dette fournisseur / Supplier debt", "A4"],
+    ["Facture fournisseur / Supplier invoice", "FF", "Entre si directe / In if direct", "Dette si directe / Debt if direct", "—"],
+    ["Retour fournisseur / Supplier return", "BRF", "Sort / Out", "Le fournisseur doit / Supplier owes", "A4"],
+    ["Bon de sortie / Stock exit", "BS", "Sort / Out", "—", "A4"],
+    ["Inventaire / Stock count", "INV", "Écarts / Differences", "—", "A4"],
+    ["Bon de transfert / Transfer slip", "BT", "Déplacé / Moved", "—", "A4"],
 ], [0.32, 0.09, 0.2, 0.27, 0.12])
 deux_colonnes(
     "Format des numéros : <b>PRÉFIXE-ANNÉE-NNNNN</b>, par exemple FA-2026-00001. Un compteur par type et par année, sans "
@@ -682,8 +908,14 @@ DROITS = [
     ("Importer des articles depuis Excel", "Import articles from Excel", "✓", ""),
     ("Créer / modifier clients et fournisseurs", "Create / edit customers and suppliers", "✓", "✓"),
     ("Conditions clients, soldes initiaux, import des tiers", "Customer terms, opening balances, import of parties", "✓", ""),
+    ("Commandes, réceptions, factures et retours fournisseurs", "Supplier orders, receptions, invoices and returns", "✓", ""),
+    ("Payer les fournisseurs", "Pay suppliers", "✓", ""),
+    ("Faire des bons de sortie", "Make stock exits", "✓", ""),
+    ("Inventaires et transferts", "Stock counts and transfers", "✓", ""),
+    ("Consulter les rapports", "View reports", "✓", ""),
 ]
-MAGASINIER = {"Ajuster le stock", "Créer / modifier articles, familles, marques, emplacements", "Créer / modifier clients et fournisseurs"}
+MAGASINIER = {"Ajuster le stock", "Créer / modifier articles, familles, marques, emplacements", "Créer / modifier clients et fournisseurs",
+              "Commandes, réceptions, factures et retours fournisseurs", "Inventaires et transferts"}
 tableau(["Droit / Right", "", "Gérant / Manager", "Vendeur / Clerk", "Magasinier / Storekeeper"],
         [[fr, en, g, v, "✓" if fr in MAGASINIER else ""] for fr, en, g, v in DROITS], [0.30, 0.30, 0.13, 0.12, 0.15])
 
@@ -737,19 +969,30 @@ tableau(["Français", "English", "Explication / Explanation"], [
     ["RC, NIF, NIS, AI", "Trade register, tax ID, statistics ID, tax article", "Identifiants légaux algériens / Algerian legal identifiers"],
     ["Wilaya", "Province", "Division administrative / Administrative region"],
     ["DUPLICATA", "Duplicate", "Réimpression d'un document / Reprint of a document"],
+    ["Frais d'approche", "Landed costs", "Transport, douane… ajoutés au coût / Transport, customs… added to cost"],
+    ["Coût de revient", "Landed cost", "Prix d'achat + frais d'approche / Purchase price + landed costs"],
+    ["Acompte", "Deposit / advance", "Avance payée sur une commande / Advance paid on an order"],
+    ["Mise en demeure", "Formal notice", "Dernière lettre de relance / Last reminder letter"],
+    ["Stock dormant", "Dead stock", "Pièces qui ne se vendent plus / Parts that no longer sell"],
+    ["Dépôt", "Depot / warehouse", "Lieu qui a son propre stock / Place with its own stock"],
+    ["Poste, serveur", "Workstation, server", "PC du magasin ; celui qui garde la base / Store PC; the one holding the data"],
 ], [0.27, 0.27, 0.46], gras_premiere=True)
 
 chapitre("E", "Annexe — Ce qui arrive ensuite", "Appendix — What comes next")
-tableau(["Étape / Stage", "Contenu", "Content"], [
-    ["4b", "Éditeur de factures complet : positions libres, formes, calques, variables, papier pré-imprimé, versions, textes arabes",
-     "Full invoice editor: free positions, shapes, layers, variables, pre-printed paper, versions, Arabic texts"],
-    ["5", "Achats : commandes fournisseurs, réceptions (stock et PMP), frais d'approche, factures et règlements fournisseurs, retours, réapprovisionnement",
-     "Purchases: supplier orders, receptions (stock and WAC), landed costs, supplier invoices and payments, returns, reordering"],
-    ["6", "Rapports (ventes, marges, stock dormant, créances), inventaire au scanner, emplacements détaillés, plan du magasin",
-     "Reports (sales, margins, dead stock, receivables), scanner inventory, detailed locations, store map"],
-    ["7", "Mise en service, plusieurs postes en réseau, documents « plus tard », options (arabe, SMS, TecDoc…)",
-     "Go-live, several networked workstations, “later” documents, options (Arabic, SMS, TecDoc…)"],
-], [0.12, 0.44, 0.44])
+deux_colonnes(
+    "Les étapes 0 à 7 sont construites. La suite, c'est la <b>mise en service</b> dans le magasin (voir Paramètres › Mise en "
+    "service) puis, au choix du gérant, des options :",
+    "Stages 0 to 7 are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en service), then, as the "
+    "manager chooses, options:")
+tableau(["Option", "Contenu", "Content"], [
+    ["Arabe / Arabic", "Écrans et documents en arabe (de droite à gauche), au choix de chaque utilisateur", "Screens and documents in Arabic (right to left), chosen by each user"],
+    ["Catalogues fournisseurs", "Import des tarifs fournisseurs (Excel / CSV) avec leurs références, mise à jour des prix d'achat ; TecDoc avec une licence",
+     "Import of supplier price lists (Excel / CSV) with their references, purchase price updates; TecDoc with a licence"],
+    ["SMS / WhatsApp", "Relances et avis de commande arrivée envoyés par message", "Reminders and order-arrived notices sent by message"],
+    ["Sauvegarde en ligne / Online backup", "Copie chiffrée de la sauvegarde du jour sur Google Drive ou un autre nuage", "Encrypted copy of the daily backup to Google Drive or another cloud"],
+    ["Atelier / Workshop", "Ordres de réparation, main-d'œuvre, pièces posées", "Repair orders, labour, fitted parts"],
+    ["Mobile", "Consulter le stock depuis un téléphone dans le magasin", "Look up stock from a phone in the store"],
+], [0.2, 0.4, 0.4])
 encadre("Ce catalogue est mis à jour à chaque étape. Pour toute remarque, notez la page et la fonction concernée.",
         "This catalogue is updated at each stage. For any remark, note the page and the function concerned.", ORANGE_DOUX)
 

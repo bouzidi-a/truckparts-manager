@@ -27,7 +27,7 @@ every PC (the server included) connects to it over the store network. No Interne
    kept), restarts the service and opens port 5432 in the Windows firewall for the store network only. At the end it
    prints the server name and IP addresses to type on the other PCs. If Windows calls the network « Public », switch it
    to « Privé ».
-4. **On the server PC, in TruckParts**: Système › **Poste et base de données** › *Régler la connexion…* →
+4. **On the server PC, in TruckParts**: Paramètres › **Poste et base de données** › *Régler la connexion…* →
    « Plusieurs postes », server `localhost`, the database password, tick **Ce PC est le serveur** and
    **Copier les données de ce PC sur le serveur** → *Enregistrer*. A backup of the local base is made first, then
    every table is copied (same numbers, same ids) and checked row by row; the app restarts on the server.
@@ -43,7 +43,7 @@ every PC (the server included) connects to it over the store network. No Interne
   A backup is the same `.db` file as in single-PC mode, so it opens on one PC as well as on the server.
 - **Restoring** a backup on the server replaces the data of **all** PCs at once: close the app on the other PCs first.
   A safety backup is made before.
-- Système › Poste et base de données shows where this PC's data is and which PCs are connected now.
+- Paramètres › Poste et base de données shows where this PC's data is and which PCs are connected now.
 - Screens show the data as of their last load: press *Actualiser* / search again to see what another PC just did.
   Two PCs selling the last piece at the same moment cannot both win: one validation waits for the other (see below).
 

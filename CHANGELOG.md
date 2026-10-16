@@ -10,7 +10,7 @@
 
 ## 0.10.0 — Stage 7: go-live kit (2026-10-16)
 
-- **Système › Mise en service** (Gérant), guide in [docs/14-mise-en-service.md](docs/14-mise-en-service.md):
+- **Paramètres › Mise en service** (Gérant), guide in [docs/14-mise-en-service.md](docs/14-mise-en-service.md):
   - **Liste de mise en service**: 24 steps in 5 groups (préparation, reprise des données, essais en vrai, formation,
     bascule). Ticking a step keeps who and when (audited), with a note; *Ouvrir l'écran* goes where the step is done;
     the list prints on A4.
@@ -26,6 +26,9 @@
     with the old system on the day of the switch.
 - docs/14: day-by-day switching plan (D − 14 to D + 7), training exercises for clerks, storekeeper and manager.
 - 229 automated tests (4 new), on SQLite and PostgreSQL.
+- **Feature book** (`docs/catalogue/catalog.pdf`, French / English) updated to v0.10: new chapters Achats and Rapports,
+  the full template editor, stock counts, store map, transfers, Stage 7 documents, several PCs and go-live; the
+  generator now also runs on Windows (Arial, Georgia, Segoe UI Symbol).
 
 ## 0.9.0 — Stage 7: several PCs on the store network (2026-10-16)
 
@@ -34,7 +37,7 @@
   Guide: [docs/13-multi-postes.md](docs/13-multi-postes.md).
 - **`Serveur\PreparerServeur.ps1`** prepares the server PC after PostgreSQL is installed: database user and database,
   listening on the store network only, Windows firewall rule for that network only; prints what to type on the PCs.
-- **Système › Poste et base de données**: where this PC's data is, which PCs are connected, *Régler la connexion…*
+- **Paramètres › Poste et base de données**: where this PC's data is, which PCs are connected, *Régler la connexion…*
   (server name or IP, port, base, user, password encrypted for the Windows session, « Ce PC est le serveur »).
   **Passage en réseau**: copy the data of this PC to the server, after a local backup, checked table by table.
 - New PCs: « Ce PC rejoint le serveur du magasin… » on the first window, « Base de données / serveur du magasin… » on

@@ -143,7 +143,7 @@ public sealed partial class BaseDonneesViewModel : FenetreDialogueViewModel
             }
             else if (etat.Vide && _actuelle.Mode == ModeBase.Local && !Dialogues.Confirmer(
                          "La base du serveur est vide et les données de ce PC ne seront pas copiées.\n\n" +
-                         "Continuer quand même ? (Pour copier les données de ce PC, ouvrez ce réglage depuis l'application : Système › Poste et base de données.)"))
+                         "Continuer quand même ? (Pour copier les données de ce PC, ouvrez ce réglage depuis l'application : Paramètres › Poste et base de données.)"))
                 return;
         }
         else if (_actuelle.Mode == ModeBase.Serveur && !Dialogues.Confirmer(
@@ -159,7 +159,7 @@ public sealed partial class BaseDonneesViewModel : FenetreDialogueViewModel
     private void Quitter() => Terminer();
 }
 
-/// <summary>Module Système › Poste et base de données : où est la base, postes connectés, réglage de la connexion.</summary>
+/// <summary>Module Paramètres › Poste et base de données : où est la base, postes connectés, réglage de la connexion.</summary>
 public sealed partial class PosteViewModel(ReseauService reseau, AppPaths chemins, ConfigurationBase config, SessionUtilisateur session) : ModuleViewModel
 {
     public string NomPoste { get; } = Environment.MachineName;

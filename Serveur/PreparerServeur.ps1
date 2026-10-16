@@ -10,7 +10,7 @@
       2. fait écouter PostgreSQL sur le réseau du magasin et n'accepte que ce réseau (pg_hba.conf) ;
       3. redémarre le service PostgreSQL ;
       4. ouvre le port dans le pare-feu Windows, pour le réseau du magasin seulement.
-    Il affiche ensuite ce qu'il faut taper sur chaque poste (Système › Poste et base de données).
+    Il affiche ensuite ce qu'il faut taper sur chaque poste (Paramètres › Poste et base de données).
     Voir docs/13-multi-postes.md.
 
 .EXAMPLE
@@ -135,7 +135,7 @@ if ($profil -and $profil.NetworkCategory -eq 'Public') {
 $adresses = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '169.254.*' -and $_.IPAddress -ne '127.0.0.1' }).IPAddress -join ', '
 Ecrire ""
 Ecrire "Serveur prêt." Green
-Ecrire "Sur chaque poste : TruckParts › Système › Poste et base de données › Régler la connexion"
+Ecrire "Sur chaque poste : TruckParts › Paramètres › Poste et base de données › Régler la connexion"
 Ecrire "  (ou, avant connexion : « Base de données / serveur du magasin… »)"
 Ecrire "  Serveur      : $env:COMPUTERNAME   (ou $adresses)"
 Ecrire "  Port         : $Port"
