@@ -18,7 +18,7 @@ namespace TruckParts.App.Infrastructure;
 /// de la première impression. Les tickets 80 mm restent sur leur mise en page simple.
 /// </summary>
 public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>,
-    IRecipient<ImprimerAchatMessage>, IRecipient<ImprimerPreparationMessage>
+    IRecipient<ImprimerAchatMessage>, IRecipient<ImprimerPreparationMessage>, IRecipient<ImprimerGarantieMessage>, IRecipient<ImprimerRelanceMessage>
 {
     private readonly VenteService _ventes;
     private readonly ParametresService _parametres;
@@ -26,10 +26,14 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     private readonly TimeProvider _horloge;
     private readonly AchatService _achats;
     private readonly Services.Stock.RangementService _rangement;
+    private readonly GarantieService _garanties;
+    private readonly RelanceService _relances;
 
     public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge, AchatService achats,
-        Services.Stock.RangementService rangement)
+        Services.Stock.RangementService rangement, GarantieService garanties, RelanceService relances)
     {
+        _garanties = garanties;
+        _relances = relances;
         _achats = achats;
         _rangement = rangement;
         _ventes = ventes;
@@ -42,6 +46,8 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         WeakReferenceMessenger.Default.Register<ImprimerReleveMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerAchatMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerPreparationMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerGarantieMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerRelanceMessage>(this);
     }
 
     public async Task<ContexteImpression> ContexteAsync()
@@ -78,6 +84,48 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     public void Receive(ImprimerAchatMessage message) => _ = AchatAsync(message.DocumentId);
 
     public void Receive(ImprimerPreparationMessage message) => _ = PreparationAsync(message.DocumentId);
+
+    public void Receive(ImprimerGarantieMessage message) => _ = GarantieAsync(message.CertificatId);
+
+    public void Receive(ImprimerRelanceMessage message) => _ = RelanceAsync(message.RelanceId);
+
+    private async Task GarantieAsync(int id)
+    {
+        try
+        {
+            var c = await _garanties.LireAsync(id);
+            if (c is null) return;
+            var contexte = await ContexteAsync();
+            var donnees = DonneesImpression.Depuis(c, contexte.Societe);
+            var choix = await ChoixAsync(TypeModele.CertificatGarantie, c.ModeleVersionId);
+            ApercuA4.Afficher($"Certificat {c.Numero}", choix, 0, (x, imprimante) => Construire(x.Modele.Contenu, donnees, imprimante, null), contexte.Modele.ImprimanteA4,
+                x => _ = _garanties.NoterImpressionAsync(id, x.Modele.VersionId), donnees.Duplicata ? "Réimpression : DUPLICATA" : null);
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
+
+    private async Task RelanceAsync(int id)
+    {
+        try
+        {
+            var l = await _relances.LettreAsync(id);
+            if (l is null) return;
+            var contexte = await ContexteAsync();
+            var donnees = DonneesImpression.Depuis(l, contexte.Societe);
+            var choix = await ChoixAsync(TypeModele.LettreRelance, l.ModeleVersionId);
+            ApercuA4.Afficher($"{l.Objet} — {l.Relance.ClientNom}", choix, 0, (x, imprimante) => Construire(x.Modele.Contenu, donnees, imprimante, null), contexte.Modele.ImprimanteA4,
+                x => _ = _relances.NoterImpressionAsync(id, x.Modele.VersionId));
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
 
     private async Task PreparationAsync(int documentId)
     {

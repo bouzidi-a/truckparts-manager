@@ -93,6 +93,22 @@
 
                 <!-- Actions -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                    <Border Style="{StaticResource BandeauInfo}" Margin="0,0,0,8" Visibility="{Binding GarantieVisible, Converter={StaticResource SiVrai}}">
+                        <StackPanel>
+                            <TextBlock FontWeight="SemiBold">
+                                <Run Text="Certificat de garantie :"/>
+                                <Run Text="{Binding LigneChoisie.Code, Mode=OneWay}"/>
+                                <Run Text="{Binding LigneChoisie.Designation, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Secondaire}" Margin="0,2,0,0" Text="N° de série (facultatif) · mois (vide : durée de la fiche article)"/>
+                            <DockPanel Margin="0,6,0,0">
+                                <Button DockPanel.Dock="Right" Content="Créer et imprimer" Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" Command="{Binding CreerGarantieCommand}"/>
+                                <Button DockPanel.Dock="Right" Content="Fermer" Margin="8,0,0,0" Command="{Binding FermerGarantieCommand}"/>
+                                <TextBox DockPanel.Dock="Right" Width="60" Margin="8,0,0,0" Text="{Binding MoisGarantie, TargetNullValue=''}" ToolTip="Mois (vide : durée de la fiche article)"/>
+                                <TextBox Text="{Binding NumeroSerie, UpdateSourceTrigger=PropertyChanged}" ToolTip="Numéro de série (facultatif)"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
                     <Border Style="{StaticResource BandeauInfo}" Margin="0,0,0,8" Visibility="{Binding AcompteVisible, Converter={StaticResource SiVrai}}">
                         <StackPanel>
                             <TextBlock Text="Facture d'acompte" FontWeight="SemiBold"/>
@@ -131,6 +147,8 @@
                                 Visibility="{Binding PeutCommander, Converter={StaticResource SiVrai}}" ToolTip="Le client confirme : bon de commande client"/>
                         <Button Content="Acompte" Margin="0,0,6,6" Command="{Binding PreparerAcompteCommand}"
                                 Visibility="{Binding EstOffre, Converter={StaticResource SiVrai}}" ToolTip="Facture d'acompte : avance payée, déduite de la facture finale"/>
+                        <Button Content="Garantie" Margin="0,0,6,6" Command="{Binding PreparerGarantieCommand}"
+                                Visibility="{Binding PeutGarantir, Converter={StaticResource SiVrai}}" ToolTip="Certificat de garantie de la ligne choisie"/>
                         <Button Content="Rectifier" Margin="0,0,6,6" Command="{Binding RectifierCommand}"
                                 Visibility="{Binding EstFacture, Converter={StaticResource SiVrai}}" ToolTip="Facture avec une erreur et pas encore payée : annule et remplace"/>
                         <Button Content="Annuler" Style="{StaticResource BoutonDanger}" Margin="0,0,6,6" Command="{Binding AnnulerOffreCommand}"
@@ -146,7 +164,7 @@
 
                 <!-- Lignes, ou préparation de l'avoir -->
                 <Grid>
-                    <DataGrid ItemsSource="{Binding Detail.Lignes}" Visibility="{Binding AvoirVisible, Converter={StaticResource SiFaux}}">
+                    <DataGrid ItemsSource="{Binding Detail.Lignes}" SelectedItem="{Binding LigneChoisie}" Visibility="{Binding AvoirVisible, Converter={StaticResource SiFaux}}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Code" Width="90" Binding="{Binding Code}"/>
                             <DataGridTextColumn Header="Désignation" Width="*" Binding="{Binding Designation}"/>

@@ -52,6 +52,9 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<Inventaire> Inventaires => Set<Inventaire>();
     public DbSet<LigneInventaire> LignesInventaires => Set<LigneInventaire>();
 
+    public DbSet<CertificatGarantie> CertificatsGarantie => Set<CertificatGarantie>();
+    public DbSet<RelanceClient> RelancesClients => Set<RelanceClient>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         // Tous les montants sont en centimes ; les quantités et poids sont redéfinis en millièmes plus bas.
@@ -135,6 +138,38 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerModeles(modelBuilder);
         ConfigurerAchats(modelBuilder);
         ConfigurerInventaires(modelBuilder);
+        ConfigurerApresVente(modelBuilder);
+    }
+
+    private static void ConfigurerApresVente(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<CertificatGarantie>(e =>
+        {
+            e.ToTable("CertificatsGarantie");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => x.LigneDocumentId);
+            e.HasIndex(x => x.NumeroSerie);
+            e.Property(x => x.DocumentNumero).HasMaxLength(20);
+            e.Property(x => x.Code).HasMaxLength(40);
+            e.Property(x => x.Designation).HasMaxLength(200);
+            e.Property(x => x.Reference).HasMaxLength(60);
+            e.Property(x => x.ClientNom).HasMaxLength(150);
+            e.Property(x => x.NumeroSerie).HasMaxLength(60);
+            e.Property(x => x.Conditions).HasMaxLength(2000);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne<Document>().WithMany().HasForeignKey(x => x.DocumentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RelanceClient>(e =>
+        {
+            e.ToTable("RelancesClients");
+            e.HasIndex(x => new { x.ClientId, x.DateUtc });
+            e.Property(x => x.Documents).HasMaxLength(1000);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 
     private static void ConfigurerInventaires(ModelBuilder modelBuilder)

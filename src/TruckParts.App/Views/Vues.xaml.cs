@@ -389,3 +389,13 @@ public partial class RangementView : UserControl
 {
     public RangementView() => InitializeComponent();
 }
+
+public partial class GarantiesView : UserControl
+{
+    public GarantiesView() => InitializeComponent();
+}
+
+public partial class RelancesView : UserControl
+{
+    public RelancesView() => InitializeComponent();
+}

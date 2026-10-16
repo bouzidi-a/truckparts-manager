@@ -173,7 +173,7 @@ public sealed class ReglementService(
         return new Releve(clientId, client.Nom, duUtc, auUtc, ouverture, lignes, solde, a30, a60, a90, plus90);
     }
 
-    private static async Task<List<DocumentResume>> DocumentsOuvertsAsync(TruckPartsDbContext db, int clientId)
+    internal static async Task<List<DocumentResume>> DocumentsOuvertsAsync(TruckPartsDbContext db, int clientId)
     {
         var docs = await db.Documents.AsNoTracking()
             .Where(d => d.ClientId == clientId && d.Statut == StatutDocument.Valide && d.SensSolde > 0)

@@ -44,11 +44,13 @@ public sealed partial class LigneAvoir(LigneDetail ligne) : ObservableObject
 public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<DocumentValideMessage>
 {
     private readonly VenteService _ventes;
+    private readonly GarantieService _garanties;
 
-    protected DocumentsViewModel(TypeDocument type, VenteService ventes, SessionUtilisateur session)
+    protected DocumentsViewModel(TypeDocument type, VenteService ventes, SessionUtilisateur session, GarantieService garanties)
     {
         Type = type;
         _ventes = ventes;
+        _garanties = garanties;
         PeutVendre = session.Peut(Permissions.VentesVendre);
         PeutRembourser = session.Peut(Permissions.RembourserEspeces);
         WeakReferenceMessenger.Default.Register(this);
@@ -73,6 +75,11 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
     public bool PeutCommander => Type is TypeDocument.Devis or TypeDocument.Proforma;
     public bool EstFacture => Type == TypeDocument.Facture;
 
+    [ObservableProperty] private LigneDetail? _ligneChoisie;
+    [ObservableProperty] private bool _garantieVisible;
+    [ObservableProperty] private string? _numeroSerie;
+    [ObservableProperty] private int? _moisGarantie;
+    public bool PeutGarantir => TypesDocument.EstVente(Type);
     [ObservableProperty] private bool _acompteVisible;
     [ObservableProperty] private decimal _montantAcompte;
     [ObservableProperty] private Choix<ModePaiement>? _modeAcompte;
@@ -138,6 +145,38 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
         }
         WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
         WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(preparation.Valeur!, $"{d.TypeLibelle} {d.Numero}"));
+    });
+
+    [RelayCommand]
+    private void PreparerGarantie()
+    {
+        if (LigneChoisie is null)
+        {
+            Erreur("Choisissez d'abord la ligne de la pièce garantie (dans la liste des lignes).");
+            return;
+        }
+        NumeroSerie = null;
+        MoisGarantie = null;
+        GarantieVisible = true;
+    }
+
+    [RelayCommand]
+    private void FermerGarantie() => GarantieVisible = false;
+
+    /// <summary>Certificat de garantie de la pièce choisie (durée de la fiche article si vide).</summary>
+    [RelayCommand]
+    private Task CreerGarantie() => ExecuterAsync(async () =>
+    {
+        if (Detail is not { } d || LigneChoisie is not { } l) return;
+        var r = await _garanties.CreerAsync(d.Id, l.Id, NumeroSerie, MoisGarantie);
+        if (!r.Ok)
+        {
+            Erreur(r.Erreur!);
+            return;
+        }
+        GarantieVisible = false;
+        Succes($"Certificat de garantie créé pour {l.Code}.");
+        WeakReferenceMessenger.Default.Send(new ImprimerGarantieMessage(r.Valeur));
     });
 
     [RelayCommand]
@@ -280,14 +319,14 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
     }
 }
 
-public sealed class TicketsViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Ticket, v, s);
-public sealed class DevisViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Devis, v, s);
-public sealed class ProformasViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Proforma, v, s);
-public sealed class BonsLivraisonViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.BonLivraison, v, s);
-public sealed class FacturesViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Facture, v, s);
-public sealed class AvoirsViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Avoir, v, s);
-public sealed class CommandesClientsViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.CommandeClient, v, s);
-public sealed class FacturesAcompteViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.FactureAcompte, v, s);
+public sealed class TicketsViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.Ticket, v, s, g);
+public sealed class DevisViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.Devis, v, s, g);
+public sealed class ProformasViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.Proforma, v, s, g);
+public sealed class BonsLivraisonViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.BonLivraison, v, s, g);
+public sealed class FacturesViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.Facture, v, s, g);
+public sealed class AvoirsViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.Avoir, v, s, g);
+public sealed class CommandesClientsViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.CommandeClient, v, s, g);
+public sealed class FacturesAcompteViewModel(VenteService v, SessionUtilisateur s, GarantieService g) : DocumentsViewModel(TypeDocument.FactureAcompte, v, s, g);
 
 public sealed partial class DocumentAPayer(DocumentResume document) : ObservableObject
 {

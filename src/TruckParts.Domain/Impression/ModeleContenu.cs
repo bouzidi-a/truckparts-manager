@@ -41,6 +41,8 @@ public enum TypeModele
     BonSortie,
     CommandeClient,
     FactureAcompte,
+    CertificatGarantie,
+    LettreRelance,
 }
 
 public enum TypeElement

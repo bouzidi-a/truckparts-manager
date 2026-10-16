@@ -65,6 +65,8 @@ public sealed class BaseDeTest : IDisposable
         Rapports = new RapportService(Fabrique_, Session, Horloge);
         Inventaires = new InventaireService(Fabrique_, Session, Audit, Horloge);
         Rangement = new RangementService(Fabrique_, Session, Audit, Parametres, Horloge);
+        Garanties = new GarantieService(Fabrique_, Session, Audit, Parametres, Horloge);
+        Relances = new RelanceService(Fabrique_, Session, Audit, Parametres, Horloge);
     }
 
     public string Dossier { get; }
@@ -97,6 +99,8 @@ public sealed class BaseDeTest : IDisposable
     public RapportService Rapports { get; }
     public InventaireService Inventaires { get; }
     public RangementService Rangement { get; }
+    public GarantieService Garanties { get; }
+    public RelanceService Relances { get; }
 
     public TruckPartsDbContext Db() => Fabrique_.CreateDbContext();
 

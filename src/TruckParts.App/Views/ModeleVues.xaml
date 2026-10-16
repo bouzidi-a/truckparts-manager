@@ -32,6 +32,8 @@
     <DataTemplate DataType="{x:Type vm:AvoirsViewModel}"><v:DocumentsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CommandesClientsViewModel}"><v:DocumentsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FacturesAcompteViewModel}"><v:DocumentsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GarantiesViewModel}"><v:GarantiesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:RelancesViewModel}"><v:RelancesView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReglementsViewModel}"><v:ReglementsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CaisseViewModel}"><v:CaisseView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:DepensesViewModel}"><v:DepensesView/></DataTemplate>

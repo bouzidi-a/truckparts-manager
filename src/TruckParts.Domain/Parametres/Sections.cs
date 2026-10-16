@@ -10,6 +10,7 @@ public static class ClesParametres
     public const string ModelesImpression = "modeles_impression";
     public const string CalibrationImpression = "calibration_impression";
     public const string Stock = "stock";
+    public const string ApresVente = "apres_vente";
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
@@ -203,4 +204,51 @@ public sealed class ReglagesStock
 
     /// <summary>Pièce lourde (kg) : à ranger au niveau 1–2 ou au sol.</summary>
     public decimal PoidsLourdKg { get; set; } = 25;
+}
+
+/// <summary>
+/// Textes du certificat de garantie et des lettres de relance (docs/08 §3.12, §3.15). Les lettres peuvent contenir
+/// {relance.montant}, {relance.date_limite}, {relance.delai}, {client.nom}.
+/// </summary>
+public sealed class ReglagesApresVente
+{
+    public string ConditionsGarantie { get; set; } =
+        "La garantie couvre les défauts de fabrication de la pièce, à partir de la date d'achat et pour la durée indiquée, sur présentation " +
+        "de ce certificat et du document de vente. Elle ne couvre pas l'usure normale, un montage incorrect, une mauvaise utilisation, " +
+        "un accident ou une pièce modifiée. La pièce défectueuse est échangée ou remboursée après examen par le fournisseur ; " +
+        "la main-d'œuvre et les frais de démontage ne sont pas pris en charge.";
+
+    /// <summary>Délai accordé dans la lettre pour payer (jours).</summary>
+    public int DelaiReglementJours { get; set; } = 8;
+
+    /// <summary>Jours à attendre après une relance avant de proposer le niveau suivant.</summary>
+    public int JoursEntreRelances { get; set; } = 15;
+
+    /// <summary>Un document sans date d'échéance est considéré échu après ce nombre de jours.</summary>
+    public int JoursSansEcheance { get; set; } = 30;
+
+    public string ObjetNiveau1 { get; set; } = "Rappel de paiement";
+    public string ObjetNiveau2 { get; set; } = "Relance : documents impayés";
+    public string ObjetNiveau3 { get; set; } = "Mise en demeure de payer";
+
+    public string TexteNiveau1 { get; set; } =
+        "Madame, Monsieur,\n\nSauf erreur de notre part, les documents ci-dessous restent impayés à ce jour, pour un montant de {relance.montant} DA. " +
+        "Il s'agit peut-être d'un simple oubli : nous vous remercions de bien vouloir régulariser avant le {relance.date_limite}.\n\n" +
+        "Si votre règlement nous est parvenu entre-temps, merci de ne pas tenir compte de ce courrier.\n\n" +
+        "Veuillez agréer, Madame, Monsieur, nos salutations distinguées.";
+
+    public string TexteNiveau2 { get; set; } =
+        "Madame, Monsieur,\n\nMalgré notre précédent rappel, les documents ci-dessous restent impayés pour un montant de {relance.montant} DA. " +
+        "Nous vous demandons de régler cette somme au plus tard le {relance.date_limite}.\n\n" +
+        "Sans règlement à cette date, nous serons contraints de suspendre les ventes à crédit sur votre compte.\n\n" +
+        "Veuillez agréer, Madame, Monsieur, nos salutations distinguées.";
+
+    public string TexteNiveau3 { get; set; } =
+        "Madame, Monsieur,\n\nMalgré nos relances, la somme de {relance.montant} DA reste due au titre des documents ci-dessous.\n\n" +
+        "Par la présente, nous vous mettons en demeure de nous la régler dans un délai de {relance.delai} jours, soit au plus tard le {relance.date_limite}. " +
+        "À défaut, nous engagerons sans autre avis les procédures de recouvrement prévues par la loi, les frais restant à votre charge.\n\n" +
+        "Veuillez agréer, Madame, Monsieur, nos salutations distinguées.";
+
+    public string Objet(int niveau) => niveau switch { 1 => ObjetNiveau1, 2 => ObjetNiveau2, _ => ObjetNiveau3 };
+    public string Texte(int niveau) => niveau switch { 1 => TexteNiveau1, 2 => TexteNiveau2, _ => TexteNiveau3 };
 }

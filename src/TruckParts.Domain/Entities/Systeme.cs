@@ -80,4 +80,6 @@ public static class AuditActions
     public const string BonSortie = "Bon de sortie";
     public const string InventaireValide = "Inventaire validé";
     public const string InventaireAnnule = "Inventaire annulé";
+    public const string GarantieCreee = "Certificat de garantie créé";
+    public const string RelanceEnvoyee = "Lettre de relance";
 }

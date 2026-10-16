@@ -204,6 +204,58 @@ public sealed class DonneesImpression
         return donnees;
     }
 
+    public static DonneesImpression Depuis(CertificatDetail c, SocieteInfo societe, string? vendeur = null, TimeZoneInfo? fuseau = null)
+    {
+        var donnees = new DonneesImpression { Duplicata = c.NombreImpressions > 0 };
+        donnees.Magasin(societe);
+        var v = donnees.Valeurs;
+        v["document.titre"] = "Certificat de garantie";
+        v["document.numero"] = c.Numero;
+        v["document.date"] = FormatImpression.Date(c.CreeLeUtc, fuseau);
+        v["client.nom"] = c.ClientNom;
+        v["client.adresse"] = c.ClientAdresse ?? "";
+        v["vendeur.nom"] = vendeur ?? c.NomUtilisateur;
+        v["garantie.designation"] = c.Designation;
+        v["garantie.code"] = c.Code;
+        v["garantie.reference"] = c.Reference ?? "";
+        v["garantie.serie"] = c.NumeroSerie ?? "";
+        v["garantie.debut"] = FormatImpression.Date(c.DateDebutUtc, fuseau);
+        v["garantie.fin"] = FormatImpression.Date(c.DateFinUtc, fuseau);
+        v["garantie.mois"] = c.Mois.ToString();
+        v["garantie.document"] = c.DocumentNumero;
+        v["garantie.conditions"] = c.Conditions;
+        v["date.impression"] = FormatImpression.Date(DateTime.UtcNow, fuseau);
+        return donnees;
+    }
+
+    public static DonneesImpression Depuis(LettreRelance l, SocieteInfo societe, TimeZoneInfo? fuseau = null)
+    {
+        var donnees = new DonneesImpression();
+        donnees.Magasin(societe);
+        var v = donnees.Valeurs;
+        v["document.titre"] = "Lettre de relance";
+        v["document.numero"] = "";
+        v["document.date"] = FormatImpression.Date(l.Relance.DateUtc, fuseau);
+        v["client.nom"] = l.Relance.ClientNom;
+        v["client.adresse"] = l.ClientAdresse ?? "";
+        v["client.identifiants"] = l.ClientIdentifiants ?? "";
+        v["vendeur.nom"] = l.Relance.NomUtilisateur;
+        v["relance.objet"] = l.Objet;
+        v["relance.texte"] = l.Texte;
+        v["relance.niveau"] = l.Relance.Niveau.ToString();
+        v["relance.date_limite"] = FormatImpression.Date(l.DateLimiteUtc, fuseau);
+        donnees.Total("relance.montant", l.Relance.MontantEchu);
+        donnees.Total("total.net", l.Relance.MontantEchu);
+        foreach (var d in l.Documents)
+            donnees.Lignes.Add(new LigneImpression(new Dictionary<string, string>
+            {
+                ["piece"] = d.Numero, ["date"] = FormatImpression.Date(d.DateUtc, fuseau), ["echeance"] = FormatImpression.Date(d.EcheanceUtc, fuseau),
+                ["retard"] = d.JoursRetard.ToString(), ["montant"] = FormatImpression.Montant(d.Montant), ["reste"] = FormatImpression.Montant(d.Reste),
+            }, d.Reste));
+        v["date.impression"] = FormatImpression.Date(DateTime.UtcNow, fuseau);
+        return donnees;
+    }
+
     /// <summary>
     /// Données d'exemple de l'éditeur : le vrai magasin, un client et des pièces inventés.
     /// <paramref name="nombreLignes"/> permet de voir la suite sur plusieurs pages.
@@ -227,6 +279,27 @@ public sealed class DonneesImpression
                 societe, debut.AddDays(30));
         }
 
+        if (type == TypeModele.CertificatGarantie)
+        {
+            var achat = DateTime.UtcNow.Date;
+            return Depuis(new CertificatDetail(0, $"GR-{achat.Year}-00042", 0, $"FA-{achat.Year}-00042", 0, "DEM-024", "Démarreur 24 V Renault Premium DXi", "0001241002",
+                0, "Transports Hamdi SARL", "Zone industrielle, Sétif", "SN 4471-2290", achat, 12, achat.AddMonths(12).AddDays(-1),
+                new ReglagesApresVente().ConditionsGarantie, "karim", DateTime.UtcNow, 0, null), societe);
+        }
+        if (type == TypeModele.LettreRelance)
+        {
+            var jour = DateTime.UtcNow.Date;
+            var reglages = new ReglagesApresVente();
+            var docs = Enumerable.Range(0, Math.Max(nombreLignes, 1)).Select(i => new DocumentEchu(i, $"FA-{jour.Year}-{30 + i:00000}", jour.AddDays(-75 + i * 9),
+                jour.AddDays(-45 + i * 9), 18_500 + i * 1_200, 18_500 + i * 1_200, 45 - i * 9)).ToList();
+            var montant = docs.Sum(d => d.Reste);
+            var valeurs = new Dictionary<string, string>
+            {
+                ["relance.montant"] = FormatImpression.Montant(montant), ["relance.date_limite"] = FormatImpression.Date(jour.AddDays(8)), ["relance.delai"] = "8",
+            };
+            return Depuis(new LettreRelance(new RelanceResume(0, 0, "Transports Hamdi SARL", 1, jour, montant, "", "karim"), "Zone industrielle, Sétif",
+                "RC 19/00-1234567B21 · NIF 001919012345678", reglages.ObjetNiveau1, Variables.Remplacer(reglages.TexteNiveau1, valeurs, false), jour.AddDays(8), docs, null), societe);
+        }
         if (ModelesDepart.EstAchat(type))
         {
             var typeAchat = type switch

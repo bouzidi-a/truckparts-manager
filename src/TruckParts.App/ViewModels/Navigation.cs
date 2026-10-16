@@ -54,6 +54,8 @@ public static class CatalogueModules
             new("avoirs", "Avoirs / Retours", "", "4", "Retours clients et factures d'avoir.", typeof(AvoirsViewModel), Permissions.VentesVendre),
             new("consignes", "Consignes", "", "4", "Pièces en échange standard : consigne encaissée et remboursée au retour de l'ancienne pièce.",
                 typeof(ConsignesViewModel), Permissions.VentesVendre),
+            new("garanties", "Garanties", "", "7", "Certificats de garantie des pièces vendues : numéro de série, durée, conditions.",
+                typeof(GarantiesViewModel), Permissions.VentesVendre),
         ]),
         ("Achats", false,
         [
@@ -103,6 +105,8 @@ public static class CatalogueModules
         [
             new("caisse", "Caisse", "", "4", "Ouverture, clôture et rapport Z de la caisse.", typeof(CaisseViewModel), Permissions.VentesVendre),
             new("reglements", "Règlements", "", "4", "Paiements des clients (partiels, plusieurs documents, chèques) et relevés de compte.", typeof(ReglementsViewModel), Permissions.VentesVendre),
+            new("relances", "Relances", "", "7", "Clients en retard de paiement et lettres de relance (rappel, relance ferme, mise en demeure).",
+                typeof(RelancesViewModel), Permissions.VentesVendre),
             new("reglements-fournisseurs", "Règlements fournisseurs", "", "5", "Paiements aux fournisseurs (espèces, chèques à échéance, virements) et ce qui leur est dû.",
                 typeof(ReglementsFournisseursViewModel), Permissions.AchatsPayer),
             new("depenses", "Dépenses", "", "4", "Loyer, électricité, transport, salaires…", typeof(DepensesViewModel), Permissions.DepensesSaisir),

@@ -82,6 +82,21 @@ public static class Variables
         new("releve.du61a90", "Dû depuis 61 à 90 jours", "Relevé", "10 000,00"),
         new("releve.duplus90", "Dû depuis plus de 90 jours", "Relevé", "0,00"),
 
+        new("garantie.designation", "Pièce garantie", "Garantie", "Démarreur 24 V Bosch"),
+        new("garantie.code", "Code de la pièce", "Garantie", "DEM-024"),
+        new("garantie.reference", "Référence OE", "Garantie", "0001241002"),
+        new("garantie.serie", "Numéro de série", "Garantie", "SN 4471-2290"),
+        new("garantie.debut", "Date d'achat", "Garantie", "15/10/2026"),
+        new("garantie.fin", "Fin de la garantie", "Garantie", "14/10/2027"),
+        new("garantie.mois", "Durée (mois)", "Garantie", "12"),
+        new("garantie.document", "Document de vente", "Garantie", "FA-2026-00042"),
+        new("garantie.conditions", "Conditions de la garantie", "Garantie", "La garantie couvre…"),
+        new("relance.objet", "Objet de la lettre", "Relance", "Rappel de paiement"),
+        new("relance.texte", "Texte de la lettre", "Relance", "Madame, Monsieur, …"),
+        new("relance.niveau", "Niveau (1, 2, 3)", "Relance", "1"),
+        new("relance.montant", "Somme due", "Relance", "54 100,00"),
+        new("relance.date_limite", "Payer avant le", "Relance", "23/10/2026"),
+        new("relance.delai", "Délai accordé (jours)", "Relance", "8"),
         new("page", "Numéro de la page", "Page", "1"),
         new("pages", "Nombre de pages", "Page", "2"),
         new("date.impression", "Date d'impression", "Page", "15/10/2026"),
@@ -107,6 +122,9 @@ public static class Variables
         new("debit", "Débit (relevé)", "Relevé", "72 000,00"),
         new("credit", "Crédit (relevé)", "Relevé", "50 000,00"),
         new("solde", "Solde (relevé)", "Relevé", "34 000,00"),
+        new("echeance", "Échéance (relance)", "Relance", "14/09/2026"),
+        new("reste", "Reste dû (relance)", "Relance", "18 500,00"),
+        new("retard", "Jours de retard (relance)", "Relance", "31"),
     ];
 
     private static readonly HashSet<string> Connues =

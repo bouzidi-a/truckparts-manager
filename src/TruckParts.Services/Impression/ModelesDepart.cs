@@ -29,12 +29,15 @@ public static class ModelesDepart
         TypeModele.BonSortie => "Bon de sortie",
         TypeModele.CommandeClient => "Bon de commande client",
         TypeModele.FactureAcompte => "Facture d'acompte",
+        TypeModele.CertificatGarantie => "Certificat de garantie",
+        TypeModele.LettreRelance => "Lettre de relance",
         _ => type.ToString(),
     };
 
     public static ModeleContenu Creer(TypeModele type, string depart, ModelesImpression? reglages = null)
     {
         var r = reglages ?? new ModelesImpression();
+        if (type is TypeModele.CertificatGarantie or TypeModele.LettreRelance) return CreerLettre(type, Noms.Contains(depart) ? depart : Classique, r);
         var style = Noms.Contains(depart) ? depart : Classique;
         var moderne = style == Moderne;
         var compact = style == Compact;
@@ -209,6 +212,93 @@ public static class ModelesDepart
         if (!string.IsNullOrWhiteSpace(r.TextePied) && !achat)
             Ajouter(Texte("Phrase de fin", r.TextePied.Trim(), 40, 282.5, 130, 4.5, taille - 1, couleur: accent, aligne: AlignementTexte.Centre, visibilite: VisibilitePage.DernierePage));
         Ajouter(Texte("Numéro de page", "Page {page} / {pages}", 165, 282.5, 35, 4.5, taille - 2, couleur: gris, aligne: AlignementTexte.Droite));
+        return m;
+    }
+
+    /// <summary>
+    /// Certificat de garantie et lettre de relance : pas de tableau de vente, une mise en page de lettre
+    /// (en-tête du magasin, destinataire, texte, signature).
+    /// </summary>
+    private static ModeleContenu CreerLettre(TypeModele type, string depart, ModelesImpression r)
+    {
+        var moderne = depart == Moderne;
+        var accent = string.IsNullOrWhiteSpace(r.CouleurPrincipale) ? "#185FA5" : r.CouleurPrincipale;
+        var taille = Math.Clamp(r.TaillePolice, 7, 14);
+        var gris = "#5F6670";
+        var m = new ModeleContenu { Page = new PageModele { Police = string.IsNullOrWhiteSpace(r.Police) ? "Segoe UI" : r.Police, TaillePolice = taille } };
+        var e = m.Elements;
+        var surBandeau = moderne ? "#FFFFFF" : null;
+        if (moderne)
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Bandeau", X = 10, Y = 10, Largeur = 190, Hauteur = 30, Fond = accent, RayonCoins = 2.5, Preimprime = true });
+        var decalLogo = r.AfficherLogo ? 34 : 0;
+        var marge = moderne ? 3 : 0;
+        if (r.AfficherLogo) e.Add(Logo(10 + marge, 10 + marge * 0.6, 30, moderne ? 24 : 22));
+        var nom = Texte("Nom du magasin", "{magasin.nom}", 10 + decalLogo + marge, 11, 108 - decalLogo, 9, taille + 6, gras: true, couleur: surBandeau ?? accent, preimprime: true);
+        nom.AjusterTaille = true;
+        e.Add(nom);
+        e.Add(Texte("Coordonnées", "[{magasin.adresse}][ — {magasin.ville}]\n[Tél. {magasin.tel}][ · {magasin.tel2}][ · {magasin.email}]",
+            10 + decalLogo + marge, 20, 108 - decalLogo, 12, taille - 1.5, couleur: surBandeau, preimprime: true));
+        var garantie = type == TypeModele.CertificatGarantie;
+        var titre = Texte("Titre", garantie ? "CERTIFICAT DE GARANTIE" : "{relance.objet}", 120 - marge, 11, 80, 11, garantie ? taille + 9 : taille + 5, gras: true,
+            couleur: surBandeau ?? accent, aligne: AlignementTexte.Droite);
+        titre.AjusterTaille = true;
+        e.Add(titre);
+        e.Add(Texte("Numéro", garantie ? "N° {document.numero}" : "[{magasin.ville}, le ]{document.date}", 120 - marge, 24, 80, 6, taille + 1, gras: garantie,
+            couleur: surBandeau, aligne: AlignementTexte.Droite));
+        if (garantie) e.Add(Texte("Date", "Date : {document.date}", 120 - marge, 30, 80, 6, taille - 0.5, couleur: surBandeau, aligne: AlignementTexte.Droite));
+        e.Add(Texte("Identifiants du magasin", "[RC {magasin.rc}][ · NIF {magasin.nif}][ · NIS {magasin.nis}][ · AI {magasin.ai}][ · RIB {magasin.rib}]",
+            10, 42.5, 190, 4.5, taille - 2, couleur: gris, preimprime: true));
+        e.Add(new ElementModele { Type = TypeElement.Ligne, Nom = "Trait sous l'en-tête", X = 10, Y = 48, Largeur = 190, Hauteur = 0, EpaisseurBordure = 0.35, Couleur = accent, Preimprime = true });
+
+        if (garantie)
+        {
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre client", X = 10, Y = 54, Largeur = 92, Hauteur = 28, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5 });
+            e.Add(Texte("Titre « Client »", "CLIENT", 13, 55.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent));
+            e.Add(Texte("Client", "{client.nom}\n{client.adresse}", 13, 61, 86, 20, taille + 0.5));
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre achat", X = 108, Y = 54, Largeur = 92, Hauteur = 28, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5 });
+            e.Add(Texte("Titre « Achat »", "ACHAT", 111, 55.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent));
+            e.Add(Texte("Achat", "Acheté le {garantie.debut}\nDocument : {garantie.document}\nVendeur : {vendeur.nom}", 111, 61, 86, 20, taille));
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre pièce", X = 10, Y = 88, Largeur = 190, Hauteur = 52, Fond = "#F3F5F8", RayonCoins = 2 });
+            e.Add(Texte("Titre « Pièce garantie »", "PIÈCE GARANTIE", 14, 91, 100, 5, taille - 1, gras: true, couleur: accent));
+            e.Add(Texte("Pièce", "{garantie.designation}", 14, 98, 182, 8, taille + 4, gras: true));
+            e.Add(Texte("Détail de la pièce", "Code : {garantie.code}[\nRéférence : {garantie.reference}][\nN° de série : {garantie.serie}]", 14, 107, 110, 22, taille + 1));
+            e.Add(Texte("Durée", "Garantie {garantie.mois} mois\njusqu'au {garantie.fin}", 126, 107, 70, 22, taille + 3, gras: true, couleur: accent, aligne: AlignementTexte.Droite));
+            e.Add(Texte("Titre « Conditions »", "CONDITIONS DE LA GARANTIE", 10, 148, 120, 5, taille - 1, gras: true, couleur: accent));
+            e.Add(Texte("Conditions", "{garantie.conditions}", 10, 154, 190, 60, taille - 0.5));
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre signature magasin", X = 10, Y = 225, Largeur = 92, Hauteur = 28, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5 });
+            e.Add(Texte("Signature magasin", "Le magasin (cachet et signature)", 13, 226, 86, 5, taille - 1.5, couleur: gris));
+            e.Add(new ElementModele { Type = TypeElement.Rectangle, Nom = "Cadre signature client", X = 108, Y = 225, Largeur = 92, Hauteur = 28, CouleurBordure = "#B8BEC6", EpaisseurBordure = 0.3, RayonCoins = 1.5 });
+            e.Add(Texte("Signature client", "Le client", 111, 226, 86, 5, taille - 1.5, couleur: gris));
+            e.Add(Texte("Rappel", "Conservez ce certificat avec votre document de vente : il est demandé pour toute réclamation.", 10, 262, 190, 6, taille - 1.5,
+                couleur: gris, aligne: AlignementTexte.Centre));
+        }
+        else
+        {
+            e.Add(Texte("Destinataire", "{client.nom}\n{client.adresse}\n{client.identifiants}", 115, 58, 85, 24, taille + 0.5));
+            e.Add(Texte("Objet", "Objet : {relance.objet}", 10, 88, 190, 6, taille + 1, gras: true));
+            e.Add(Texte("Texte de la lettre", "{relance.texte}", 10, 98, 190, 62, taille + 0.5));
+            var tableau = new ElementModele
+            {
+                Type = TypeElement.Tableau, Nom = "Documents échus", X = 10, Y = 164, Largeur = 190, Hauteur = 66, YSuite = 54, HauteurLigne = 5.5, HauteurEntete = 6.5,
+                FondEntete = moderne ? accent : "#DCDFE3", CouleurEntete = moderne ? "#FFFFFF" : "#1C1F24", Bordures = BorduresTableau.Horizontales, Taille = taille - 0.5,
+            };
+            foreach (var c in new ColonneTableau[]
+            {
+                new() { Champ = "piece", Titre = "Document", Largeur = 34 }, new() { Champ = "date", Titre = "Date", Largeur = 24 },
+                new() { Champ = "echeance", Titre = "Échéance", Largeur = 24 }, new() { Champ = "retard", Titre = "Retard (jours)", Largeur = 26, Alignement = AlignementTexte.Droite },
+                new() { Champ = "montant", Titre = "Montant", Largeur = 30, Alignement = AlignementTexte.Droite }, new() { Champ = "reste", Titre = "Reste dû", Largeur = 30, Alignement = AlignementTexte.Droite },
+            })
+                tableau.Colonnes.Add(c);
+            e.Add(tableau);
+            var totaux = new ElementModele
+            {
+                Type = TypeElement.Totaux, Nom = "Total dû", X = 105, Y = 233, Largeur = 95, Hauteur = 10, Visibilite = VisibilitePage.DernierePage, CouleurBordure = accent, Taille = taille,
+            };
+            totaux.LignesTotaux.Add(new LigneTotal { Champ = "total.net", Libelle = "TOTAL DÛ", Fort = true });
+            e.Add(totaux);
+            e.Add(Texte("Signature", "Le gérant\n\n\n(cachet et signature)", 120, 250, 80, 24, taille, aligne: AlignementTexte.Centre, visibilite: VisibilitePage.DernierePage));
+        }
+        e.Add(Texte("Numéro de page", "Page {page} / {pages}", 165, 282.5, 35, 4.5, taille - 2, couleur: gris, aligne: AlignementTexte.Droite));
         return m;
     }
 

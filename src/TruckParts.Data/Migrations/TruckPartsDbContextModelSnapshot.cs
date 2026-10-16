@@ -306,6 +306,101 @@ namespace TruckParts.Data.Migrations
                     b.ToTable("ArticleReferences", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.CertificatGarantie", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ArticleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClientNom")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Conditions")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateDebutUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DateFinUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DocumentNumero")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LigneDocumentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ModeleVersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Mois")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NomUtilisateur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NombreImpressions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Numero")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumeroSerie")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("LigneDocumentId");
+
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
+                    b.HasIndex("NumeroSerie");
+
+                    b.ToTable("CertificatsGarantie", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.Client", b =>
                 {
                     b.Property<int>("Id")
@@ -1728,6 +1823,44 @@ namespace TruckParts.Data.Migrations
                     b.ToTable("ReglementsFournisseurs", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.RelanceClient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Documents")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ModeleVersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("MontantEchu")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Niveau")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NomUtilisateur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId", "DateUtc");
+
+                    b.ToTable("RelancesClients", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -2062,6 +2195,21 @@ namespace TruckParts.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.CertificatGarantie", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TruckParts.Domain.Entities.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.ClientFavori", b =>
                 {
                     b.HasOne("TruckParts.Domain.Entities.Article", "Article")
@@ -2334,6 +2482,15 @@ namespace TruckParts.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Fournisseur");
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.RelanceClient", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.RolePermission", b =>
