@@ -29,6 +29,8 @@
 
             <Button Content="Créer le compte et commencer" Style="{StaticResource BoutonPrincipal}" IsDefault="True"
                     Margin="0,18,0,0" Padding="12,8" Command="{Binding CreerCommand}"/>
+            <Button Content="Ce PC rejoint le serveur du magasin (plusieurs postes)…" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Center"
+                    Margin="0,10,0,0" Click="ReglerBase_Click"/>
         </StackPanel>
     </Border>
 </Window>

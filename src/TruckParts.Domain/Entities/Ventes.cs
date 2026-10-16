@@ -34,9 +34,10 @@ public enum StatutDocument
 }
 
 /// <summary>Un document de vente : en-tête, client, totaux et lignes (docs/04 — Documents).</summary>
-public class Document
+public class Document : IVersionne
 {
     public int Id { get; set; }
+    public int Version { get; set; }
     public TypeDocument Type { get; set; }
     public StatutDocument Statut { get; set; } = StatutDocument.Brouillon;
 

@@ -135,6 +135,8 @@ public static class CatalogueModules
                 typeof(JournalAuditViewModel), Permissions.AuditConsulter),
             new("sauvegarde", "Sauvegarde", "", "1", "Sauvegardes automatiques et restauration.",
                 typeof(SauvegardeViewModel), Permissions.SauvegardeGerer),
+            new("poste", "Poste et base de données", "", "7", "Base locale ou serveur du magasin (plusieurs postes), postes connectés.",
+                typeof(PosteViewModel), Permissions.ParametresModifier),
         ]),
     ];
 

@@ -1,0 +1,89 @@
+<Window x:Class="TruckParts.App.Views.BaseDonneesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Base de données — TruckParts Manager" Width="560" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Style="{StaticResource FenetreStyle}">
+    <Border Padding="28">
+        <StackPanel>
+            <TextBlock Text="Où ce PC trouve la base" Style="{StaticResource Titre}"/>
+            <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,0,0,8">
+                <Run Text="Poste :"/>
+                <Run Text="{Binding NomPoste, Mode=OneWay}" FontWeight="SemiBold"/>
+            </TextBlock>
+
+            <Border Style="{StaticResource BandeauErreur}" Margin="0,0,0,10" Visibility="{Binding Probleme, Converter={StaticResource SiRempli}}">
+                <TextBlock Text="{Binding Probleme}" TextWrapping="Wrap"/>
+            </Border>
+
+            <RadioButton Content="Ce PC travaille seul (base sur ce PC)" IsChecked="{Binding SurServeur, Converter={StaticResource Inverse}}" Margin="0,4"/>
+            <RadioButton Content="Plusieurs postes : la base est sur le serveur du magasin" IsChecked="{Binding SurServeur}" Margin="0,4"/>
+
+            <StackPanel Visibility="{Binding SurServeur, Converter={StaticResource SiVrai}}" Margin="0,6,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Serveur (nom du PC ou adresse IP)" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Hote, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Port" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Port}"/>
+                    </StackPanel>
+                </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Base" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Base, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Utilisateur" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding Utilisateur, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Mot de passe" Style="{StaticResource Etiquette}"/>
+                        <PasswordBox x:Name="ChampMotDePasse"/>
+                    </StackPanel>
+                </Grid>
+                <CheckBox IsChecked="{Binding EstServeur}" Margin="0,10,0,0">
+                    <TextBlock TextWrapping="Wrap" Text="Ce PC est le serveur : PostgreSQL est installé ici, et il fait la sauvegarde automatique du jour."/>
+                </CheckBox>
+                <Border Style="{StaticResource BandeauInfo}" Margin="0,10,0,0" Visibility="{Binding AfficherCopie, Converter={StaticResource SiVrai}}">
+                    <StackPanel>
+                        <CheckBox IsChecked="{Binding CopierDonnees}" FontWeight="SemiBold"
+                                  Content="Copier les données de ce PC sur le serveur (passage en réseau)"/>
+                        <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="22,2,0,0"
+                                   Text="À faire une seule fois, sur le PC qui a les données du magasin. Une sauvegarde de ce PC est faite avant. Les autres postes se branchent ensuite sur le serveur sans copier."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <Border Style="{StaticResource BandeauErreur}" Margin="0,12,0,0" Visibility="{Binding Erreur, Converter={StaticResource SiRempli}}">
+                <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Style="{StaticResource BandeauInfo}" Margin="0,12,0,0" Visibility="{Binding ResultatTest, Converter={StaticResource SiRempli}}">
+                <TextBlock Text="{Binding ResultatTest}" TextWrapping="Wrap"/>
+            </Border>
+            <TextBlock Text="{Binding Avancement}" Style="{StaticResource Secondaire}" Margin="0,8,0,0" TextWrapping="Wrap"
+                       Visibility="{Binding Avancement, Converter={StaticResource SiRempli}}"/>
+
+            <DockPanel Margin="0,18,0,0" IsEnabled="{Binding Occupe, Converter={StaticResource Inverse}}">
+                <Button DockPanel.Dock="Right" Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" Padding="14,7" Command="{Binding EnregistrerCommand}"/>
+                <Button DockPanel.Dock="Right" Content="Fermer" Margin="8,0,0,0" Command="{Binding QuitterCommand}"/>
+                <Button Content="Tester la connexion" HorizontalAlignment="Left" Command="{Binding TesterCommand}"
+                        Visibility="{Binding SurServeur, Converter={StaticResource SiVrai}}"/>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</Window>

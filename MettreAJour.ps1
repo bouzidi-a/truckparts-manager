@@ -11,7 +11,7 @@
 param(
     [switch]$SansLancer,      # met à jour et compile, sans ouvrir l'application
     [switch]$Diagnostic,      # affiche seulement le test de connexion à GitHub
-    [string]$Branche = 'main-acavkg'   # branche à installer (ex. -Branche etape-5-achats pour essayer une étape)
+    [string]$Branche = 'main'   # branche à installer (ex. -Branche etape-5-achats pour essayer une étape)
 )
 
 $Depot = 'https://github.com/bouzidi-a/truckparts-manager.git'

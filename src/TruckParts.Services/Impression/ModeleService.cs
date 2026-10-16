@@ -51,7 +51,8 @@ public sealed class ModeleService(
     AuditService audit,
     ParametresService parametres,
     AppPaths chemins,
-    TimeProvider horloge)
+    TimeProvider horloge,
+    ImagesService? images = null)
 {
     public const string ExtensionFichier = ".tpmodele";
     private const string FormatFichier = "truckparts-modele";
@@ -228,10 +229,11 @@ public sealed class ModeleService(
         if (!File.Exists(cheminSource)) return Resultat<string>.Echec("Fichier introuvable.");
         var nom = NomLibre(Path.GetFileNameWithoutExtension(cheminSource), extension);
         File.Copy(cheminSource, Path.Combine(chemins.DossierImages, nom));
+        images?.Publier(nom);
         return Resultat<string>.Succes(nom);
     }
 
-    public string CheminImage(string nomFichier) => Path.Combine(chemins.DossierImages, Path.GetFileName(nomFichier));
+    public string CheminImage(string nomFichier) => images?.Assurer(nomFichier) ?? Path.Combine(chemins.DossierImages, Path.GetFileName(nomFichier));
 
     // ---------- Export / import ----------
 
@@ -388,7 +390,7 @@ public sealed class ModeleService(
         if (propre.Length == 0) propre = "image";
         if (propre.Length > 40) propre = propre[..40];
         var nom = propre + extension;
-        for (var i = 2; File.Exists(Path.Combine(chemins.DossierImages, nom)); i++) nom = $"{propre}_{i}{extension}";
+        for (var i = 2; images?.Existe(nom) ?? File.Exists(Path.Combine(chemins.DossierImages, nom)); i++) nom = $"{propre}_{i}{extension}";
         return nom;
     }
 

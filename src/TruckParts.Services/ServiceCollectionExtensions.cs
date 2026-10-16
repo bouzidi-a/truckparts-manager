@@ -45,6 +45,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<GarantieService>();
         services.AddSingleton<RelanceService>();
         services.AddSingleton<TransfertService>();
+        services.AddSingleton<ReseauService>();
+        services.AddSingleton<ImagesService>();
         return services;
     }
 }

@@ -45,13 +45,17 @@ public class MontantsTests
         var connexion = db.Database.GetDbConnection();
         connexion.Open();
         using var commande = connexion.CreateCommand();
-        commande.CommandText = $"SELECT PrixDetail, PrixGarage, PrixRevendeur, typeof(PrixDetail) FROM Articles WHERE Id = {id}";
-        using var lecteur = commande.ExecuteReader();
-        Assert.True(lecteur.Read());
-        Assert.Equal(240050L, lecteur.GetInt64(0));
-        Assert.Equal(219999L, lecteur.GetInt64(1));
-        Assert.Equal(1L, lecteur.GetInt64(2)); // 0,005 DA arrondi au centime supérieur
-        Assert.Equal("integer", lecteur.GetString(3));
+        commande.CommandText = t.EstPostgres
+            ? $"SELECT \"PrixDetail\", \"PrixGarage\", \"PrixRevendeur\", 'integer' FROM \"Articles\" WHERE \"Id\" = {id} AND pg_typeof(\"PrixDetail\") = 'bigint'::regtype"
+            : $"SELECT PrixDetail, PrixGarage, PrixRevendeur, typeof(PrixDetail) FROM Articles WHERE Id = {id}";
+        using (var lecteur = commande.ExecuteReader())
+        {
+            Assert.True(lecteur.Read());
+            Assert.Equal(240050L, lecteur.GetInt64(0));
+            Assert.Equal(219999L, lecteur.GetInt64(1));
+            Assert.Equal(1L, lecteur.GetInt64(2)); // 0,005 DA arrondi au centime supérieur
+            Assert.Equal("integer", lecteur.GetString(3));
+        }
 
         var article = db.Articles.Single(a => a.Id == id);
         Assert.Equal(2400.50m, article.PrixDetail);

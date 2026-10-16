@@ -101,6 +101,20 @@ public sealed partial class SauvegardeViewModel(SauvegardeService sauvegardes, P
             Erreur("Choisissez d'abord une sauvegarde dans la liste.");
             return;
         }
+        if (sauvegardes.SurServeur)
+        {
+            if (!Dialogues.Confirmer(
+                    $"Restaurer la sauvegarde du {fichier.Date:dd/MM/yyyy à HH:mm} sur le serveur ?\n\n" +
+                    "Les données de TOUS les postes seront remplacées tout de suite ; tout ce qui a été fait depuis sera perdu " +
+                    "(une sauvegarde de sécurité est faite avant).\n\nFermez d'abord l'application sur les autres postes."))
+                return;
+            if (Verifier(await sauvegardes.RestaurerSurServeurAsync(fichier.Chemin), "Sauvegarde restaurée sur le serveur. L'application redémarre."))
+            {
+                RechargerFichiers();
+                App.Redemarrer();
+            }
+            return;
+        }
         if (!Dialogues.Confirmer(
                 $"Restaurer la sauvegarde du {fichier.Date:dd/MM/yyyy à HH:mm} ?\n\n" +
                 "Toutes les modifications faites depuis seront perdues. La base actuelle est gardée de côté par sécurité.\n" +

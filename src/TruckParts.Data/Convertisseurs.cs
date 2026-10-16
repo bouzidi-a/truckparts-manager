@@ -14,3 +14,11 @@ public sealed class CentimesConverter() : ValueConverter<decimal, long>(
 public sealed class MilliemesConverter() : ValueConverter<decimal, long>(
     v => (long)Math.Round(v * 1000m, MidpointRounding.AwayFromZero),
     v => v / 1000m);
+
+/// <summary>
+/// PostgreSQL : toutes les dates de l'application sont en UTC ; elles sont écrites telles quelles dans une colonne
+/// « timestamp without time zone » (aucun décalage horaire appliqué) et relues sans fuseau, comme avec SQLite.
+/// </summary>
+public sealed class DateSansFuseauConverter() : ValueConverter<DateTime, DateTime>(
+    v => DateTime.SpecifyKind(v, DateTimeKind.Unspecified),
+    v => DateTime.SpecifyKind(v, DateTimeKind.Unspecified));

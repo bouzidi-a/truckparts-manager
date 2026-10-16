@@ -8,6 +8,34 @@ namespace TruckParts.Tests;
 public class ParametresServiceTests
 {
     [Fact]
+    public async Task Les_imprimantes_sont_propres_a_chaque_poste()
+    {
+        using var t = new BaseDeTest();
+        await t.ConnecterAdminAsync();
+        // Un autre PC a déjà choisi ses imprimantes dans la section commune.
+        Assert.True((await t.Parametres.EnregistrerAsync(ClesParametres.ModelesImpression, new ModelesImpression { CouleurPrincipale = "#185FA5" })).Ok);
+        await using (var db = t.Db())
+        {
+            var p = db.Parametres.Single(x => x.Cle == ClesParametres.ModelesImpression);
+            p.Valeur = p.Valeur!.Replace("\"ImprimanteA4\":null", "\"ImprimanteA4\":\"HP Bureau\"");
+            db.Parametres.Remove(db.Parametres.Single(x => x.Cle == ClesParametres.Imprimantes(AuditService.Poste)));
+            await db.SaveChangesAsync();
+        }
+        Assert.Equal("HP Bureau", (await t.Parametres.LireAsync<ModelesImpression>(ClesParametres.ModelesImpression)).ImprimanteA4); // rien choisi ici
+
+        var reglages = await t.Parametres.LireAsync<ModelesImpression>(ClesParametres.ModelesImpression);
+        reglages.ImprimanteA4 = "Canon Comptoir";
+        reglages.CouleurPrincipale = "#A51818";
+        Assert.True((await t.Parametres.EnregistrerAsync(ClesParametres.ModelesImpression, reglages)).Ok);
+
+        var relus = await t.Parametres.LireAsync<ModelesImpression>(ClesParametres.ModelesImpression);
+        Assert.Equal("Canon Comptoir", relus.ImprimanteA4);
+        Assert.Equal("#A51818", relus.CouleurPrincipale); // le reste est commun à tous les postes
+        await using var verif = t.Db();
+        Assert.Contains("HP Bureau", verif.Parametres.Single(x => x.Cle == ClesParametres.ModelesImpression).Valeur); // l'autre PC garde la sienne
+    }
+
+    [Fact]
     public async Task Sans_parametres_enregistres_on_obtient_l_algerie_sans_tva()
     {
         using var t = new BaseDeTest();
@@ -112,6 +140,15 @@ public class SauvegardeServiceTests
         await AuthServiceTests.CreerVendeurAsync(t, "karim");
         Assert.Equal(2, (await t.Utilisateurs.ListerAsync()).Count);
 
+        if (t.EstPostgres)
+        {
+            // Serveur : la restauration est immédiate, après une sauvegarde de sécurité.
+            Assert.False((await t.Sauvegardes.ProgrammerRestaurationAsync(sauvegarde)).Ok);
+            Assert.True((await t.Sauvegardes.RestaurerSurServeurAsync(sauvegarde)).Ok);
+            Assert.Single(await t.Utilisateurs.ListerAsync());
+            Assert.Equal(2, t.Sauvegardes.Lister(await t.Sauvegardes.LireConfigAsync()).Count);
+            return;
+        }
         Assert.True((await t.Sauvegardes.ProgrammerRestaurationAsync(sauvegarde)).Ok);
         Assert.True(SauvegardeService.AppliquerRestaurationEnAttente(t.Chemins));
 

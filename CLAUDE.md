@@ -18,7 +18,9 @@ The owner reads English, the app's interface is in **French**.
   (e.g. `etape-2-articles`), `main` keeps the last validated stage.
 - Every stage ends with: build without warnings, all tests passing, `CHANGELOG.md` and the status table in
   `docs/06-roadmap-stages.md` updated.
-- Code identifiers and UI texts in French, docs in English. Services return `Resultat`, check rights with
+- Code identifiers and UI texts in French, docs in English.
+- **Two databases** (Stage 7): SQLite (one PC) and PostgreSQL (several PCs). Every model change needs a migration in
+  `src/TruckParts.Data` **and** `src/TruckParts.Data.Postgres` (docs/12, docs/13); no engine-specific SQL. Services return `Resultat`, check rights with
   `SessionUtilisateur.Peut(...)` and write to the audit journal for sensitive changes.
 
 ## Build and test
@@ -26,5 +28,6 @@ The owner reads English, the app's interface is in **French**.
 dotnet build TruckParts.sln
 dotnet test
 ```
+With `TRUCKPARTS_TEST_POSTGRES` set (docs/13), `dotnet test` runs the same tests on PostgreSQL.
 On Linux (cloud), the WPF project needs `-p:EnableWindowsTargeting=true` to build and the app cannot be run;
 test the Domain/Data/Services layers with xUnit and keep the XAML simple and consistent with existing views.

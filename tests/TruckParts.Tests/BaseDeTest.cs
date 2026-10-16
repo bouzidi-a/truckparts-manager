@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TruckParts.Data;
 using TruckParts.Services.Achats;
 using TruckParts.Services.Rapports;
@@ -23,10 +24,21 @@ public sealed class HorlogeDeTest(DateTimeOffset depart) : TimeProvider
     public void Avancer(TimeSpan duree) => Maintenant += duree;
 }
 
-/// <summary>Une base SQLite neuve dans un dossier temporaire, avec tous les services branchés dessus.</summary>
+/// <summary>
+/// Une base neuve avec tous les services branchés dessus : un fichier SQLite dans un dossier temporaire, ou — si la
+/// variable TRUCKPARTS_TEST_POSTGRES donne la connexion d'un serveur PostgreSQL de test — une base PostgreSQL neuve
+/// (copiée d'un modèle déjà migré), pour passer les mêmes tests sur le mode plusieurs postes.
+/// </summary>
 public sealed class BaseDeTest : IDisposable
 {
     public const string MotDePasseAdmin = "admin-test-123";
+    public const string VariablePostgres = "TRUCKPARTS_TEST_POSTGRES";
+
+    /// <summary>Connexion administrateur au serveur PostgreSQL de test, ou null (tests sur SQLite).</summary>
+    public static string? ServeurPostgres { get; } = Environment.GetEnvironmentVariable(VariablePostgres) is { Length: > 0 } c ? c : null;
+
+    public bool EstPostgres => ServeurPostgres is not null;
+    private readonly string? _basePostgres;
 
     private sealed class Fabrique(DbContextOptions<TruckPartsDbContext> options) : IDbContextFactory<TruckPartsDbContext>
     {
@@ -37,15 +49,24 @@ public sealed class BaseDeTest : IDisposable
     {
         Dossier = Path.Combine(Path.GetTempPath(), "truckparts-tests", Guid.NewGuid().ToString("N"));
         Chemins = new AppPaths(Dossier);
-        var options = new DbContextOptionsBuilder<TruckPartsDbContext>().UseSqlite(Chemins.ChaineConnexion).Options;
+        DbContextOptions<TruckPartsDbContext> options;
+        if (ServeurPostgres is null)
+            options = new DbContextOptionsBuilder<TruckPartsDbContext>().UseSqlite(Chemins.ChaineConnexion).Options;
+        else
+        {
+            _basePostgres = BasesPostgres.Creer();
+            options = ConnexionBase.OptionsPostgres(BasesPostgres.Chaine(_basePostgres));
+        }
         Fabrique_ = new Fabrique(options);
         using (var db = Fabrique_.CreateDbContext()) DatabaseInitializer.Initialiser(db);
 
         Audit = new AuditService(Fabrique_, Session, Horloge);
         Auth = new AuthService(Fabrique_, Hacheur, Session, Audit, Horloge);
         Utilisateurs = new UtilisateurService(Fabrique_, Hacheur, Session, Audit, Horloge);
-        Parametres = new ParametresService(Fabrique_, Session, Audit, Chemins);
-        Sauvegardes = new SauvegardeService(Chemins, Parametres, Session, Audit, Horloge);
+        ConfigurationBase = new ConfigurationBase { Mode = EstPostgres ? ModeBase.Serveur : ModeBase.Local, EstServeur = true };
+        Images = new ImagesService(Fabrique_, Chemins, ConfigurationBase);
+        Parametres = new ParametresService(Fabrique_, Session, Audit, Chemins, Images);
+        Sauvegardes = new SauvegardeService(Chemins, Parametres, Session, Audit, Horloge, ConfigurationBase, Fabrique_);
         Numerotation = new NumerotationService(Fabrique_);
         Referentiels = new ReferentielService(Fabrique_, Session, Audit);
         Articles = new ArticleService(Fabrique_, Session, Audit, Horloge);
@@ -59,7 +80,7 @@ public sealed class BaseDeTest : IDisposable
         Ventes = new VenteService(Fabrique_, Session, Audit, Horloge);
         Reglements = new ReglementService(Fabrique_, Session, Audit, Horloge);
         Caisse = new CaisseService(Fabrique_, Session, Audit, Horloge);
-        Modeles = new ModeleService(Fabrique_, Session, Audit, Parametres, Chemins, Horloge);
+        Modeles = new ModeleService(Fabrique_, Session, Audit, Parametres, Chemins, Horloge, Images);
         Achats = new AchatService(Fabrique_, Session, Audit, Horloge);
         ReglementsFournisseurs = new ReglementFournisseurService(Fabrique_, Session, Audit, Horloge);
         Rapports = new RapportService(Fabrique_, Session, Horloge);
@@ -81,6 +102,8 @@ public sealed class BaseDeTest : IDisposable
     public UtilisateurService Utilisateurs { get; }
     public ParametresService Parametres { get; }
     public SauvegardeService Sauvegardes { get; }
+    public ConfigurationBase ConfigurationBase { get; }
+    public ImagesService Images { get; }
     public NumerotationService Numerotation { get; }
     public ReferentielService Referentiels { get; }
     public ArticleService Articles { get; }
@@ -148,6 +171,52 @@ public sealed class BaseDeTest : IDisposable
     public void Dispose()
     {
         SqliteConnection.ClearAllPools();
+        if (_basePostgres is not null) BasesPostgres.Supprimer(_basePostgres);
         try { Directory.Delete(Dossier, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}
+
+/// <summary>Bases PostgreSQL de test : un modèle migré une fois par lancement, puis une copie rapide par test.</summary>
+internal static class BasesPostgres
+{
+    private const string Modele = "tp_test_modele";
+    private static readonly object Verrou = new();
+    private static bool _modelePret;
+
+    public static string Chaine(string baseDeDonnees) =>
+        new NpgsqlConnectionStringBuilder(BaseDeTest.ServeurPostgres) { Database = baseDeDonnees, Pooling = true }.ToString();
+
+    public static string Creer()
+    {
+        var nom = "tp_test_" + Guid.NewGuid().ToString("N");
+        lock (Verrou)
+        {
+            if (!_modelePret)
+            {
+                Executer($"DROP DATABASE IF EXISTS {Modele} WITH (FORCE)");
+                Executer($"CREATE DATABASE {Modele}");
+                using (var db = new TruckPartsDbContext(ConnexionBase.OptionsPostgres(Chaine(Modele))))
+                    DatabaseInitializer.Initialiser(db);
+                NpgsqlConnection.ClearAllPools();
+                _modelePret = true;
+            }
+            // Une seule copie à la fois : PostgreSQL refuse de copier un modèle pendant qu'une autre copie le lit.
+            Executer($"CREATE DATABASE {nom} TEMPLATE {Modele}");
+        }
+        return nom;
+    }
+
+    public static void Supprimer(string nom)
+    {
+        NpgsqlConnection.ClearAllPools();
+        try { Executer($"DROP DATABASE IF EXISTS {nom} WITH (FORCE)"); } catch (NpgsqlException) { }
+    }
+
+    private static void Executer(string sql)
+    {
+        using var connexion = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(BaseDeTest.ServeurPostgres) { Database = "postgres", Pooling = false }.ToString());
+        connexion.Open();
+        using var commande = new NpgsqlCommand(sql, connexion);
+        commande.ExecuteNonQuery();
     }
 }

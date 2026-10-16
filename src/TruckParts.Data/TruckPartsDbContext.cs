@@ -3,8 +3,15 @@ using TruckParts.Domain.Entities;
 
 namespace TruckParts.Data;
 
+/// <summary>
+/// La base du magasin : un fichier SQLite sur un seul PC, ou PostgreSQL sur le PC serveur quand plusieurs postes
+/// travaillent ensemble (docs/13). Le modèle est le même ; seules quelques conventions changent avec PostgreSQL.
+/// </summary>
 public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) : DbContext(options)
 {
+    /// <summary>Vrai sur le serveur PostgreSQL (plusieurs postes).</summary>
+    public bool EstPostgres => Database.IsNpgsql();
+
     public DbSet<Utilisateur> Utilisateurs => Set<Utilisateur>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
@@ -56,6 +63,7 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<RelanceClient> RelancesClients => Set<RelanceClient>();
     public DbSet<BonTransfert> BonsTransfert => Set<BonTransfert>();
     public DbSet<LigneTransfert> LignesTransfert => Set<LigneTransfert>();
+    public DbSet<ImagePartagee> Images => Set<ImagePartagee>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -73,6 +81,14 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         configurationBuilder.Properties<StatutConsigne>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<Domain.Impression.TypeModele>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeAchat>().HaveConversion<string>().HaveMaxLength(20);
+        if (EstPostgres)
+        {
+            // Textes sans distinction majuscules / minuscules (comme NOCASE et LIKE de SQLite) ; dates en UTC sans fuseau,
+            // relues comme SQLite les rend (DateTimeKind non précisé).
+            configurationBuilder.Properties<string>().HaveColumnType("citext");
+            configurationBuilder.Properties<DateTime>().HaveConversion<DateSansFuseauConverter>().HaveColumnType("timestamp without time zone");
+            configurationBuilder.Properties<DateTime?>().HaveConversion<DateSansFuseauConverter>().HaveColumnType("timestamp without time zone");
+        }
         configurationBuilder.Properties<StatutAchat>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<TypeFrais>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<RepartitionFrais>().HaveConversion<string>().HaveMaxLength(20);
@@ -108,6 +124,13 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.Property(x => x.Permission).HasMaxLength(60);
         });
 
+        modelBuilder.Entity<ImagePartagee>(e =>
+        {
+            e.ToTable("Images");
+            e.HasKey(x => x.Nom);
+            e.Property(x => x.Nom).HasMaxLength(120);
+        });
+
         modelBuilder.Entity<Parametre>(e =>
         {
             e.ToTable("Parametres");
@@ -141,6 +164,36 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
         ConfigurerAchats(modelBuilder);
         ConfigurerInventaires(modelBuilder);
         ConfigurerApresVente(modelBuilder);
+
+        foreach (var type in modelBuilder.Model.GetEntityTypes().Where(t => typeof(IVersionne).IsAssignableFrom(t.ClrType)))
+            modelBuilder.Entity(type.ClrType).Property(nameof(IVersionne.Version)).IsConcurrencyToken();
+
+        if (EstPostgres)
+        {
+            modelBuilder.HasPostgresExtension("citext");
+            // NOCASE est propre à SQLite : citext fait déjà la même chose.
+            foreach (var propriete in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()).Where(p => p.GetCollation() == "NOCASE"))
+                propriete.SetCollation(null);
+        }
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        MonterVersions();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        MonterVersions();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    /// <summary>Chaque ligne versionnée modifiée passe à la version suivante (l'ancienne sert de contrôle).</summary>
+    private void MonterVersions()
+    {
+        foreach (var entree in ChangeTracker.Entries<IVersionne>().Where(e => e.State == EntityState.Modified))
+            entree.Entity.Version++;
     }
 
     private static void ConfigurerApresVente(ModelBuilder modelBuilder)

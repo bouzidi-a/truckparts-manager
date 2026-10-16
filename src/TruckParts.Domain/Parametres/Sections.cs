@@ -14,6 +14,16 @@ public static class ClesParametres
 
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
+
+    /// <summary>Imprimantes A4 et ticket propres à chaque poste (chaque PC a les siennes).</summary>
+    public static string Imprimantes(string poste) => $"poste.imprimantes.{poste}";
+}
+
+/// <summary>Imprimantes choisies sur un poste (remplacent celles de la section commune « modèles d'impression »).</summary>
+public sealed class ImprimantesPoste
+{
+    public string? ImprimanteA4 { get; set; }
+    public string? ImprimanteTicket { get; set; }
 }
 
 /// <summary>Identité du magasin, imprimée sur les factures (décret exécutif 05-468).</summary>

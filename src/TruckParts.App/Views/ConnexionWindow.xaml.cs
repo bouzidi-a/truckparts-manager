@@ -12,4 +12,6 @@ public partial class ConnexionWindow : Window
         ChampMotDePasse.PasswordChanged += (_, _) => vm.MotDePasse = ChampMotDePasse.Password;
         vm.Terminee += (_, _) => DialogResult = true;
     }
+
+    private void ReglerBase_Click(object sender, RoutedEventArgs e) => App.ReglerBaseDonnees(this);
 }

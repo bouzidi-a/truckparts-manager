@@ -49,12 +49,27 @@ public partial class App : Application
         TaskScheduler.UnobservedTaskException += (_, args) => JournalErreurs.Ecrire(args.Exception);
 
         bool restauree;
+        ConfigurationBase config;
         try
         {
             var chemins = AppPaths.ParDefaut();
             JournalErreurs.Dossier = chemins.DossierJournaux;
-            restauree = SauvegardeService.AppliquerRestaurationEnAttente(chemins);
-            _services = ConfigurerServices(chemins);
+            config = ConnexionBase.Lire(chemins);
+            // Plusieurs postes : sans serveur, pas de travail possible — on propose de corriger le réglage (ou de réessayer).
+            while (config.Mode == ModeBase.Serveur && await ConnexionBase.TesterAsync(config) is { } probleme)
+            {
+                var reglage = new BaseDonneesViewModel(chemins, config, null,
+                    $"Impossible de joindre le serveur du magasin ({config.Hote}).\n{probleme}\n\nQuand c'est réglé, « Enregistrer » pour réessayer.");
+                new BaseDonneesWindow(reglage).ShowDialog();
+                if (!reglage.Enregistre)
+                {
+                    Shutdown();
+                    return;
+                }
+                config = ConnexionBase.Lire(chemins);
+            }
+            restauree = config.Mode == ModeBase.Local && SauvegardeService.AppliquerRestaurationEnAttente(chemins);
+            _services = ConfigurerServices(chemins, config);
 
             var fabrique = _services.GetRequiredService<IDbContextFactory<TruckPartsDbContext>>();
             await Task.Run(() =>
@@ -66,7 +81,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             JournalErreurs.Ecrire(ex);
-            Dialogues.Erreur($"Impossible d'ouvrir la base de données.\n\n{ex.Message}");
+            Dialogues.Erreur($"Impossible d'ouvrir la base de données.\n\n{ConnexionBase.Expliquer(ex)}");
             Shutdown(1);
             return;
         }
@@ -76,6 +91,7 @@ public partial class App : Application
         if (restauree)
             await _services.GetRequiredService<AuditService>().EnregistrerAsync(AuditActions.RestaurationAppliquee, "Sauvegarde");
         _ = SauvegardeAuDemarrageAsync();
+        _ = SynchroniserImagesAsync();
 
         await AfficherConnexionAsync();
     }
@@ -87,10 +103,19 @@ public partial class App : Application
         Current.Shutdown();
     }
 
-    private static ServiceProvider ConfigurerServices(AppPaths chemins)
+    /// <summary>Depuis la fenêtre de connexion : changer de base (nouveau poste, serveur déplacé). Redémarre si un réglage est enregistré.</summary>
+    public static void ReglerBaseDonnees(Window proprietaire)
+    {
+        var services = Services;
+        var vm = new BaseDonneesViewModel(services.GetRequiredService<AppPaths>(), services.GetRequiredService<ConfigurationBase>(), null);
+        new BaseDonneesWindow(vm) { Owner = proprietaire }.ShowDialog();
+        if (vm.Enregistre) Redemarrer();
+    }
+
+    private static ServiceProvider ConfigurerServices(AppPaths chemins, ConfigurationBase config)
     {
         var services = new ServiceCollection();
-        services.AddTruckPartsData(chemins);
+        services.AddTruckPartsData(chemins, config);
         services.AddTruckPartsServices();
         services.AddSingleton<ThemeService>();
 
@@ -143,7 +168,21 @@ public partial class App : Application
         services.AddTransient<GarantiesViewModel>();
         services.AddTransient<RelancesViewModel>();
         services.AddTransient<TransfertsViewModel>();
+        services.AddTransient<PosteViewModel>();
         return services.BuildServiceProvider();
+    }
+
+    /// <summary>Plusieurs postes : envoie et reçoit les images (logo, modèles, photos) en arrière-plan.</summary>
+    private async Task SynchroniserImagesAsync()
+    {
+        try
+        {
+            await Services.GetRequiredService<ImagesService>().SynchroniserAsync();
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+        }
     }
 
     private async Task SauvegardeAuDemarrageAsync()

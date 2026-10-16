@@ -54,9 +54,10 @@ public enum TypeReference
 }
 
 /// <summary>Une pièce vendue par le magasin (docs/04 — Catalogue).</summary>
-public class Article
+public class Article : IVersionne
 {
     public int Id { get; set; }
+    public int Version { get; set; }
 
     /// <summary>Code interne du magasin, en majuscules, unique.</summary>
     public string Code { get; set; } = "";

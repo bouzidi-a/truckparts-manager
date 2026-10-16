@@ -59,9 +59,10 @@ public class Emplacement
 }
 
 /// <summary>Où un article est rangé. Un seul emplacement principal par article (là où on le prend).</summary>
-public class ArticleEmplacement
+public class ArticleEmplacement : IVersionne
 {
     public int ArticleId { get; set; }
+    public int Version { get; set; }
     public int EmplacementId { get; set; }
     public Emplacement Emplacement { get; set; } = null!;
     public bool Principal { get; set; }

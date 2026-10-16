@@ -165,6 +165,10 @@ namespace TruckParts.Data.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
@@ -224,6 +228,10 @@ namespace TruckParts.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<long>("Quantite")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
                     b.HasKey("ArticleId", "EmplacementId");
@@ -620,6 +628,10 @@ namespace TruckParts.Data.Migrations
                     b.Property<int>("Dernier")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("TypeDocument", "Annee");
 
                     b.ToTable("Compteurs", (string)null);
@@ -848,6 +860,10 @@ namespace TruckParts.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("VehiculeClientId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
@@ -1223,6 +1239,24 @@ namespace TruckParts.Data.Migrations
                     b.HasIndex("DocumentId");
 
                     b.ToTable("FraisApproche", (string)null);
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.ImagePartagee", b =>
+                {
+                    b.Property<string>("Nom")
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<byte[]>("Contenu")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<DateTime>("ModifieeLeUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Nom");
+
+                    b.ToTable("Images", (string)null);
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.Inventaire", b =>

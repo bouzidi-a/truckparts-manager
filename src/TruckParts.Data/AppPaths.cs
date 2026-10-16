@@ -33,6 +33,9 @@ public sealed class AppPaths
 
     public string DossierDonnees { get; }
     public string CheminBase => Path.Combine(DossierDonnees, "truckparts.db");
+
+    /// <summary>Base locale (SQLite) ou serveur du magasin (PostgreSQL) : réglage propre à ce PC.</summary>
+    public string CheminConnexion => Path.Combine(DossierDonnees, "connexion.json");
     public string DossierSauvegardesParDefaut => Path.Combine(DossierDonnees, "Sauvegardes");
     public string DossierImages => Path.Combine(DossierDonnees, "Images");
     public string DossierJournaux => Path.Combine(DossierDonnees, "Journaux");

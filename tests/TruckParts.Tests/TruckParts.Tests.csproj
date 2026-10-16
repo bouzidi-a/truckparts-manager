@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\src\TruckParts.Domain\TruckParts.Domain.csproj" />
     <ProjectReference Include="..\..\src\TruckParts.Data\TruckParts.Data.csproj" />
     <ProjectReference Include="..\..\src\TruckParts.Services\TruckParts.Services.csproj" />
+    <ProjectReference Include="..\..\src\TruckParts.Data.Postgres\TruckParts.Data.Postgres.csproj" />
   </ItemGroup>
 
 </Project>

@@ -17,7 +17,7 @@ Durations are rough estimates for one developer working with AI assistance.
 | 4b — Éditeur de factures complet | ✅ Done (2026-10-15) — waiting for the owner's check (recreate the store's paper invoice in < 30 min) |
 | 5 — Achats | ✅ Done (2026-10-15) — waiting for the owner's check (receive a real supplier delivery) |
 | 6 — Rapports, Inventaire & Tableau de bord | ✅ Done (2026-10-15) — waiting for the owner's check (month-end figures without Excel) |
-| 7 — Go-live & extensions | 🟡 In progress — later documents done (2026-10-16), waiting for the owner's check; go-live items still to do |
+| 7 — Go-live & extensions | 🟡 In progress — later documents and several PCs done (2026-10-16), waiting for the owner's check; training and data cleanup still to do |
 
 ## Stage 0 — Decisions & setup (≈ 1 week)
 - Answer [07-open-questions.md](07-open-questions.md) (country/taxes, tech stack, single or multi-PC).
@@ -93,7 +93,9 @@ under 30 minutes, prints it on A4, and it matches.
 
 ## Stage 7 — Go-live & extensions (ongoing)
 - Training, data cleanup, switch off the old system.
-- Multi-PC over local network (if not done earlier).
+- ✅ Multi-PC over local network — done 2026-10-16 (v0.9.0), see [13-multi-postes.md](13-multi-postes.md).
+  **Owner check**: install PostgreSQL on the server PC, run `Serveur\PreparerServeur.ps1`, move the data to the
+  server, connect a second PC, sell the same part from both PCs and check the stock and numbers.
 - ✅ "Later" documents of [08](08-document-types.md): Bon de commande client, Facture d'acompte,
   Facture rectificative, Certificat de garantie, Lettre de relance, Bon de transfert (2nd depot) — done 2026-10-16 (v0.8.0).
   **Owner check**: take an order with a deposit and invoice it; replace a wrong invoice; print a warranty for a

@@ -9,15 +9,17 @@ Decisions taken at Stage 0. They apply to all later stages.
 | Language / runtime | **C# on .NET 10 (LTS, supported until Nov. 2028)** | Long-term support, fast, native Windows |
 | Interface | **WPF** (Windows desktop) | Rich forms and grids, strong printing for A4 invoices and tickets |
 | Pattern | **MVVM** with CommunityToolkit.Mvvm | Screens stay thin; logic is testable |
-| Database | **SQLite** file (one PC) through **Entity Framework Core 10** | Zero installation; EF Core lets us move to PostgreSQL for several PCs later |
-| Tests | **xUnit**, run on a real temporary SQLite file | Same engine as production |
+| Database | **SQLite** file (one PC) or **PostgreSQL 17** (several PCs, Stage 7) through **Entity Framework Core 10** | Zero installation on one PC; the same model on a store server ([13](13-multi-postes.md)) |
+| Tests | **xUnit**, run on a real temporary SQLite file, and on PostgreSQL when `TRUCKPARTS_TEST_POSTGRES` is set | Same engines as production |
 
 ## Projects
 
 ```
 TruckParts.sln
 ├── src/TruckParts.Domain     Entities, permissions, settings sections, Resultat (no dependencies)
-├── src/TruckParts.Data       EF Core DbContext, migrations, AppPaths, database initialiser
+├── src/TruckParts.Data       EF Core DbContext, SQLite migrations, AppPaths, database initialiser,
+│                              connection (local / server), CopieBase
+├── src/TruckParts.Data.Postgres  PostgreSQL migrations (several PCs)
 ├── src/TruckParts.Services   Business rules: auth, users, settings, audit, backup, numbering,
 │                              catalogue (articles, référentiels, Excel import), stock, emplacements, labels,
 │                              tiers (clients, fournisseurs, tarifs par type, Excel import)
@@ -38,6 +40,7 @@ Dependencies only go downwards: App → Services → Data → Domain. The servic
 | Logo and images | `Images\` |
 | Error log | `Journaux\erreurs_AAAA-MM.log` |
 | Pending restore | `restauration_en_attente.db` (applied at next start) |
+| Where the database is (per PC) | `connexion.json` (local, or the store server; password encrypted with DPAPI) |
 
 For tests or trials, the environment variable `TRUCKPARTS_DATA_DIR` points the app to another folder.
 
@@ -57,8 +60,15 @@ dotnet test
 Add a database migration after changing an entity (tool installed locally by `dotnet tool restore`):
 ```
 dotnet tool run dotnet-ef migrations add NomDeLaMigration -p src/TruckParts.Data -s src/TruckParts.Data -o Migrations
+dotnet tool run dotnet-ef migrations add NomDeLaMigration -p src/TruckParts.Data.Postgres -s src/TruckParts.Data.Postgres -o Migrations
 ```
-Migrations are applied automatically when the app starts.
+Every model change needs **both** (SQLite and PostgreSQL). Migrations are applied automatically when the app starts.
+
+Run the tests on PostgreSQL too (see [13](13-multi-postes.md) for a Docker test server):
+```
+set TRUCKPARTS_TEST_POSTGRES=Host=127.0.0.1;Port=55432;Username=postgres;Password=tp-test
+dotnet test
+```
 
 ## Conventions
 
@@ -114,6 +124,9 @@ Migrations are applied automatically when the app starts.
 - **Stock**: never changed directly — always through `StockService.Appliquer`, which writes a `MouvementStock`
   with the stock after the movement and updates the PMP on entries with a cost.
 - **Numbering**: `PREFIXE-ANNEE-NNNNN` from `NumerotationService`, number taken at validation (no gaps).
+- **Several PCs (Stage 7)**: on PostgreSQL every transaction takes one advisory lock first (`VerrouEcriture`), so
+  validations of two PCs never interleave; `IVersionne` rows (articles, locations, counters, documents) carry a
+  `Version` concurrency token. Never write raw SQL that only one of the two engines understands; use EF Core.
 - **Nothing validated is deleted**: users are deactivated, documents are cancelled by a correcting document.
 - **Git**: this repository commits as `bouzidi-a` (local git config). One commit per finished stage or feature.
 

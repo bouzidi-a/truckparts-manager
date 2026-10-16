@@ -22,9 +22,10 @@ public class JournalAudit
 }
 
 /// <summary>Compteur de numérotation : un par type de document et par année (FA-2026-00001…).</summary>
-public class Compteur
+public class Compteur : IVersionne
 {
     public string TypeDocument { get; set; } = "";
+    public int Version { get; set; }
     public int Annee { get; set; }
     public int Dernier { get; set; }
 }
@@ -84,4 +85,13 @@ public static class AuditActions
     public const string RelanceEnvoyee = "Lettre de relance";
     public const string TransfertDepot = "Bon de transfert";
     public const string DepotCree = "Dépôt créé";
+    public const string PassageReseau = "Passage en réseau";
+}
+
+/// <summary>Image partagée entre les postes (logo, images des modèles, photos d'articles) : une copie dans la base du serveur.</summary>
+public class ImagePartagee
+{
+    public string Nom { get; set; } = "";
+    public byte[] Contenu { get; set; } = [];
+    public DateTime ModifieeLeUtc { get; set; }
 }

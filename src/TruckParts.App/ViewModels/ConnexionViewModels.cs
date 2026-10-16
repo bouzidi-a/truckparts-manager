@@ -28,7 +28,7 @@ public abstract partial class FenetreDialogueViewModel : ObservableObject
         catch (Exception ex)
         {
             JournalErreurs.Ecrire(ex);
-            Erreur = $"Erreur : {ex.Message}";
+            Erreur = MessagesErreur.Pour(ex);
         }
         finally
         {

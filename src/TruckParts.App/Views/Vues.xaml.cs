@@ -404,3 +404,8 @@ public partial class TransfertsView : UserControl
 {
     public TransfertsView() => InitializeComponent();
 }
+
+public partial class PosteView : UserControl
+{
+    public PosteView() => InitializeComponent();
+}

@@ -39,7 +39,8 @@ Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](do
 | 9 | [docs/09-rayons-emplacements.md](docs/09-rayons-emplacements.md) | Rayons and storage locations: location codes, zones, store map, labels, put-away rules |
 | 10 | [docs/10-open-source-research.md](docs/10-open-source-research.md) | European open-source ERP/POS projects (Odoo, Dolibarr, Tryton, Axelor, metasfresh, iDempiere…), what we borrow, licences, build vs adopt |
 | 11 | [docs/11-editeur-factures.md](docs/11-editeur-factures.md) | Invoice editor: the owner designs the A4 facture alone (logo, name, title, shape, columns, texts) |
-| 12 | [docs/12-architecture.md](docs/12-architecture.md) | Stack (.NET 10, WPF, SQLite), projects, data folder, commands, coding conventions |
+| 12 | [docs/12-architecture.md](docs/12-architecture.md) | Stack (.NET 10, WPF, SQLite / PostgreSQL), projects, data folder, commands, coding conventions |
+| 13 | [docs/13-multi-postes.md](docs/13-multi-postes.md) | Several PCs: server PC with PostgreSQL, setup script, what is shared, backups, how it works |
 | 📖 | [docs/catalogue/catalog.pdf](docs/catalogue/catalog.pdf) | **Feature catalogue (book, French + English)**: every function of the app, where to find it, rights, shortcuts, glossary. Regenerate with `python3 docs/catalogue/generer_catalogue.py` |
 
 **Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,

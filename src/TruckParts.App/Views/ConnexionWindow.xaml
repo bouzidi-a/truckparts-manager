@@ -31,6 +31,8 @@
 
             <Button Content="Se connecter" Style="{StaticResource BoutonPrincipal}" IsDefault="True"
                     Margin="0,18,0,0" Padding="12,8" Command="{Binding ConnecterCommand}"/>
+            <Button Content="Base de données / serveur du magasin…" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Center"
+                    Margin="0,10,0,0" Click="ReglerBase_Click"/>
         </StackPanel>
     </Border>
 </Window>

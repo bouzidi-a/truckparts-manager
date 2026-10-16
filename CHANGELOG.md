@@ -5,7 +5,32 @@
 - **One-click update** (`MettreAJour.cmd` + `MettreAJour.ps1`): gets the latest version from GitHub, or from a
   `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.
-- `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main-acavkg`).
+- `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
+  validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
+
+## 0.9.0 — Stage 7: several PCs on the store network (2026-10-16)
+
+- **Plusieurs postes**: one PC runs PostgreSQL and becomes the store's server; the counter, storeroom and office PCs
+  work on the same data over the local network (no Internet needed). One PC alone keeps its local base as before.
+  Guide: [docs/13-multi-postes.md](docs/13-multi-postes.md).
+- **`Serveur\PreparerServeur.ps1`** prepares the server PC after PostgreSQL is installed: database user and database,
+  listening on the store network only, Windows firewall rule for that network only; prints what to type on the PCs.
+- **Système › Poste et base de données**: where this PC's data is, which PCs are connected, *Régler la connexion…*
+  (server name or IP, port, base, user, password encrypted for the Windows session, « Ce PC est le serveur »).
+  **Passage en réseau**: copy the data of this PC to the server, after a local backup, checked table by table.
+- New PCs: « Ce PC rejoint le serveur du magasin… » on the first window, « Base de données / serveur du magasin… » on
+  the login window. If the server cannot be reached at start-up, the app says why (password, server off, port closed,
+  PostgreSQL stopped) and lets you retry or fix the settings.
+- **Safe at the same moment**: validations of two PCs (sales, receptions, numbers, stock moves) run one after the
+  other on the server, so document numbers stay without gaps or doubles and the stock stays exact (tested with 8
+  simultaneous sales). A change computed from data another PC has just changed is refused with a clear message
+  instead of overwriting it.
+- **Backups on the server**: made once a day by the server PC, in the same `.db` format (a backup opens on one PC as
+  well as on the server). Restoring on the server is immediate, after a safety backup. Two backups in the same second
+  no longer overwrite each other.
+- **Images** (logo, template images, article photos) are shared through the server.
+- **Printers are per PC**: each PC keeps its own A4 and ticket printer; the rest of the print settings stays common.
+- 225 automated tests (5 new), all passing on SQLite **and** on PostgreSQL 17 (`TRUCKPARTS_TEST_POSTGRES`).
 
 ## 0.8.0 — Stage 7: later documents (2026-10-16)
 

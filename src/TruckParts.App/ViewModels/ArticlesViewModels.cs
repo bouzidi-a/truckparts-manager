@@ -236,7 +236,7 @@ public sealed partial class FicheArticleViewModel(
     StockService stock,
     FournisseurService fournisseurs,
     SessionUtilisateur session,
-    AppPaths chemins,
+    TruckParts.Services.ImagesService images,
     IServiceProvider services) : ModuleViewModel
 {
     private int? _id;
@@ -302,7 +302,7 @@ public sealed partial class FicheArticleViewModel(
     [ObservableProperty] private string? _composantAAjouter;
     [ObservableProperty] private bool _estKit;
 
-    public string? CheminPhoto => string.IsNullOrEmpty(Photo) ? null : Path.Combine(chemins.DossierImages, Photo);
+    public string? CheminPhoto => string.IsNullOrEmpty(Photo) ? null : images.Assurer(Photo);
 
     /// <summary>Marge de chaque prix sur le coût (PMP, sinon dernier prix d'achat).</summary>
     public string Marges
@@ -534,7 +534,8 @@ public sealed partial class FicheArticleViewModel(
         try
         {
             var nom = $"article_{Guid.NewGuid():N}{Path.GetExtension(source).ToLowerInvariant()}";
-            File.Copy(source, Path.Combine(chemins.DossierImages, nom));
+            File.Copy(source, images.Chemin(nom));
+            images.Publier(nom);
             Photo = nom;
             Succes("Photo chargée. Cliquez sur « Enregistrer » pour la garder.");
         }

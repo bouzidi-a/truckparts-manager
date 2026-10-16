@@ -4,6 +4,7 @@
     <ProjectReference Include="..\TruckParts.Domain\TruckParts.Domain.csproj" />
     <ProjectReference Include="..\TruckParts.Data\TruckParts.Data.csproj" />
     <ProjectReference Include="..\TruckParts.Services\TruckParts.Services.csproj" />
+    <ProjectReference Include="..\TruckParts.Data.Postgres\TruckParts.Data.Postgres.csproj" />
   </ItemGroup>
 
   <ItemGroup>

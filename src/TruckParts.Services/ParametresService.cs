@@ -13,15 +13,30 @@ public sealed class ParametresService(
     IDbContextFactory<TruckPartsDbContext> fabrique,
     SessionUtilisateur session,
     AuditService audit,
-    AppPaths chemins)
+    AppPaths chemins,
+    ImagesService? images = null)
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
 
     public async Task<T> LireAsync<T>(string cle) where T : class, new()
     {
+        var section = await LireSectionAsync<T>(cle);
+        // Les imprimantes sont celles de ce poste quand il en a choisi (plusieurs PC, chacun ses imprimantes).
+        if (section is ModelesImpression modeles && await LireSectionAsync<ImprimantesPoste>(ClesParametres.Imprimantes(AuditService.Poste), absentSiVide: true) is { } poste)
+        {
+            modeles.ImprimanteA4 = poste.ImprimanteA4;
+            modeles.ImprimanteTicket = poste.ImprimanteTicket;
+        }
+        return section;
+    }
+
+    private async Task<T> LireSectionAsync<T>(string cle) where T : class, new() => await LireSectionAsync<T>(cle, absentSiVide: false) ?? new T();
+
+    private async Task<T?> LireSectionAsync<T>(string cle, bool absentSiVide) where T : class, new()
+    {
         await using var db = await fabrique.CreateDbContextAsync();
         var valeur = await db.Parametres.AsNoTracking().Where(p => p.Cle == cle).Select(p => p.Valeur).SingleOrDefaultAsync();
-        if (string.IsNullOrWhiteSpace(valeur)) return new T();
+        if (string.IsNullOrWhiteSpace(valeur)) return absentSiVide ? null : new T();
         return JsonSerializer.Deserialize<T>(valeur, Json) ?? new T();
     }
 
@@ -43,7 +58,19 @@ public sealed class ParametresService(
 
         var avant = await LireAsync<T>(cle);
         var champs = ChampsModifies(avant, valeur);
-        await EcrireAsync(cle, JsonSerializer.Serialize(valeur, Json));
+        if (valeur is ModelesImpression modeles)
+        {
+            // Imprimantes : gardées pour ce poste ; la section commune garde celles qu'elle avait (celles des autres PC).
+            await EcrireAsync(ClesParametres.Imprimantes(AuditService.Poste),
+                JsonSerializer.Serialize(new ImprimantesPoste { ImprimanteA4 = modeles.ImprimanteA4, ImprimanteTicket = modeles.ImprimanteTicket }, Json));
+            var commune = await LireSectionAsync<ModelesImpression>(cle);
+            var copie = JsonSerializer.Deserialize<ModelesImpression>(JsonSerializer.Serialize(modeles, Json), Json)!;
+            copie.ImprimanteA4 = commune.ImprimanteA4 ?? modeles.ImprimanteA4;
+            copie.ImprimanteTicket = commune.ImprimanteTicket ?? modeles.ImprimanteTicket;
+            await EcrireAsync(cle, JsonSerializer.Serialize(copie, Json));
+        }
+        else
+            await EcrireAsync(cle, JsonSerializer.Serialize(valeur, Json));
 
         if (champs.Count > 0)
             await audit.EnregistrerAsync(AuditActions.ParametresModifies, "Parametres", cle, string.Join(", ", champs));
@@ -67,11 +94,12 @@ public sealed class ParametresService(
             throw new InvalidOperationException("Format d'image non pris en charge (PNG, JPG ou BMP).");
         var nom = $"logo_{DateTime.Now:yyyyMMddHHmmss}{extension}";
         File.Copy(cheminSource, Path.Combine(chemins.DossierImages, nom), overwrite: true);
+        images?.Publier(nom);
         return nom;
     }
 
     public string? CheminImage(string? nomFichier) =>
-        string.IsNullOrWhiteSpace(nomFichier) ? null : Path.Combine(chemins.DossierImages, nomFichier);
+        string.IsNullOrWhiteSpace(nomFichier) ? null : images?.Assurer(nomFichier) ?? Path.Combine(chemins.DossierImages, nomFichier);
 
     private async Task EcrireAsync(string cle, string valeur)
     {
