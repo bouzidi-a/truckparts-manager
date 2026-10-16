@@ -666,6 +666,9 @@ namespace TruckParts.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<long>("TotalAcomptes")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("TotalBrut")
                         .HasColumnType("INTEGER");
 

@@ -148,6 +148,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private readonly CaisseService _caisse;
     private int? _brouillonId;
     private int? _origineId;
+    private int? _rectifieId;
     private bool _saisieChargee;
 
     public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, SessionUtilisateur session)
@@ -179,6 +180,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         new(TypeDocument.Facture, "Facture"),
         new(TypeDocument.Devis, "Devis"),
         new(TypeDocument.Proforma, "Proforma"),
+        new(TypeDocument.CommandeClient, "Bon de commande client"),
     ];
 
     public ObservableCollection<LigneVente> Lignes { get; } = [];
@@ -503,6 +505,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     {
         _brouillonId = null;
         _origineId = null;
+        _rectifieId = null;
         _saisieChargee = false;
         Origine = "";
         Lignes.Clear();
@@ -521,6 +524,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Lignes.Clear();
         _brouillonId = saisie.Id;
         _origineId = saisie.OrigineId;
+        _rectifieId = saisie.RectifieId;
         TypeVente = TypesVente.FirstOrDefault(t => t.Valeur == saisie.Type) ?? TypesVente[0];
         var client = await _clients.ResumeAsync(saisie.ClientId);
         if (client is not null)
@@ -554,6 +558,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Chiffre = BlChiffre,
         Note = Note,
         OrigineId = _origineId,
+        RectifieId = _rectifieId,
         Lignes = Lignes.Select(l => l.VersSaisie()).ToList(),
     };
 

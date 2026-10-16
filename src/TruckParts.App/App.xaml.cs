@@ -138,6 +138,8 @@ public partial class App : Application
         services.AddTransient<RapportsViewModel>();
         services.AddTransient<InventairesViewModel>();
         services.AddTransient<RangementViewModel>();
+        services.AddTransient<CommandesClientsViewModel>();
+        services.AddTransient<FacturesAcompteViewModel>();
         return services.BuildServiceProvider();
     }
 

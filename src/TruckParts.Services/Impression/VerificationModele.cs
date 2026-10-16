@@ -44,10 +44,10 @@ public static class VerificationModele
         var resultat = new List<AvertissementModele>();
         var visibles = modele.Elements.Where(e => !e.Masque).ToList();
 
-        if (type is TypeModele.Facture or TypeModele.Avoir)
+        if (type is TypeModele.Facture or TypeModele.Avoir or TypeModele.FactureAcompte)
         {
             var textes = string.Join("\n", visibles.Where(e => e.Type == TypeElement.Texte).Select(e => e.Texte));
-            var valeursSociete = societe is null ? new Dictionary<string, string>() : DonneesImpression.Exemple(type, societe, 1).Valeurs;
+            var valeursSociete = societe is null ? new Dictionary<string, string>() : DonneesImpression.Exemple(TypeModele.Facture, societe, 1).Valeurs;
             foreach (var (variable, message) in MentionsMagasin)
             {
                 if (textes.Contains("{" + variable + "}", StringComparison.Ordinal)) continue;

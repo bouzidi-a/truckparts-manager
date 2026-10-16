@@ -28,6 +28,9 @@ public sealed class DocumentSaisie
 
     /// <summary>Document converti (devis → BL…).</summary>
     public int? OrigineId { get; set; }
+
+    /// <summary>Facture rectificative : la facture (non payée) qu'elle annule et remplace.</summary>
+    public int? RectifieId { get; set; }
 }
 
 public sealed record PaiementSaisie(
@@ -68,7 +71,8 @@ public sealed record DocumentDetail(
     DateTime? DateValiditeUtc, DateTime? DateEcheanceUtc, string? Note, string? OrigineNumero, string? FactureNumero,
     IReadOnlyList<string> NumerosRepris, decimal TotalBrut, decimal TotalRemise, decimal TotalConsigne, decimal NetAPayer,
     int SensSolde, decimal Paye, IReadOnlyList<LigneDetail> Lignes, IReadOnlyList<PaiementDetail> Paiements, int NombreImpressions,
-    VehiculeSaisie? Vehicule, int? ModeleVersionId = null, string? ClientCode = null)
+    VehiculeSaisie? Vehicule, int? ModeleVersionId = null, string? ClientCode = null, decimal TotalAcomptes = 0,
+    IReadOnlyList<string>? NumerosAcomptes = null, decimal AcomptesVerses = 0)
 {
     public string TypeLibelle => Libelles.Document(Type);
     public decimal Reste => SensSolde == 0 ? 0 : NetAPayer - Math.Abs(Paye);
@@ -169,6 +173,8 @@ public sealed class VenteService(
         if (!session.Peut(Permissions.VentesVendre)) return Resultat<int>.Echec(Refus);
         if (saisie.Type is TypeDocument.Avoir or TypeDocument.RetourConsigne)
             return Resultat<int>.Echec("Un avoir se crée depuis le document d'origine.");
+        if (saisie.RectifieId is not null && saisie.Type != TypeDocument.Facture)
+            return Resultat<int>.Echec("Une facture rectificative est une facture.");
         paiements ??= [];
         if (TypesDocument.EstOffre(saisie.Type) && paiements.Count > 0)
             return Resultat<int>.Echec("Un devis ou une proforma ne s'encaisse pas : convertissez-le d'abord en vente.");
@@ -186,6 +192,36 @@ public sealed class VenteService(
         var auditsSupplementaires = new List<(string Action, string Details)>();
 
         if (!client.Actif) return Resultat<int>.Echec("Ce client est désactivé.");
+
+        // Facture rectificative (docs/08 §3.9) : l'ancienne facture, non payée, est annulée et son stock revient.
+        Document? remplacee = null;
+        if (saisie.RectifieId is { } rectifieId)
+        {
+            remplacee = await db.Documents.Include(d => d.Lignes).SingleOrDefaultAsync(d => d.Id == rectifieId);
+            var refus = remplacee is null ? "La facture à rectifier n'existe pas."
+                : remplacee.Type != TypeDocument.Facture || remplacee.Statut != StatutDocument.Valide ? "Seule une facture validée se rectifie."
+                : !remplacee.MouvementeStock ? "Cette facture reprend des tickets ou des BL : corrigez-la par un avoir."
+                : await db.AffectationsReglements.AnyAsync(a => a.DocumentId == rectifieId) ? "Cette facture a déjà reçu un paiement : faites un avoir."
+                : await db.Documents.AnyAsync(a => a.OrigineId == rectifieId && a.Type == TypeDocument.Avoir && a.Statut == StatutDocument.Valide) ? "Cette facture a déjà un avoir : faites un autre avoir."
+                : await db.Consignes.AnyAsync(c => c.DocumentId == rectifieId) ? "Cette facture porte des consignes : faites un avoir."
+                : null;
+            if (refus is not null) return Resultat<int>.Echec(refus);
+        }
+
+        // Acomptes (docs/08 §3.7) : ceux de la commande d'origine (ou de la facture rectifiée) sont déduits.
+        var acomptes = new List<Document>();
+        if (TypesDocument.EstVente(saisie.Type))
+        {
+            if (saisie.OrigineId is { } origineAcompte)
+                acomptes.AddRange(await db.Documents.Where(a => a.Type == TypeDocument.FactureAcompte && a.Statut == StatutDocument.Valide
+                    && a.OrigineId == origineAcompte && a.FactureId == null).ToListAsync());
+            if (remplacee is not null)
+                acomptes.AddRange(await db.Documents.Where(a => a.Type == TypeDocument.FactureAcompte && a.FactureId == remplacee.Id).ToListAsync());
+            if (acomptes.Any(a => a.ClientId != saisie.ClientId))
+                return Resultat<int>.Echec("Les acomptes de cette commande sont à un autre client : gardez le même client.");
+            document.TotalAcomptes = acomptes.Sum(a => a.NetAPayer);
+            document.NetAPayer -= document.TotalAcomptes;
+        }
 
         // Prix sous le coût (docs/03 M4) : refusé sans le droit « ventes.sous_cout ».
         if (!TypesDocument.EstOffre(saisie.Type))
@@ -236,6 +272,14 @@ public sealed class VenteService(
                 }
             }
         }
+        else if (saisie.Type == TypeDocument.FactureAcompte)
+        {
+            // Le client doit l'acompte (il le paie en général tout de suite) ; pas de stock.
+            document.SensSolde = 1;
+            document.MouvementeStock = false;
+            if (client.EstComptoir && totalPaye < document.NetAPayer)
+                return Resultat<int>.Echec("Le client comptoir paie l'acompte tout de suite : encaissez-le en entier.");
+        }
         else
         {
             document.SensSolde = 0;
@@ -251,7 +295,26 @@ public sealed class VenteService(
         document.ClientIdentifiants = Identifiants(client);
         if (document.SensSolde > 0 && client.DelaiPaiementJours > 0) document.DateEcheanceUtc ??= maintenant.Date.AddDays(client.DelaiPaiementJours);
 
+        if (remplacee is not null)
+        {
+            document.Note = $"Facture rectificative : annule et remplace la facture {remplacee.Numero} du {remplacee.DateUtc:dd/MM/yyyy}." +
+                (string.IsNullOrWhiteSpace(document.Note) ? "" : " " + document.Note);
+            document.OrigineId ??= remplacee.Id;
+        }
+
         await db.SaveChangesAsync(); // l'identifiant du document est nécessaire aux mouvements et consignes
+
+        foreach (var a in acomptes) a.FactureId = document.Id;
+        if (remplacee is not null)
+        {
+            remplacee.Statut = StatutDocument.Annule;
+            remplacee.Note = $"Annulée et remplacée par la facture rectificative {document.Numero}." + (string.IsNullOrWhiteSpace(remplacee.Note) ? "" : " " + remplacee.Note);
+            var articlesRemplaces = await ArticlesAsync(db, remplacee.Lignes);
+            foreach (var l in remplacee.Lignes.Where(l => l.ArticleId is not null))
+                StockService.Appliquer(db, articlesRemplaces[l.ArticleId!.Value], l.Quantite, TypeMouvement.RetourClient, l.CoutUnitaire,
+                    $"Annulation de {remplacee.Numero} (facture rectificative)", document.Numero, session, maintenant);
+            auditsSupplementaires.Add((AuditActions.DocumentAnnule, $"{remplacee.Numero} annulée et remplacée par {document.Numero}"));
+        }
 
         if (document.MouvementeStock)
         {
@@ -289,12 +352,14 @@ public sealed class VenteService(
     /// </summary>
     public async Task<Resultat<DocumentSaisie>> PreparerConversionAsync(int origineId, TypeDocument cible)
     {
-        if (!TypesDocument.EstVente(cible)) return Resultat<DocumentSaisie>.Echec("On convertit vers un ticket, un BL ou une facture.");
+        if (!TypesDocument.EstVente(cible) && cible != TypeDocument.CommandeClient)
+            return Resultat<DocumentSaisie>.Echec("On convertit vers un ticket, un BL, une facture ou une commande.");
         await using var db = await fabrique.CreateDbContextAsync();
         var origine = await db.Documents.AsNoTracking().Include(d => d.Lignes).SingleOrDefaultAsync(d => d.Id == origineId);
         if (origine is null || origine.Statut != StatutDocument.Valide) return Resultat<DocumentSaisie>.Echec("Document introuvable ou non validé.");
         if (!TypesDocument.EstOffre(origine.Type))
-            return Resultat<DocumentSaisie>.Echec("Seuls les devis et les proformas se convertissent. Pour facturer des tickets ou des BL, utilisez « Facturer ».");
+            return Resultat<DocumentSaisie>.Echec("Seuls les devis, proformas et commandes se convertissent. Pour facturer des tickets ou des BL, utilisez « Facturer ».");
+        if (origine.Type == cible) return Resultat<DocumentSaisie>.Echec("Le document est déjà de ce type.");
         return Resultat<DocumentSaisie>.Succes(new DocumentSaisie
         {
             Type = cible, ClientId = origine.ClientId, VehiculeClientId = origine.VehiculeClientId, OrigineId = origine.Id,
@@ -374,8 +439,10 @@ public sealed class VenteService(
         await using var db = await fabrique.CreateDbContextAsync();
         await using var transaction = await db.Database.BeginTransactionAsync();
         var origine = await db.Documents.Include(d => d.Lignes).SingleOrDefaultAsync(d => d.Id == origineId);
-        if (origine is null || origine.Statut != StatutDocument.Valide || !TypesDocument.EstVente(origine.Type))
-            return Resultat<int>.Echec("Un avoir se fait sur un ticket, un BL ou une facture validés.");
+        if (origine is null || origine.Statut != StatutDocument.Valide || !(TypesDocument.EstVente(origine.Type) || origine.Type == TypeDocument.FactureAcompte))
+            return Resultat<int>.Echec("Un avoir se fait sur un ticket, un BL, une facture ou une facture d'acompte validés.");
+        if (origine.Type == TypeDocument.FactureAcompte && origine.FactureId is not null)
+            return Resultat<int>.Echec("Cet acompte est déjà déduit d'une facture : faites l'avoir sur cette facture.");
         var client = await db.Clients.SingleAsync(c => c.Id == origine.ClientId);
         var dejaRetourne = await QuantitesRetourneesAsync(db, origine.Lignes.Select(l => l.Id).ToList());
 
@@ -434,6 +501,47 @@ public sealed class VenteService(
         return Resultat<int>.Succes(avoir.Id);
     }
 
+    /// <summary>
+    /// Facture d'acompte (docs/08 §3.7) sur une commande, un devis ou une proforma validé : une ligne « Acompte sur … »,
+    /// numérotée FAC, payée en général tout de suite. La facture finale tirée de la commande la déduit.
+    /// </summary>
+    public async Task<Resultat<int>> CreerAcompteAsync(int origineId, decimal montant, IReadOnlyList<PaiementSaisie>? paiements = null, string? note = null)
+    {
+        if (!session.Peut(Permissions.VentesVendre)) return Resultat<int>.Echec(Refus);
+        if (montant <= 0) return Resultat<int>.Echec("Le montant de l'acompte doit être positif.");
+        await using (var db = await fabrique.CreateDbContextAsync())
+        {
+            var origine = await db.Documents.AsNoTracking().SingleOrDefaultAsync(d => d.Id == origineId);
+            if (origine is null || origine.Statut != StatutDocument.Valide || !TypesDocument.EstOffre(origine.Type))
+                return Resultat<int>.Echec("Un acompte se prend sur une commande, un devis ou une proforma validé.");
+            var deja = await db.Documents.Where(a => a.Type == TypeDocument.FactureAcompte && a.Statut == StatutDocument.Valide && a.OrigineId == origineId)
+                .Select(a => a.NetAPayer).ToListAsync();
+            if (deja.Sum() + montant > origine.NetAPayer)
+                return Resultat<int>.Echec($"Les acomptes ({Montants.Texte(deja.Sum() + montant)}) dépasseraient le montant de {origine.Numero} ({Montants.Texte(origine.NetAPayer)}).");
+            return await ValiderAsync(new DocumentSaisie
+            {
+                Type = TypeDocument.FactureAcompte, ClientId = origine.ClientId, VehiculeClientId = origine.VehiculeClientId, OrigineId = origine.Id, Note = note,
+                Lignes = [new LigneSaisie(null, 1, montant, 0, $"Acompte sur {Libelles.Document(origine.Type).ToLowerInvariant()} n° {origine.Numero}")],
+            }, paiements);
+        }
+    }
+
+    /// <summary>Saisie pré-remplie pour rectifier une facture (non payée) : mêmes client et lignes, à corriger puis valider.</summary>
+    public async Task<Resultat<DocumentSaisie>> PreparerRectificationAsync(int factureId)
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var f = await db.Documents.AsNoTracking().Include(d => d.Lignes).SingleOrDefaultAsync(d => d.Id == factureId);
+        if (f is null || f.Type != TypeDocument.Facture || f.Statut != StatutDocument.Valide) return Resultat<DocumentSaisie>.Echec("Seule une facture validée se rectifie.");
+        if (!f.MouvementeStock) return Resultat<DocumentSaisie>.Echec("Cette facture reprend des tickets ou des BL : corrigez-la par un avoir.");
+        if (await db.AffectationsReglements.AnyAsync(a => a.DocumentId == factureId)) return Resultat<DocumentSaisie>.Echec("Cette facture a déjà reçu un paiement : faites un avoir.");
+        return Resultat<DocumentSaisie>.Succes(new DocumentSaisie
+        {
+            Type = TypeDocument.Facture, ClientId = f.ClientId, VehiculeClientId = f.VehiculeClientId, RectifieId = f.Id, DateEcheanceUtc = f.DateEcheanceUtc,
+            Lignes = f.Lignes.OrderBy(l => l.Ordre).Select(l => new LigneSaisie(l.ArticleId, l.Quantite, l.PrixUnitaire, l.RemisePct, l.Designation,
+                AnciennePieceRendue: l.ConsigneUnitaire == 0)).ToList(),
+        });
+    }
+
     /// <summary>Abandonne un devis ou une proforma validé (sans effet sur stock et solde).</summary>
     public async Task<Resultat> AnnulerOffreAsync(int id, string? motif)
     {
@@ -441,7 +549,10 @@ public sealed class VenteService(
         await using var db = await fabrique.CreateDbContextAsync();
         var d = await db.Documents.SingleOrDefaultAsync(x => x.Id == id);
         if (d is null) return Resultat.Echec("Document introuvable.");
-        if (!TypesDocument.EstOffre(d.Type)) return Resultat.Echec("Seuls les devis et proformas s'annulent ; une vente se corrige par un avoir.");
+        if (!TypesDocument.EstOffre(d.Type)) return Resultat.Echec("Seuls les devis, proformas et commandes s'annulent ; une vente se corrige par un avoir.");
+        if (await db.Documents.AnyAsync(a => a.Type == TypeDocument.FactureAcompte && a.Statut == StatutDocument.Valide && a.OrigineId == id && a.FactureId == null
+                && !db.Documents.Any(av => av.Type == TypeDocument.Avoir && av.OrigineId == a.Id && av.Statut == StatutDocument.Valide)))
+            return Resultat.Echec("Cette commande a un acompte : faites d'abord un avoir sur la facture d'acompte (remboursement).");
         if (d.Statut != StatutDocument.Valide) return Resultat.Echec("Ce document n'est pas validé.");
         d.Statut = StatutDocument.Annule;
         d.Note = string.Join(" — ", new[] { d.Note, $"Annulé : {motif}" }.Where(x => !string.IsNullOrWhiteSpace(x)));
@@ -582,13 +693,18 @@ public sealed class VenteService(
                     x.ModeleVehicule != null ? x.ModeleVehicule.MarqueVehicule.Nom + " " + x.ModeleVehicule.Nom : null))
                 .SingleOrDefaultAsync();
 
+        var deduits = await db.Documents.AsNoTracking().Where(a => a.Type == TypeDocument.FactureAcompte && a.FactureId == id).Select(a => a.Numero ?? "").ToListAsync();
+        var verses = TypesDocument.EstOffre(d.Type)
+            ? await db.Documents.AsNoTracking().Where(a => a.Type == TypeDocument.FactureAcompte && a.Statut == StatutDocument.Valide && a.OrigineId == id).ToListAsync()
+            : [];
         return new DocumentDetail(d.Id, d.Type, d.Statut, d.Numero, d.DateUtc, d.ClientId,
             d.ClientNom != "" ? d.ClientNom : d.Client.Nom, d.ClientAdresse, d.ClientIdentifiants, d.Client.EstComptoir, d.NomUtilisateur, d.Chiffre,
             d.DateValiditeUtc, d.DateEcheanceUtc, d.Note, origine, facture, repris, d.TotalBrut, d.TotalRemise, d.TotalConsigne, d.NetAPayer,
             d.SensSolde, paiements.Sum(p => p.Sens * p.Montant),
             d.Lignes.OrderBy(l => l.Ordre).Select(l => new LigneDetail(l.Id, l.ArticleId, l.Code, l.Designation, l.Reference, l.Emplacement,
                 l.Quantite, l.PrixUnitaire, l.RemisePct, l.ConsigneUnitaire, l.Total, retourne.GetValueOrDefault(l.Id), l.RetourEnStock)).ToList(),
-            paiements, d.NombreImpressions, vehicule, d.ModeleVersionId, d.Client.Code);
+            paiements, d.NombreImpressions, vehicule, d.ModeleVersionId, d.Client.Code, d.TotalAcomptes,
+            deduits.Count > 0 ? deduits : verses.Select(a => a.Numero ?? "").ToList(), verses.Sum(a => a.NetAPayer));
     }
 
     /// <summary>Compte une impression (la 2e et les suivantes s'impriment « DUPLICATA »). Renvoie le nombre d'impressions avant celle-ci.</summary>

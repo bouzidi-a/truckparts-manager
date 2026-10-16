@@ -10,6 +10,12 @@ public enum TypeDocument
     Facture,
     Avoir,
     RetourConsigne,
+
+    /// <summary>Bon de commande client (BCC) : commande ferme, sans effet sur le stock ni le solde ; se convertit en BL ou facture.</summary>
+    CommandeClient,
+
+    /// <summary>Facture d'acompte (FAC) : avance payée sur une commande ; la facture finale la déduit.</summary>
+    FactureAcompte,
 }
 
 public enum StatutDocument
@@ -72,6 +78,9 @@ public class Document
     public decimal TotalRemise { get; set; }
     public decimal TotalConsigne { get; set; }
     public decimal NetAPayer { get; set; }
+
+    /// <summary>Acomptes déjà facturés (FAC) déduits de ce document : le net à payer est après déduction.</summary>
+    public decimal TotalAcomptes { get; set; }
     public string? Note { get; set; }
     public int NombreImpressions { get; set; }
 
@@ -220,6 +229,8 @@ public static class TypesDocument
         TypeDocument.Facture => "FA",
         TypeDocument.Avoir => "AV",
         TypeDocument.RetourConsigne => "RCS",
+        TypeDocument.CommandeClient => "BCC",
+        TypeDocument.FactureAcompte => "FAC",
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
@@ -227,7 +238,7 @@ public static class TypesDocument
     public static bool EstVente(TypeDocument type) => type is TypeDocument.Ticket or TypeDocument.BonLivraison or TypeDocument.Facture;
 
     /// <summary>Offre de prix, sans effet sur le stock ni le solde.</summary>
-    public static bool EstOffre(TypeDocument type) => type is TypeDocument.Devis or TypeDocument.Proforma;
+    public static bool EstOffre(TypeDocument type) => type is TypeDocument.Devis or TypeDocument.Proforma or TypeDocument.CommandeClient;
 
     public const string PrefixeReglement = "RG";
     public const string PrefixeZ = "Z";

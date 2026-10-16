@@ -252,6 +252,8 @@ public class MiseEnPageTests
     [InlineData(TypeModele.BonReception)]
     [InlineData(TypeModele.RetourFournisseur)]
     [InlineData(TypeModele.BonSortie)]
+    [InlineData(TypeModele.CommandeClient)]
+    [InlineData(TypeModele.FactureAcompte)]
     public void Les_modeles_de_depart_n_ont_aucun_avertissement(TypeModele type)
     {
         foreach (var depart in ModelesDepart.Noms)

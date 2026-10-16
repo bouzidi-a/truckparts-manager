@@ -79,11 +79,13 @@ public sealed class DonneesImpression
         donnees.Total("total.brut", d.TotalBrut);
         donnees.Total("total.remise", -d.TotalRemise);
         donnees.Total("total.consigne", d.TotalConsigne);
+        donnees.Total("total.acompte", -d.TotalAcomptes);
+        v["document.acomptes"] = d.NumerosAcomptes is { Count: > 0 } acomptes ? string.Join(", ", acomptes) : "";
         donnees.Total("total.net", d.NetAPayer);
         donnees.Total("total.paye", partiel ? Math.Abs(d.Paye) : 0);
         donnees.Total("total.reste", partiel ? d.Reste : 0);
         v["total.lettres"] = d.MontantEnLettres;
-        v["total.detail"] = d.TotalRemise > 0 || d.TotalConsigne > 0 ? "oui" : "";
+        v["total.detail"] = d.TotalRemise > 0 || d.TotalConsigne > 0 || d.TotalAcomptes != 0 ? "oui" : "";
         v["total.partiel"] = partiel ? "oui" : "";
         v["lignes.remise"] = d.Lignes.Any(l => l.RemisePct > 0) ? "oui" : "";
 
@@ -258,6 +260,8 @@ public sealed class DonneesImpression
             TypeModele.Devis => TypeDocument.Devis,
             TypeModele.Proforma => TypeDocument.Proforma,
             TypeModele.Avoir => TypeDocument.Avoir,
+            TypeModele.CommandeClient => TypeDocument.CommandeClient,
+            TypeModele.FactureAcompte => TypeDocument.FactureAcompte,
             _ => TypeDocument.Facture,
         };
         var pieces = new (string Code, string Designation, string Reference, string Emplacement, decimal Qte, decimal Prix, decimal Remise, decimal Consigne)[]

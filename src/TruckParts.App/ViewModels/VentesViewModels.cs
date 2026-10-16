@@ -62,12 +62,28 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
         TypeDocument.Avoir => "Avoirs",
         TypeDocument.BonLivraison => "Bons de livraison",
         TypeDocument.Proforma => "Factures proforma",
+        TypeDocument.CommandeClient => "Commandes clients",
+        TypeDocument.FactureAcompte => "Factures d'acompte",
         _ => Libelles.Document(Type) + "s",
     };
     public bool EstOffre => TypesDocument.EstOffre(Type);
     public bool PeutFacturer => Type is TypeDocument.Ticket or TypeDocument.BonLivraison;
-    public bool PeutFaireAvoir => TypesDocument.EstVente(Type);
-    public bool AfficheNonPayes => TypesDocument.EstVente(Type);
+    public bool PeutFaireAvoir => TypesDocument.EstVente(Type) || Type == TypeDocument.FactureAcompte;
+    public bool AfficheNonPayes => TypesDocument.EstVente(Type) || Type == TypeDocument.FactureAcompte;
+    public bool PeutCommander => Type is TypeDocument.Devis or TypeDocument.Proforma;
+    public bool EstFacture => Type == TypeDocument.Facture;
+
+    [ObservableProperty] private bool _acompteVisible;
+    [ObservableProperty] private decimal _montantAcompte;
+    [ObservableProperty] private Choix<ModePaiement>? _modeAcompte;
+    public IReadOnlyList<Choix<ModePaiement>> ModesAcompte { get; } = Libelles.ModesPaiement;
+
+    /// <summary>« Acomptes versés : FAC-… (2 000,00 DA) » ou « Acomptes déduits : … » ; vide s'il n'y en a pas.</summary>
+    public string TexteAcomptes => Detail is not { NumerosAcomptes.Count: > 0 } d ? ""
+        : d.TotalAcomptes != 0 ? $"Acomptes déduits : {string.Join(", ", d.NumerosAcomptes)} ({d.TotalAcomptes:#,0.00} DA)"
+        : $"Acomptes versés : {string.Join(", ", d.NumerosAcomptes)} ({d.AcomptesVerses:#,0.00} DA)";
+
+    partial void OnDetailChanged(DocumentDetail? value) => OnPropertyChanged(nameof(TexteAcomptes));
 
     public ObservableCollection<DocumentListe> Liste { get; } = [];
     public ObservableCollection<LigneAvoir> LignesAvoir { get; } = [];
@@ -122,6 +138,53 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
         }
         WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
         WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(preparation.Valeur!, $"{d.TypeLibelle} {d.Numero}"));
+    });
+
+    [RelayCommand]
+    private void PreparerAcompte()
+    {
+        if (Detail is not { } d) return;
+        MontantAcompte = Math.Max(d.NetAPayer - d.AcomptesVerses, 0);
+        ModeAcompte ??= ModesAcompte[0];
+        AcompteVisible = true;
+    }
+
+    [RelayCommand]
+    private void FermerAcompte() => AcompteVisible = false;
+
+    /// <summary>Facture d'acompte sur la commande (ou le devis) affiché, encaissée tout de suite.</summary>
+    [RelayCommand]
+    private Task CreerAcompte() => ExecuterAsync(async () =>
+    {
+        if (Detail is not { } d || ModeAcompte is null) return;
+        var r = await _ventes.CreerAcompteAsync(d.Id, MontantAcompte, [new PaiementSaisie(ModeAcompte.Valeur, MontantAcompte)]);
+        if (!r.Ok)
+        {
+            Erreur(r.Erreur!);
+            return;
+        }
+        AcompteVisible = false;
+        var fac = await _ventes.LireAsync(r.Valeur);
+        Succes($"Facture d'acompte {fac?.Numero} : {MontantAcompte:#,0.00} DA encaissés. Elle sera déduite de la facture finale.");
+        WeakReferenceMessenger.Default.Send(new DocumentValideMessage(r.Valeur, TypeDocument.FactureAcompte));
+        Detail = await _ventes.LireAsync(d.Id);
+        if (Dialogues.Confirmer($"Imprimer la facture d'acompte {fac?.Numero} ?"))
+            WeakReferenceMessenger.Default.Send(new ImprimerDocumentMessage(r.Valeur));
+    });
+
+    /// <summary>Facture avec une erreur, pas encore payée : on la corrige au comptoir ; la nouvelle annule et remplace l'ancienne.</summary>
+    [RelayCommand]
+    private Task Rectifier() => ExecuterAsync(async () =>
+    {
+        if (Detail is not { } d) return;
+        var r = await _ventes.PreparerRectificationAsync(d.Id);
+        if (!r.Ok)
+        {
+            Erreur(r.Erreur!);
+            return;
+        }
+        WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
+        WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(r.Valeur!, $"Rectification de {d.Numero}"));
     });
 
     [RelayCommand]
@@ -223,6 +286,8 @@ public sealed class ProformasViewModel(VenteService v, SessionUtilisateur s) : D
 public sealed class BonsLivraisonViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.BonLivraison, v, s);
 public sealed class FacturesViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Facture, v, s);
 public sealed class AvoirsViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.Avoir, v, s);
+public sealed class CommandesClientsViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.CommandeClient, v, s);
+public sealed class FacturesAcompteViewModel(VenteService v, SessionUtilisateur s) : DocumentsViewModel(TypeDocument.FactureAcompte, v, s);
 
 public sealed partial class DocumentAPayer(DocumentResume document) : ObservableObject
 {

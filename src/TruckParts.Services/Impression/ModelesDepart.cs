@@ -27,6 +27,8 @@ public static class ModelesDepart
         TypeModele.BonReception => "Bon de réception",
         TypeModele.RetourFournisseur => "Retour fournisseur",
         TypeModele.BonSortie => "Bon de sortie",
+        TypeModele.CommandeClient => "Bon de commande client",
+        TypeModele.FactureAcompte => "Facture d'acompte",
         _ => type.ToString(),
     };
 
@@ -131,7 +133,7 @@ public static class ModelesDepart
             Ajouter(Texte("Titre « Références »", "RÉFÉRENCES", 125, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
             Ajouter(Texte("Références", achat
                     ? "[Réf. fournisseur : {document.reference_fournisseur}]\n[Commande : {document.origine}]\n[Réceptions : {document.repris}]\n[Code fournisseur : {client.code}]\nÉtabli par : {vendeur.nom}"
-                    : "[Document d'origine : {document.origine}]\n[Documents repris : {document.repris}]\n[Code client : {client.code}]\n[Paiement : {paiement.mode}]\nÉtabli par : {vendeur.nom}",
+                    : "[Document d'origine : {document.origine}]\n[Documents repris : {document.repris}]\n[Acomptes : {document.acomptes}]\n[Code client : {client.code}]\n[Paiement : {paiement.mode}]\nÉtabli par : {vendeur.nom}",
                 125, yBloc + 6.5, 72, hBloc - 7, taille - 1, visibilite: VisibilitePage.PremierePage));
         }
 
@@ -236,12 +238,15 @@ public static class ModelesDepart
         TypeModele.BonReception => "BON DE RÉCEPTION",
         TypeModele.RetourFournisseur => "BON DE RETOUR",
         TypeModele.BonSortie => "BON DE SORTIE",
+        TypeModele.CommandeClient => "BON DE COMMANDE",
+        TypeModele.FactureAcompte => "FACTURE D'ACOMPTE",
         _ => "RELEVÉ DE COMPTE",
     };
 
     private static string DatesTexte(TypeModele type) => type switch
     {
         TypeModele.Devis or TypeModele.Proforma => "Date : {document.date}[\nValable jusqu'au : {document.validite}]",
+        TypeModele.CommandeClient => "Date : {document.date}",
         TypeModele.BonCommande => "Date : {document.date}[\nLivraison prévue : {document.validite}]",
         TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie => "Date : {document.date}",
         _ => "Date : {document.date}[\nÉchéance : {document.echeance}]",
@@ -251,6 +256,8 @@ public static class ModelesDepart
     {
         TypeModele.Facture => "Arrêtée la présente facture à la somme de",
         TypeModele.Proforma => "Arrêtée la présente facture proforma à la somme de",
+        TypeModele.FactureAcompte => "Arrêtée la présente facture d'acompte à la somme de",
+        TypeModele.CommandeClient => "Arrêté le présent bon de commande à la somme de",
         TypeModele.Avoir => "Arrêté le présent avoir à la somme de",
         TypeModele.Devis => "Arrêté le présent devis à la somme de",
         _ => "Arrêté le présent bon à la somme de",
@@ -332,6 +339,7 @@ public static class ModelesDepart
         yield return new LigneTotal { Champ = "total.brut", Libelle = "Total", Condition = "total.detail" };
         yield return new LigneTotal { Champ = "total.remise", Libelle = "Remise", SiNonNul = true };
         yield return new LigneTotal { Champ = "total.consigne", Libelle = "Consignes", SiNonNul = true };
+        yield return new LigneTotal { Champ = "total.acompte", Libelle = "Acomptes déduits", SiNonNul = true };
         yield return new LigneTotal { Champ = "total.net", Libelle = type == TypeModele.Avoir ? "MONTANT DE L'AVOIR" : "NET À PAYER", Fort = true };
         if (type == TypeModele.Facture)
         {

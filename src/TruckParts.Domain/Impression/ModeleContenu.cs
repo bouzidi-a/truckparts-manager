@@ -39,6 +39,8 @@ public enum TypeModele
     BonReception,
     RetourFournisseur,
     BonSortie,
+    CommandeClient,
+    FactureAcompte,
 }
 
 public enum TypeElement

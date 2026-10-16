@@ -112,6 +112,8 @@ public static class Libelles
         TypeDocument.Facture => "Facture",
         TypeDocument.Avoir => "Facture d'avoir",
         TypeDocument.RetourConsigne => "Retour de consigne",
+        TypeDocument.CommandeClient => "Bon de commande client",
+        TypeDocument.FactureAcompte => "Facture d'acompte",
         _ => type.ToString(),
     };
 

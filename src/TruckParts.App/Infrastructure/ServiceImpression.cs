@@ -61,6 +61,8 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         TypeDocument.Devis => TypeModele.Devis,
         TypeDocument.Proforma => TypeModele.Proforma,
         TypeDocument.Avoir => TypeModele.Avoir,
+        TypeDocument.CommandeClient => TypeModele.CommandeClient,
+        TypeDocument.FactureAcompte => TypeModele.FactureAcompte,
         _ => null,
     };
 
