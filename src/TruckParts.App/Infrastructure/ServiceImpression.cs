@@ -18,7 +18,7 @@ namespace TruckParts.App.Infrastructure;
 /// de la première impression. Les tickets 80 mm restent sur leur mise en page simple.
 /// </summary>
 public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRecipient<DocumentValideMessage>, IRecipient<ImprimerReleveMessage>,
-    IRecipient<ImprimerAchatMessage>, IRecipient<ImprimerPreparationMessage>, IRecipient<ImprimerGarantieMessage>, IRecipient<ImprimerRelanceMessage>
+    IRecipient<ImprimerAchatMessage>, IRecipient<ImprimerPreparationMessage>, IRecipient<ImprimerGarantieMessage>, IRecipient<ImprimerRelanceMessage>, IRecipient<ImprimerTransfertMessage>
 {
     private readonly VenteService _ventes;
     private readonly ParametresService _parametres;
@@ -28,10 +28,13 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     private readonly Services.Stock.RangementService _rangement;
     private readonly GarantieService _garanties;
     private readonly RelanceService _relances;
+    private readonly Services.Stock.TransfertService _transferts;
 
     public ServiceImpression(VenteService ventes, ParametresService parametres, ModeleService modeles, TimeProvider horloge, AchatService achats,
-        Services.Stock.RangementService rangement, GarantieService garanties, RelanceService relances)
+        Services.Stock.RangementService rangement, GarantieService garanties, RelanceService relances,
+        Services.Stock.TransfertService transferts)
     {
+        _transferts = transferts;
         _garanties = garanties;
         _relances = relances;
         _achats = achats;
@@ -48,6 +51,7 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
         WeakReferenceMessenger.Default.Register<ImprimerPreparationMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerGarantieMessage>(this);
         WeakReferenceMessenger.Default.Register<ImprimerRelanceMessage>(this);
+        WeakReferenceMessenger.Default.Register<ImprimerTransfertMessage>(this);
     }
 
     public async Task<ContexteImpression> ContexteAsync()
@@ -88,6 +92,27 @@ public sealed class ServiceImpression : IRecipient<ImprimerDocumentMessage>, IRe
     public void Receive(ImprimerGarantieMessage message) => _ = GarantieAsync(message.CertificatId);
 
     public void Receive(ImprimerRelanceMessage message) => _ = RelanceAsync(message.RelanceId);
+
+    public void Receive(ImprimerTransfertMessage message) => _ = TransfertAsync(message.BonId);
+
+    private async Task TransfertAsync(int id)
+    {
+        try
+        {
+            var b = await _transferts.LireAsync(id);
+            if (b is null) return;
+            var contexte = await ContexteAsync();
+            var donnees = DonneesImpression.Depuis(b, contexte.Societe);
+            var choix = await ChoixAsync(TypeModele.BonTransfert, b.ModeleVersionId);
+            ApercuA4.Afficher($"Bon de transfert {b.Numero}", choix, 0, (x, imprimante) => Construire(x.Modele.Contenu, donnees, imprimante, null), contexte.Modele.ImprimanteA4,
+                x => _ = _transferts.NoterImpressionAsync(id, x.Modele.VersionId), donnees.Duplicata ? "Réimpression : DUPLICATA" : null);
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+            Dialogues.Erreur($"Impression impossible : {ex.Message}");
+        }
+    }
 
     private async Task GarantieAsync(int id)
     {

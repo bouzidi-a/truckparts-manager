@@ -44,6 +44,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<RangementService>();
         services.AddSingleton<GarantieService>();
         services.AddSingleton<RelanceService>();
+        services.AddSingleton<TransfertService>();
         return services;
     }
 }

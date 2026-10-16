@@ -31,6 +31,7 @@ public static class ModelesDepart
         TypeModele.FactureAcompte => "Facture d'acompte",
         TypeModele.CertificatGarantie => "Certificat de garantie",
         TypeModele.LettreRelance => "Lettre de relance",
+        TypeModele.BonTransfert => "Bon de transfert",
         _ => type.ToString(),
     };
 
@@ -121,7 +122,7 @@ public static class ModelesDepart
             Type = TypeElement.Rectangle, Nom = "Cadre client", X = 10, Y = yBloc, Largeur = largeurClient, Hauteur = hBloc, Fond = fondBloc,
             CouleurBordure = bordureBloc, EpaisseurBordure = moderne ? 0 : 0.3, RayonCoins = 1.5, Visibilite = VisibilitePage.PremierePage, Preimprime = !moderne,
         });
-        Ajouter(Texte("Titre « Client »", achat ? (type == TypeModele.BonSortie ? "MOTIF" : "FOURNISSEUR") : "CLIENT", 13, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
+        Ajouter(Texte("Titre « Client »", achat ? (type switch { TypeModele.BonSortie => "MOTIF", TypeModele.BonTransfert => "TRANSFERT", _ => "FOURNISSEUR" }) : "CLIENT", 13, yBloc + 1.5, 60, 4.5, taille - 1.5, gras: true, couleur: accent, visibilite: VisibilitePage.PremierePage, preimprime: true));
         Ajouter(Texte("Nom du client", "{client.nom}", 13, yBloc + 6, largeurClient - 6, 6, taille + 2, gras: true, visibilite: VisibilitePage.PremierePage));
         Ajouter(Texte("Coordonnées du client", achat ? "{client.adresse}\n{client.identifiants}" : "{client.adresse}\n{client.identifiants}\n[Camion : {vehicule.modele}][ · {vehicule.immatriculation}][ · VIN {vehicule.vin}]",
             13, yBloc + 12, largeurClient - 6, hBloc - 13, taille - 0.5, visibilite: VisibilitePage.PremierePage));
@@ -330,6 +331,7 @@ public static class ModelesDepart
         TypeModele.BonSortie => "BON DE SORTIE",
         TypeModele.CommandeClient => "BON DE COMMANDE",
         TypeModele.FactureAcompte => "FACTURE D'ACOMPTE",
+        TypeModele.BonTransfert => "BON DE TRANSFERT",
         _ => "RELEVÉ DE COMPTE",
     };
 
@@ -338,7 +340,7 @@ public static class ModelesDepart
         TypeModele.Devis or TypeModele.Proforma => "Date : {document.date}[\nValable jusqu'au : {document.validite}]",
         TypeModele.CommandeClient => "Date : {document.date}",
         TypeModele.BonCommande => "Date : {document.date}[\nLivraison prévue : {document.validite}]",
-        TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie => "Date : {document.date}",
+        TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie or TypeModele.BonTransfert => "Date : {document.date}",
         _ => "Date : {document.date}[\nÉchéance : {document.echeance}]",
     };
 
@@ -366,10 +368,20 @@ public static class ModelesDepart
     }
 
     /// <summary>Documents d'achat et de stock (étape 5) : le tiers est le fournisseur, pas de montant en lettres.</summary>
-    public static bool EstAchat(TypeModele type) => type is TypeModele.BonCommande or TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie;
+    public static bool EstAchat(TypeModele type) => type is TypeModele.BonCommande or TypeModele.BonReception or TypeModele.RetourFournisseur or TypeModele.BonSortie or TypeModele.BonTransfert;
 
     private static IEnumerable<ColonneTableau> ColonnesAchat(TypeModele type, ModelesImpression r)
     {
+        if (type == TypeModele.BonTransfert)
+        {
+            yield return new ColonneTableau { Champ = "code", Titre = r.LibelleCode, Largeur = 24 };
+            yield return new ColonneTableau { Champ = "designation", Titre = r.LibelleDesignation, Largeur = 70 };
+            yield return new ColonneTableau { Champ = "quantite", Titre = r.LibelleQuantite, Largeur = 14, Alignement = AlignementTexte.Droite };
+            yield return new ColonneTableau { Champ = "source", Titre = "Pris en", Largeur = 26 };
+            yield return new ColonneTableau { Champ = "emplacement", Titre = "Rangé en", Largeur = 26 };
+            yield return new ColonneTableau { Champ = "montant", Titre = "Valeur", Largeur = 30, Alignement = AlignementTexte.Droite, Condition = "document.chiffre" };
+            yield break;
+        }
         yield return new ColonneTableau { Champ = "code", Titre = r.LibelleCode, Largeur = 20 };
         yield return new ColonneTableau { Champ = "designation", Titre = r.LibelleDesignation, Largeur = type == TypeModele.BonReception ? 52 : 62 };
         if (type != TypeModele.BonSortie) yield return new ColonneTableau { Champ = "reference", Titre = "Réf. fournisseur", Largeur = 28 };
@@ -401,6 +413,7 @@ public static class ModelesDepart
                 TypeModele.BonCommande => "TOTAL DE LA COMMANDE",
                 TypeModele.BonReception => "TOTAL MARCHANDISE",
                 TypeModele.RetourFournisseur => "MONTANT DU RETOUR",
+                TypeModele.BonTransfert => "VALEUR TRANSFÉRÉE",
                 _ => "VALEUR SORTIE",
             },
         };
@@ -411,6 +424,7 @@ public static class ModelesDepart
         TypeModele.BonReception => ("Réceptionné par (nom, date, signature)", "Le livreur"),
         TypeModele.RetourFournisseur => ("Le magasin (cachet et signature)", "Reçu par le fournisseur"),
         TypeModele.BonSortie => ("Établi par", "Visa du gérant"),
+        TypeModele.BonTransfert => ("Expédié par (nom, date, signature)", "Reçu par (nom, date, signature)"),
         _ => (null, null),
     };
 

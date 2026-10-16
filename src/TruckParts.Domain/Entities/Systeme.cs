@@ -82,4 +82,6 @@ public static class AuditActions
     public const string InventaireAnnule = "Inventaire annulé";
     public const string GarantieCreee = "Certificat de garantie créé";
     public const string RelanceEnvoyee = "Lettre de relance";
+    public const string TransfertDepot = "Bon de transfert";
+    public const string DepotCree = "Dépôt créé";
 }

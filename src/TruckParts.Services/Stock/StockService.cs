@@ -185,7 +185,7 @@ public sealed class StockService(
         }
     }
 
-    private static ArticleEmplacement Lier(TruckPartsDbContext db, Article article, Emplacement emplacement, List<ArticleEmplacement> liens)
+    internal static ArticleEmplacement Lier(TruckPartsDbContext db, Article article, Emplacement emplacement, List<ArticleEmplacement> liens)
     {
         if (emplacement.Zone is null && db.Entry(emplacement).State != EntityState.Added) db.Entry(emplacement).Reference(e => e.Zone).Load();
         var lien = new ArticleEmplacement

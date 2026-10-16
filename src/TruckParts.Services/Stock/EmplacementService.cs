@@ -87,7 +87,7 @@ public sealed class EmplacementService(
 
         var adresses = generation.Valeur!;
         var codes = adresses.Select(a => a.Code).ToList();
-        var existants = (await db.Emplacements.Where(e => e.DepotId == depotId && codes.Contains(e.Code))
+        var existants = (await db.Emplacements.Where(e => codes.Contains(e.Code))
             .Select(e => e.Code).ToListAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var ordre = await ProchainOrdreAsync(db, depotId);
 
@@ -122,8 +122,8 @@ public sealed class EmplacementService(
         await using var db = await fabrique.CreateDbContextAsync();
         var zone = await db.Zones.SingleOrDefaultAsync(z => z.Id == zoneId && z.DepotId == depotId);
         if (zone is null) return Resultat<int>.Echec("Choisissez la zone.");
-        if (await db.Emplacements.AnyAsync(e => e.DepotId == depotId && e.Code == c))
-            return Resultat<int>.Echec($"L'emplacement « {c} » existe déjà.");
+        if (await db.Emplacements.AnyAsync(e => e.Code == c))
+            return Resultat<int>.Echec($"L'emplacement « {c} » existe déjà (les codes sont uniques dans tous les dépôts).");
 
         var emplacement = Nouveau(depotId, zoneId, c, await ProchainOrdreAsync(db, depotId) + 10);
         emplacement.Notes = Outils.Nettoyer(notes);
@@ -161,6 +161,32 @@ public sealed class EmplacementService(
             await audit.EnregistrerAsync(AuditActions.EmplacementModifie, "Emplacement", id.ToString(),
                 $"{emplacement.Code} : {string.Join(", ", changements)}");
         return Resultat.Succes;
+    }
+
+    /// <summary>
+    /// Nouveau dépôt (deuxième magasin, entrepôt) avec une zone de rayonnage et une réception « CODE-REC » ; les autres
+    /// zones et emplacements se créent ensuite comme pour le magasin principal.
+    /// </summary>
+    public async Task<Resultat<int>> CreerDepotAsync(string code, string nom, string? adresse)
+    {
+        if (!session.Peut(Permissions.ArticlesGerer)) return Resultat<int>.Echec(Refus);
+        var c = CodesEmplacement.Normaliser(code);
+        if (c.Length is 0 or > 6) return Resultat<int>.Echec("Le code du dépôt fait de 1 à 6 caractères (ex. DEP2, ENT).");
+        if (string.IsNullOrWhiteSpace(nom)) return Resultat<int>.Echec("Indiquez le nom du dépôt.");
+
+        await using var db = await fabrique.CreateDbContextAsync();
+        if (await db.Depots.AnyAsync(d => d.Code == c)) return Resultat<int>.Echec($"Le dépôt « {c} » existe déjà.");
+        var reception = $"{c}-REC";
+        if (await db.Emplacements.AnyAsync(e => e.Code == reception)) return Resultat<int>.Echec($"L'emplacement « {reception} » existe déjà.");
+        var depot = new Depot { Code = c, Nom = nom.Trim(), Adresse = Outils.Nettoyer(adresse) };
+        db.Depots.Add(depot);
+        db.Zones.Add(new Zone { Depot = depot, Code = "RAY", Nom = "Rayonnage", Type = TypeZone.Rayonnage, Vendable = true });
+        var zoneRec = new Zone { Depot = depot, Code = "REC", Nom = "Réception (pas encore rangé)", Type = TypeZone.Reception, Vendable = false };
+        db.Zones.Add(zoneRec);
+        db.Emplacements.Add(new Emplacement { Depot = depot, Zone = zoneRec, Code = reception, OrdreParcours = 900_000 });
+        await db.SaveChangesAsync();
+        await audit.EnregistrerAsync(AuditActions.DepotCree, "Depot", depot.Id.ToString(), $"{c} — {depot.Nom}");
+        return Resultat<int>.Succes(depot.Id);
     }
 
     public async Task<Resultat<int>> CreerZoneAsync(int depotId, string code, string nom, TypeZone type, bool vendable)

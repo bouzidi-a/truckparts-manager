@@ -43,6 +43,7 @@ public enum TypeModele
     FactureAcompte,
     CertificatGarantie,
     LettreRelance,
+    BonTransfert,
 }
 
 public enum TypeElement

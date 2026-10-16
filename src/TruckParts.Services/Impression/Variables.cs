@@ -110,6 +110,7 @@ public static class Variables
         new("designation", "Désignation", "Ligne", "Kit d'embrayage Ø430"),
         new("reference", "Référence OE", "Ligne", "5001866352"),
         new("emplacement", "Emplacement", "Ligne", "A-03-2-05"),
+        new("source", "Pris en (transfert)", "Ligne", "RES-02"),
         new("commande", "Quantité commandée (réception)", "Ligne", "20"),
         new("quantite", "Quantité", "Ligne", "1"),
         new("prix", "Prix unitaire", "Ligne", "72 000,00"),

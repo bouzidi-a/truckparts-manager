@@ -399,3 +399,8 @@ public partial class RelancesView : UserControl
 {
     public RelancesView() => InitializeComponent();
 }
+
+public partial class TransfertsView : UserControl
+{
+    public TransfertsView() => InitializeComponent();
+}

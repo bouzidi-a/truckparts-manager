@@ -54,6 +54,8 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
 
     public DbSet<CertificatGarantie> CertificatsGarantie => Set<CertificatGarantie>();
     public DbSet<RelanceClient> RelancesClients => Set<RelanceClient>();
+    public DbSet<BonTransfert> BonsTransfert => Set<BonTransfert>();
+    public DbSet<LigneTransfert> LignesTransfert => Set<LigneTransfert>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -169,6 +171,33 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.Property(x => x.Documents).HasMaxLength(1000);
             e.Property(x => x.NomUtilisateur).HasMaxLength(50);
             e.HasOne<Client>().WithMany().HasForeignKey(x => x.ClientId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<BonTransfert>(e =>
+        {
+            e.ToTable("BonsTransfert");
+            e.Property(x => x.Numero).HasMaxLength(20);
+            e.HasIndex(x => x.Numero).IsUnique();
+            e.HasIndex(x => x.DateUtc);
+            e.Property(x => x.DepotSourceNom).HasMaxLength(80);
+            e.Property(x => x.DepotDestinationNom).HasMaxLength(80);
+            e.Property(x => x.Transporteur).HasMaxLength(150);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne<Depot>().WithMany().HasForeignKey(x => x.DepotSourceId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Depot>().WithMany().HasForeignKey(x => x.DepotDestinationId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.BonId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LigneTransfert>(e =>
+        {
+            e.ToTable("LignesTransfert");
+            e.Property(x => x.Code).HasMaxLength(40);
+            e.Property(x => x.Designation).HasMaxLength(200);
+            e.Property(x => x.Quantite).HasConversion<MilliemesConverter>();
+            e.Property(x => x.EmplacementSource).HasMaxLength(30);
+            e.Property(x => x.EmplacementDestination).HasMaxLength(30);
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 

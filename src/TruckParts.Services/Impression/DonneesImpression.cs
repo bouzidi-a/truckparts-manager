@@ -204,6 +204,43 @@ public sealed class DonneesImpression
         return donnees;
     }
 
+    /// <summary>Bon de transfert : sans valeur imprimée par défaut (« document.chiffre » vide), les deux dépôts à la place du fournisseur.</summary>
+    public static DonneesImpression Depuis(Stock.BonTransfertDetail b, SocieteInfo societe, bool chiffre = false, TimeZoneInfo? fuseau = null)
+    {
+        var donnees = new DonneesImpression { Duplicata = b.NombreImpressions > 0 };
+        donnees.Magasin(societe);
+        var v = donnees.Valeurs;
+        v["document.titre"] = "Bon de transfert";
+        v["document.numero"] = b.Numero;
+        v["document.date"] = FormatImpression.Date(b.DateUtc, fuseau);
+        v["document.heure"] = FormatImpression.Heure(b.DateUtc, fuseau);
+        v["document.note"] = b.Note ?? "";
+        v["document.chiffre"] = chiffre ? "oui" : "";
+        v["client.nom"] = $"{b.DepotSourceNom} → {b.DepotDestinationNom}";
+        v["client.adresse"] = $"De : {b.DepotSourceCode}{(string.IsNullOrWhiteSpace(b.DepotSourceAdresse) ? "" : " — " + b.DepotSourceAdresse)}\n" +
+                              $"Vers : {b.DepotDestinationCode}{(string.IsNullOrWhiteSpace(b.DepotDestinationAdresse) ? "" : " — " + b.DepotDestinationAdresse)}";
+        v["client.identifiants"] = string.IsNullOrWhiteSpace(b.Transporteur) ? "" : $"Transport : {b.Transporteur}";
+        v["vendeur.nom"] = b.NomUtilisateur;
+        donnees.Total("total.net", b.Valeur);
+        v["total.lettres"] = MontantEnLettres.Ecrire(b.Valeur);
+        v["lignes.remise"] = "";
+        var numero = 0;
+        foreach (var l in b.Lignes)
+            donnees.Lignes.Add(new LigneImpression(new Dictionary<string, string>
+            {
+                ["numero"] = (++numero).ToString(),
+                ["code"] = l.Code,
+                ["designation"] = l.Designation,
+                ["quantite"] = FormatImpression.Quantite(l.Quantite),
+                ["source"] = l.EmplacementSource,
+                ["emplacement"] = l.EmplacementDestination,
+                ["prix"] = FormatImpression.Montant(l.CoutUnitaire),
+                ["montant"] = FormatImpression.Montant(l.Valeur),
+            }, l.Valeur));
+        v["date.impression"] = FormatImpression.Date(DateTime.UtcNow, fuseau);
+        return donnees;
+    }
+
     public static DonneesImpression Depuis(CertificatDetail c, SocieteInfo societe, string? vendeur = null, TimeZoneInfo? fuseau = null)
     {
         var donnees = new DonneesImpression { Duplicata = c.NombreImpressions > 0 };
@@ -299,6 +336,18 @@ public sealed class DonneesImpression
             };
             return Depuis(new LettreRelance(new RelanceResume(0, 0, "Transports Hamdi SARL", 1, jour, montant, "", "karim"), "Zone industrielle, Sétif",
                 "RC 19/00-1234567B21 · NIF 001919012345678", reglages.ObjetNiveau1, Variables.Remplacer(reglages.TexteNiveau1, valeurs, false), jour.AddDays(8), docs, null), societe);
+        }
+        if (type == TypeModele.BonTransfert)
+        {
+            var jourBt = DateTime.UtcNow;
+            var lignesBt = Enumerable.Range(0, Math.Max(nombreLignes, 1)).Select(i => (i % 3) switch
+            {
+                0 => new Stock.LigneTransfertDetail(i, "FH-001", "Filtre à huile", 20, "RES-02", "DEP2-REC", 550),
+                1 => new Stock.LigneTransfertDetail(i, "EMB-430", "Kit d'embrayage Ø430", 2, "A-03-2-05", "R-01-1", 38_000),
+                _ => new Stock.LigneTransfertDetail(i, "PL-220", "Jeu de plaquettes de frein avant", 6, "B-12-1-02", "R-02-3", 6_200),
+            }).ToList();
+            return Depuis(new Stock.BonTransfertDetail(0, $"BT-{jourBt.Year}-00007", jourBt, "MAG", "Magasin principal", "Route de Bougaâ, Sétif", "DEP2", "Dépôt d'El Eulma",
+                "Zone d'activité, El Eulma", "Camion du magasin — Mourad", null, "karim", 0, null, lignesBt), societe);
         }
         if (ModelesDepart.EstAchat(type))
         {
