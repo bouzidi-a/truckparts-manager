@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <Product>TruckParts Manager</Product>
     <Company>TruckParts Manager</Company>
-    <Version>0.9.0</Version>
+    <Version>0.10.0</Version>
     <NeutralLanguage>fr-FR</NeutralLanguage>
   </PropertyGroup>
 </Project>

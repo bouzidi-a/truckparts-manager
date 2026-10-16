@@ -47,6 +47,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TransfertService>();
         services.AddSingleton<ReseauService>();
         services.AddSingleton<ImagesService>();
+        services.AddSingleton<NettoyageService>();
+        services.AddSingleton<MiseEnServiceService>();
         return services;
     }
 }

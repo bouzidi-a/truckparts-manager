@@ -409,3 +409,8 @@ public partial class PosteView : UserControl
 {
     public PosteView() => InitializeComponent();
 }
+
+public partial class MiseEnServiceView : UserControl
+{
+    public MiseEnServiceView() => InitializeComponent();
+}

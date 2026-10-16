@@ -86,6 +86,8 @@ public static class AuditActions
     public const string TransfertDepot = "Bon de transfert";
     public const string DepotCree = "Dépôt créé";
     public const string PassageReseau = "Passage en réseau";
+    public const string FusionFiches = "Fiches fusionnées";
+    public const string RecetteCochee = "Mise en service";
 }
 
 /// <summary>Image partagée entre les postes (logo, images des modèles, photos d'articles) : une copie dans la base du serveur.</summary>

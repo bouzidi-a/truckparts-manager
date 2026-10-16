@@ -17,7 +17,7 @@ Durations are rough estimates for one developer working with AI assistance.
 | 4b — Éditeur de factures complet | ✅ Done (2026-10-15) — waiting for the owner's check (recreate the store's paper invoice in < 30 min) |
 | 5 — Achats | ✅ Done (2026-10-15) — waiting for the owner's check (receive a real supplier delivery) |
 | 6 — Rapports, Inventaire & Tableau de bord | ✅ Done (2026-10-15) — waiting for the owner's check (month-end figures without Excel) |
-| 7 — Go-live & extensions | 🟡 In progress — later documents and several PCs done (2026-10-16), waiting for the owner's check; training and data cleanup still to do |
+| 7 — Go-live & extensions | 🟡 In progress — later documents, several PCs and go-live kit done (2026-10-16), waiting for the owner's check; then the switch itself in the store |
 
 ## Stage 0 — Decisions & setup (≈ 1 week)
 - Answer [07-open-questions.md](07-open-questions.md) (country/taxes, tech stack, single or multi-PC).
@@ -92,7 +92,10 @@ under 30 minutes, prints it on A4, and it matches.
 **Done when**: owner gets month-end figures (CA, marge, créances, valeur stock) without Excel.
 
 ## Stage 7 — Go-live & extensions (ongoing)
-- Training, data cleanup, switch off the old system.
+- ✅ Go-live kit — done 2026-10-16 (v0.10.0): Système › Mise en service (checklist, data checks with duplicate merge,
+  opening figures) and the switching and training plan in [14-mise-en-service.md](14-mise-en-service.md).
+  **Owner check**: import the real data, reach zero « À corriger », compare the opening figures with the old system,
+  then follow the list to the switch day.
 - ✅ Multi-PC over local network — done 2026-10-16 (v0.9.0), see [13-multi-postes.md](13-multi-postes.md).
   **Owner check**: install PostgreSQL on the server PC, run `Serveur\PreparerServeur.ps1`, move the data to the
   server, connect a second PC, sell the same part from both PCs and check the stock and numbers.

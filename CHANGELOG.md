@@ -8,6 +8,25 @@
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
   validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
 
+## 0.10.0 — Stage 7: go-live kit (2026-10-16)
+
+- **Système › Mise en service** (Gérant), guide in [docs/14-mise-en-service.md](docs/14-mise-en-service.md):
+  - **Liste de mise en service**: 24 steps in 5 groups (préparation, reprise des données, essais en vrai, formation,
+    bascule). Ticking a step keeps who and when (audited), with a note; *Ouvrir l'écran* goes where the step is done;
+    the list prints on A4.
+  - **Contrôle des données** of the import: negative stock and missing sale price (« À corriger »); duplicate codes
+    (ignoring dashes, spaces, dots), same designation and brand, price under cost, stock without cost (« À vérifier »);
+    no location, no family, company without NIF, client without phone (« Conseil »); duplicate clients and suppliers
+    by name, phone or NIF. *Ouvrir la fiche* from each line.
+  - **Fusion of duplicates** without history: an article's references, trucks, suppliers, locations and stock move to
+    the kept article (average cost recalculated, the old code stays searchable as an « ancienne » reference); a
+    client's trucks, favourites and opening balance, a supplier's articles and opening balance move too. The duplicate
+    is deactivated with a note, never deleted.
+  - **Chiffres d'ouverture**: stock value at average cost, total owed by clients, total owed to suppliers — to compare
+    with the old system on the day of the switch.
+- docs/14: day-by-day switching plan (D − 14 to D + 7), training exercises for clerks, storekeeper and manager.
+- 229 automated tests (4 new), on SQLite and PostgreSQL.
+
 ## 0.9.0 — Stage 7: several PCs on the store network (2026-10-16)
 
 - **Plusieurs postes**: one PC runs PostgreSQL and becomes the store's server; the counter, storeroom and office PCs

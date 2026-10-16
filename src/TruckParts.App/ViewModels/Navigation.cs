@@ -120,6 +120,8 @@ public static class CatalogueModules
         ]),
         ("Paramètres", true,
         [
+            new("mise-en-service", "Mise en service", "", "7", "Démarrage du magasin : liste des étapes, contrôle des données reprises, chiffres d'ouverture.",
+                typeof(MiseEnServiceViewModel), Permissions.ParametresModifier),
             new("societe", "Société", "", "1", "Identité du magasin imprimée sur les factures.",
                 typeof(SocieteViewModel), Permissions.ParametresModifier),
             new("fiscalite", "Fiscalité", "", "1", "Pays, devise et régime fiscal (Algérie, sans TVA).",
