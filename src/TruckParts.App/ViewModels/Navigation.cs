@@ -88,6 +88,8 @@ public static class CatalogueModules
                 typeof(ImportArticlesViewModel), Permissions.ArticlesImporter),
             new("reapprovisionnement", "Réapprovisionnement", "", "5", "Articles sous le stock minimum et commandes proposées.",
                 typeof(ReapprovisionnementViewModel), Permissions.AchatsGerer),
+            new("catalogues-fournisseurs", "Catalogues fournisseurs", "", "7", "Listes de prix des fournisseurs (Excel) : prix à jour, pièces manquantes, fournisseur le moins cher.",
+                typeof(CataloguesFournisseursViewModel), Permissions.AchatsGerer),
             new("bons-sortie", "Bons de sortie", "", "5", "Sorties de stock sans vente : casse, perte, usage interne, échantillon.",
                 typeof(BonsSortieViewModel), Permissions.StockSortie),
             new("inventaire", "Inventaire", "", "6", "Comptage par allée avec scanner et ajustements.",

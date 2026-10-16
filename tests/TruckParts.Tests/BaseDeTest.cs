@@ -91,6 +91,7 @@ public sealed class BaseDeTest : IDisposable
         Transferts = new TransfertService(Fabrique_, Session, Audit, Horloge);
         Nettoyage = new NettoyageService(Fabrique_, Session, Audit, Horloge);
         MiseEnService = new MiseEnServiceService(Fabrique_, Session, Audit, Horloge);
+        Tarifs = new TarifsFournisseursService(Fabrique_, Session, Audit, Horloge);
     }
 
     public string Dossier { get; }
@@ -130,6 +131,7 @@ public sealed class BaseDeTest : IDisposable
     public TransfertService Transferts { get; }
     public NettoyageService Nettoyage { get; }
     public MiseEnServiceService MiseEnService { get; }
+    public TarifsFournisseursService Tarifs { get; }
 
     public TruckPartsDbContext Db() => Fabrique_.CreateDbContext();
 

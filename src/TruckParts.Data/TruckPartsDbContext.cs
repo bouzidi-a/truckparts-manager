@@ -64,6 +64,8 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
     public DbSet<BonTransfert> BonsTransfert => Set<BonTransfert>();
     public DbSet<LigneTransfert> LignesTransfert => Set<LigneTransfert>();
     public DbSet<ImagePartagee> Images => Set<ImagePartagee>();
+    public DbSet<TarifFournisseur> TarifsFournisseurs => Set<TarifFournisseur>();
+    public DbSet<LigneTarifFournisseur> LignesTarifsFournisseurs => Set<LigneTarifFournisseur>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
@@ -122,6 +124,35 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.ToTable("RolePermissions");
             e.HasKey(x => new { x.RoleId, x.Permission });
             e.Property(x => x.Permission).HasMaxLength(60);
+        });
+
+        modelBuilder.Entity<TarifFournisseur>(e =>
+        {
+            e.ToTable("TarifsFournisseurs");
+            e.HasIndex(x => x.FournisseurId).IsUnique();
+            e.Property(x => x.NomFichier).HasMaxLength(200);
+            e.Property(x => x.Devise).HasMaxLength(5);
+            e.Property(x => x.TauxChange).HasConversion<MilliemesConverter>();
+            e.Property(x => x.NomUtilisateur).HasMaxLength(50);
+            e.HasOne(x => x.Fournisseur).WithMany().HasForeignKey(x => x.FournisseurId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Lignes).WithOne().HasForeignKey(x => x.TarifId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LigneTarifFournisseur>(e =>
+        {
+            e.ToTable("LignesTarifsFournisseurs");
+            e.Property(x => x.Reference).HasMaxLength(60).IsRequired();
+            e.Property(x => x.ReferenceNormalisee).HasMaxLength(60).IsRequired();
+            e.HasIndex(x => x.ReferenceNormalisee);
+            e.HasIndex(x => x.ArticleId);
+            e.Property(x => x.Designation).HasMaxLength(200);
+            e.Property(x => x.DesignationRecherche).HasMaxLength(200);
+            e.Property(x => x.Marque).HasMaxLength(80);
+            e.Property(x => x.ReferencesOE).HasMaxLength(300);
+            e.Property(x => x.ReferencesOENormalisees).HasMaxLength(320);
+            e.Property(x => x.Conditionnement).HasConversion<MilliemesConverter>();
+            e.Property(x => x.Disponibilite).HasMaxLength(40);
+            e.HasOne<Article>().WithMany().HasForeignKey(x => x.ArticleId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<ImagePartagee>(e =>

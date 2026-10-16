@@ -8,6 +8,23 @@
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
   validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
 
+## 0.11.0 — Option: supplier catalogues (2026-10-16)
+
+- **Achats › Catalogues fournisseurs** (guide: [docs/15-catalogues-fournisseurs.md](docs/15-catalogues-fournisseurs.md)):
+  - **Import** of a supplier's Excel price list: columns found by their usual names (reference and price required;
+    designation, brand, OE numbers, discount, packaging, availability), prices in the supplier's currency with an
+    exchange rate for comparison. Each line is **matched** with our articles: already linked, found by our code or a
+    reference, found by a single OE number, several articles (left alone), or new. The preview shows old price and
+    change in %; filters for new parts, price rises, errors.
+  - **Apply**: the supplier's last prices are updated, found articles are linked with the supplier's reference, ticked
+    new parts are created (automatic code, supplier reference and OE numbers as references, purchase price in DA,
+    optional retail price = DA price × coefficient). The catalogue replaces the previous one; PMP and sale prices never
+    change here. Audited.
+  - **Comparer les fournisseurs**: all offers for a part by our code, any reference, an OE number or words, cheapest
+    first in DA, with availability, catalogue date, our article and stock; equivalents found through OE numbers.
+  - **Marges à surveiller**: articles whose cheapest supplier price leaves less than N % margin on the retail price.
+- 231 automated tests (2 new), on SQLite and PostgreSQL.
+
 ## 0.10.0 — Stage 7: go-live kit (2026-10-16)
 
 - **Paramètres › Mise en service** (Gérant), guide in [docs/14-mise-en-service.md](docs/14-mise-en-service.md):

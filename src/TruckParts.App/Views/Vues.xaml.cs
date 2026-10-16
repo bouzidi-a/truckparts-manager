@@ -414,3 +414,8 @@ public partial class MiseEnServiceView : UserControl
 {
     public MiseEnServiceView() => InitializeComponent();
 }
+
+public partial class CataloguesFournisseursView : UserControl
+{
+    public CataloguesFournisseursView() => InitializeComponent();
+}

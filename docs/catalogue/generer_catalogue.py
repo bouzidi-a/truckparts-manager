@@ -18,8 +18,8 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTe
                                 Paragraph, Spacer, Table, TableStyle)
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "0.10.0"
-ETAPES = "Étapes 0 à 7 / Stages 0 to 7"
+VERSION = "0.11.0"
+ETAPES = "Étapes 0 à 7 et catalogues fournisseurs / Stages 0 to 7 and supplier catalogues"
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog.pdf")
 
 # ---------------------------------------------------------------- polices et couleurs
@@ -255,6 +255,7 @@ tableau(["Étape / Stage", "Contenu", "Content", "État / Status"], [
     ["5", "Achats : commandes, réceptions, factures, retours, règlements fournisseurs, réapprovisionnement", "Purchases: orders, receptions, invoices, returns, supplier payments, reordering", "Terminée / Done"],
     ["6", "Rapports, tableau de bord, inventaire, plan du magasin, emplacements détaillés", "Reports, dashboard, stock counts, store map, detailed locations", "Terminée / Done"],
     ["7", "Documents « plus tard », plusieurs postes en réseau, mise en service", "“Later” documents, several networked PCs, go-live", "Terminée / Done"],
+    ["Option", "Catalogues fournisseurs : import des listes de prix, comparaison", "Supplier catalogues: price list import, comparison", "Terminée / Done"],
 ], [0.12, 0.36, 0.34, 0.18])
 
 # ---------------------------------------------------------------- 2. Premiers pas
@@ -648,6 +649,23 @@ fonction("Réapprovisionnement", "Reordering", "Menu › Achats › Réapprovisi
          "Articles under their minimum (what is already ordered is deducted), quantity up to the maximum, preferred supplier "
          "with their reference and last price → <b>one draft order per supplier</b>.")
 
+fonction("Catalogues fournisseurs", "Supplier catalogues", "Menu › Achats › Catalogues fournisseurs",
+         "Importer la <b>liste de prix Excel</b> d'un fournisseur (référence et prix suffisent ; désignation, marque, numéros "
+         "OE, remise, disponibilité si présents), avec le taux de change pour un fournisseur étranger. Chaque ligne est "
+         "<b>rapprochée</b> de nos articles (déjà lié, trouvé par notre code ou une référence, trouvé par un numéro OE, "
+         "plusieurs articles, nouveau) ; l'aperçu montre l'ancien prix et la hausse. Enregistrer met à jour les derniers prix, "
+         "lie les articles trouvés et crée les nouvelles pièces cochées ; le PMP et les prix de vente ne changent pas. "
+         "<b>Comparer les fournisseurs</b> : toutes les offres pour une pièce, de la moins chère à la plus chère en DA, "
+         "équivalences comprises par les numéros OE. <b>Marges à surveiller</b> : articles dont le coût fournisseur laisse "
+         "moins de N % de marge.",
+         "Import a supplier's <b>Excel price list</b> (reference and price are enough; designation, brand, OE numbers, "
+         "discount, availability if present), with the exchange rate for a foreign supplier. Each line is <b>matched</b> with "
+         "our articles (already linked, found by our code or a reference, found by an OE number, several articles, new); the "
+         "preview shows the old price and the rise. Saving updates the last prices, links the found articles and creates the "
+         "ticked new parts; the WAC and sale prices do not change. <b>Compare suppliers</b>: all offers for a part, cheapest "
+         "first in DA, equivalents included through OE numbers. <b>Margins to watch</b>: articles whose supplier cost leaves "
+         "less than N % margin.")
+
 # ---------------------------------------------------------------- 7. Trésorerie
 chapitre(7, "Trésorerie", "Cash and payments")
 fonction("Règlements clients", "Customer payments", "Menu › Trésorerie › Règlements",
@@ -980,14 +998,14 @@ tableau(["Français", "English", "Explication / Explanation"], [
 
 chapitre("E", "Annexe — Ce qui arrive ensuite", "Appendix — What comes next")
 deux_colonnes(
-    "Les étapes 0 à 7 sont construites. La suite, c'est la <b>mise en service</b> dans le magasin (voir Paramètres › Mise en "
-    "service) puis, au choix du gérant, des options :",
-    "Stages 0 to 7 are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en service), then, as the "
-    "manager chooses, options:")
+    "Les étapes 0 à 7 et les catalogues fournisseurs sont construits. La suite, c'est la <b>mise en service</b> dans le "
+    "magasin (voir Paramètres › Mise en service) puis, au choix du gérant, d'autres options :",
+    "Stages 0 to 7 and supplier catalogues are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en "
+    "service), then, as the manager chooses, other options:")
 tableau(["Option", "Contenu", "Content"], [
     ["Arabe / Arabic", "Écrans et documents en arabe (de droite à gauche), au choix de chaque utilisateur", "Screens and documents in Arabic (right to left), chosen by each user"],
-    ["Catalogues fournisseurs", "Import des tarifs fournisseurs (Excel / CSV) avec leurs références, mise à jour des prix d'achat ; TecDoc avec une licence",
-     "Import of supplier price lists (Excel / CSV) with their references, purchase price updates; TecDoc with a licence"],
+    ["TecDoc", "Catalogue TecDoc des équivalences (avec une licence) ; les catalogues Excel des fournisseurs sont déjà là",
+     "TecDoc cross-reference catalogue (with a licence); suppliers' Excel catalogues are already there"],
     ["SMS / WhatsApp", "Relances et avis de commande arrivée envoyés par message", "Reminders and order-arrived notices sent by message"],
     ["Sauvegarde en ligne / Online backup", "Copie chiffrée de la sauvegarde du jour sur Google Drive ou un autre nuage", "Encrypted copy of the daily backup to Google Drive or another cloud"],
     ["Atelier / Workshop", "Ordres de réparation, main-d'œuvre, pièces posées", "Repair orders, labour, fitted parts"],

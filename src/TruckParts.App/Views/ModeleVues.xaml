@@ -37,6 +37,7 @@
     <DataTemplate DataType="{x:Type vm:TransfertsViewModel}"><v:TransfertsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PosteViewModel}"><v:PosteView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:MiseEnServiceViewModel}"><v:MiseEnServiceView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CataloguesFournisseursViewModel}"><v:CataloguesFournisseursView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReglementsViewModel}"><v:ReglementsView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CaisseViewModel}"><v:CaisseView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:DepensesViewModel}"><v:DepensesView/></DataTemplate>

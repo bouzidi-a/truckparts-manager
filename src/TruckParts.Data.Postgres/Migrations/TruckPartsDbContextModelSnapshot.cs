@@ -1621,6 +1621,77 @@ namespace TruckParts.Data.Postgres.Migrations
                     b.ToTable("LignesInventaires", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.LigneTarifFournisseur", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("ArticleId")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("Conditionnement")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Designation")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("DesignationRecherche")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("Disponibilite")
+                        .HasMaxLength(40)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("Marque")
+                        .HasMaxLength(80)
+                        .HasColumnType("citext");
+
+                    b.Property<long>("Prix")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PrixDA")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("ReferenceNormalisee")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("ReferencesOE")
+                        .HasMaxLength(300)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("ReferencesOENormalisees")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("citext");
+
+                    b.Property<int>("TarifId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArticleId");
+
+                    b.HasIndex("ReferenceNormalisee");
+
+                    b.HasIndex("TarifId");
+
+                    b.ToTable("LignesTarifsFournisseurs", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.LigneTransfert", b =>
                 {
                     b.Property<int>("Id")
@@ -2164,6 +2235,49 @@ namespace TruckParts.Data.Postgres.Migrations
                     b.ToTable("SessionsCaisse", (string)null);
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.TarifFournisseur", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DateUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Devise")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("citext");
+
+                    b.Property<int>("FournisseurId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("NomFichier")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("citext");
+
+                    b.Property<string>("NomUtilisateur")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("citext");
+
+                    b.Property<int>("NombreLignes")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("TauxChange")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FournisseurId")
+                        .IsUnique();
+
+                    b.ToTable("TarifsFournisseurs", (string)null);
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.Utilisateur", b =>
                 {
                     b.Property<int>("Id")
@@ -2654,6 +2768,20 @@ namespace TruckParts.Data.Postgres.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TruckParts.Domain.Entities.LigneTarifFournisseur", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.Article", null)
+                        .WithMany()
+                        .HasForeignKey("ArticleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("TruckParts.Domain.Entities.TarifFournisseur", null)
+                        .WithMany("Lignes")
+                        .HasForeignKey("TarifId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TruckParts.Domain.Entities.LigneTransfert", b =>
                 {
                     b.HasOne("TruckParts.Domain.Entities.Article", null)
@@ -2750,6 +2878,17 @@ namespace TruckParts.Data.Postgres.Migrations
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.TarifFournisseur", b =>
+                {
+                    b.HasOne("TruckParts.Domain.Entities.Fournisseur", "Fournisseur")
+                        .WithMany()
+                        .HasForeignKey("FournisseurId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Fournisseur");
                 });
 
             modelBuilder.Entity("TruckParts.Domain.Entities.Utilisateur", b =>
@@ -2853,6 +2992,11 @@ namespace TruckParts.Data.Postgres.Migrations
             modelBuilder.Entity("TruckParts.Domain.Entities.Role", b =>
                 {
                     b.Navigation("Permissions");
+                });
+
+            modelBuilder.Entity("TruckParts.Domain.Entities.TarifFournisseur", b =>
+                {
+                    b.Navigation("Lignes");
                 });
 #pragma warning restore 612, 618
         }

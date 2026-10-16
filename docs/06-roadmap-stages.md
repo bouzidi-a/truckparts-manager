@@ -103,7 +103,9 @@ under 30 minutes, prints it on A4, and it matches.
   Facture rectificative, Certificat de garantie, Lettre de relance, Bon de transfert (2nd depot) — done 2026-10-16 (v0.8.0).
   **Owner check**: take an order with a deposit and invoice it; replace a wrong invoice; print a warranty for a
   starter with its serial number; print the reminders of the month; if a second depot exists, transfer parts to it.
-- Optional: Arabic interface, SMS/WhatsApp payment reminders, TecDoc / supplier catalogue import,
+- ✅ Option « supplier catalogue import » — done 2026-10-16 (v0.11.0), see [15-catalogues-fournisseurs.md](15-catalogues-fournisseurs.md)
+  (without TecDoc). **Owner check**: import the real price list of two suppliers, compare a few fast movers.
+- Optional: Arabic interface, SMS/WhatsApp payment reminders, TecDoc (with a licence),
   workshop (atelier) module, mobile app for stock lookup, online backup.
 
 ---

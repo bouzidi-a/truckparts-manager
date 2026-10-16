@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ImagesService>();
         services.AddSingleton<NettoyageService>();
         services.AddSingleton<MiseEnServiceService>();
+        services.AddSingleton<TruckParts.Services.Achats.TarifsFournisseursService>();
         return services;
     }
 }

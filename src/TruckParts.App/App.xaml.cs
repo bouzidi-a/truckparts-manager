@@ -170,6 +170,7 @@ public partial class App : Application
         services.AddTransient<TransfertsViewModel>();
         services.AddTransient<PosteViewModel>();
         services.AddTransient<MiseEnServiceViewModel>();
+        services.AddTransient<CataloguesFournisseursViewModel>();
         return services.BuildServiceProvider();
     }
 

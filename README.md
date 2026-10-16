@@ -42,6 +42,7 @@ Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](do
 | 12 | [docs/12-architecture.md](docs/12-architecture.md) | Stack (.NET 10, WPF, SQLite / PostgreSQL), projects, data folder, commands, coding conventions |
 | 13 | [docs/13-multi-postes.md](docs/13-multi-postes.md) | Several PCs: server PC with PostgreSQL, setup script, what is shared, backups, how it works |
 | 14 | [docs/14-mise-en-service.md](docs/14-mise-en-service.md) | Going live: checklist, data checks and duplicate merge, opening figures, switching plan, training |
+| 15 | [docs/15-catalogues-fournisseurs.md](docs/15-catalogues-fournisseurs.md) | Supplier price lists: import, matching with our articles, price updates, comparison, margin alerts |
 | 📖 | [docs/catalogue/catalog.pdf](docs/catalogue/catalog.pdf) | **Feature catalogue (book, French + English)**: every function of the app, where to find it, rights, shortcuts, glossary. Regenerate with `python3 docs/catalogue/generer_catalogue.py` |
 
 **Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,
