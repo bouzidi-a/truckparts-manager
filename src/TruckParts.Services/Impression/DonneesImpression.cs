@@ -23,7 +23,17 @@ public sealed class DonneesImpression
     /// <summary>Réimpression : ajoute le filigrane DUPLICATA.</summary>
     public bool Duplicata { get; set; }
 
-    public string? Valeur(string code) => Valeurs.TryGetValue(code, out var v) ? v : null;
+    /// <summary>Montant écrit en lettres sur le document (le même en français et en arabe).</summary>
+    public decimal? MontantLettres { get; private set; }
+
+    public string? Valeur(string code) => Valeurs.TryGetValue(code, out var v) ? v : code switch
+    {
+        // Variables arabes calculées à la demande, depuis leurs équivalents français.
+        "document.titre_ar" => Arabe.TitreDocument(Valeur("document.titre")),
+        "total.lettres_ar" => MontantLettres is { } m ? MontantEnLettresArabe.Ecrire(m) : null,
+        "phrase.lettres_ar" => Arabe.PhraseLettres(Valeur("document.titre") ?? ""),
+        _ => null,
+    };
 
     /// <summary>
     /// Vrai si la condition est vide, ou si la variable a une valeur non vide (et non nulle pour un montant).
@@ -85,6 +95,7 @@ public sealed class DonneesImpression
         donnees.Total("total.paye", partiel ? Math.Abs(d.Paye) : 0);
         donnees.Total("total.reste", partiel ? d.Reste : 0);
         v["total.lettres"] = d.MontantEnLettres;
+        donnees.MontantLettres = d.NetAPayer;
         v["total.detail"] = d.TotalRemise > 0 || d.TotalConsigne > 0 || d.TotalAcomptes != 0 ? "oui" : "";
         v["total.partiel"] = partiel ? "oui" : "";
         v["lignes.remise"] = d.Lignes.Any(l => l.RemisePct > 0) ? "oui" : "";
@@ -132,6 +143,7 @@ public sealed class DonneesImpression
         donnees.Total("releve.duplus90", r.DuPlus90);
         donnees.Total("total.net", r.SoldeCloture);
         v["total.lettres"] = MontantEnLettres.Ecrire(r.SoldeCloture);
+        donnees.MontantLettres = r.SoldeCloture;
 
         donnees.Lignes.Add(new LigneImpression(new Dictionary<string, string>
         {
@@ -182,6 +194,7 @@ public sealed class DonneesImpression
         donnees.Total("total.frais", d.TotalFrais);
         donnees.Total("total.net", d.Montant);
         v["total.lettres"] = MontantEnLettres.Ecrire(d.Montant);
+        donnees.MontantLettres = d.Montant;
         v["lignes.remise"] = d.Lignes.Any(l => l.RemisePct > 0) ? "oui" : "";
         var numero = 0;
         foreach (var l in d.Lignes)
@@ -223,6 +236,7 @@ public sealed class DonneesImpression
         v["vendeur.nom"] = b.NomUtilisateur;
         donnees.Total("total.net", b.Valeur);
         v["total.lettres"] = MontantEnLettres.Ecrire(b.Valeur);
+        donnees.MontantLettres = b.Valeur;
         v["lignes.remise"] = "";
         var numero = 0;
         foreach (var l in b.Lignes)
@@ -432,6 +446,9 @@ public sealed class DonneesImpression
         Valeurs["magasin.rib"] = s.Rib;
         Valeurs["magasin.capital"] = s.CapitalSocial;
         Valeurs["magasin.logo"] = s.LogoFichier ?? "";
+        Valeurs["magasin.nom_ar"] = s.RaisonSocialeArabe;
+        Valeurs["magasin.activite_ar"] = s.ActiviteArabe;
+        Valeurs["magasin.adresse_ar"] = s.AdresseArabe;
     }
 
     private void Total(string code, decimal montant)

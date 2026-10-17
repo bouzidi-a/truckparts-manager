@@ -33,6 +33,12 @@ public static class Variables
         new("magasin.rib", "RIB / CCP", "Magasin", "000 00000 0000000000 00"),
         new("magasin.capital", "Capital social", "Magasin", "1 000 000 DA"),
         new("magasin.logo", "Logo (image)", "Magasin", "logo.png"),
+        new("magasin.nom_ar", "Nom du magasin en arabe", "Arabe", "شركة قطع غيار الشاحنات"),
+        new("magasin.activite_ar", "Activité en arabe", "Arabe", "بيع قطع غيار الوزن الثقيل"),
+        new("magasin.adresse_ar", "Adresse en arabe", "Arabe", "الطريق الوطني رقم 5، سطيف"),
+        new("document.titre_ar", "Type du document en arabe", "Arabe", "فاتورة"),
+        new("total.lettres_ar", "Net à payer en lettres arabes", "Arabe", "مائة وأربعة آلاف ومائة دينار جزائري"),
+        new("phrase.lettres_ar", "« Arrêtée la présente… » en arabe", "Arabe", "أوقفت هذه الفاتورة عند مبلغ"),
 
         new("document.titre", "Type du document", "Document", "Facture"),
         new("document.numero", "Numéro", "Document", "FA-2026-00042"),

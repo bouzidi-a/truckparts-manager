@@ -38,6 +38,17 @@
                     </Border>
                     <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
                         <StackPanel>
+                            <TextBlock Text="En arabe (factures bilingues)" Style="{StaticResource SousTitre}"/>
+                            <TextBlock Text="الاسم التجاري — nom du magasin en arabe" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                            <TextBox Text="{Binding Societe.RaisonSocialeArabe, UpdateSourceTrigger=PropertyChanged}" FlowDirection="RightToLeft"/>
+                            <TextBlock Text="النشاط — activité en arabe" Style="{StaticResource Etiquette}"/>
+                            <TextBox Text="{Binding Societe.ActiviteArabe, UpdateSourceTrigger=PropertyChanged}" FlowDirection="RightToLeft"/>
+                            <TextBlock Text="العنوان — adresse en arabe" Style="{StaticResource Etiquette}"/>
+                            <TextBox Text="{Binding Societe.AdresseArabe, UpdateSourceTrigger=PropertyChanged}" FlowDirection="RightToLeft"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Carte}" Margin="0,16,0,0">
+                        <StackPanel>
                             <TextBlock Text="Coordonnées" Style="{StaticResource SousTitre}"/>
                             <TextBlock Text="Adresse" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
                             <TextBox Text="{Binding Societe.Adresse, UpdateSourceTrigger=PropertyChanged}"/>

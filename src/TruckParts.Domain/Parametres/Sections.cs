@@ -44,6 +44,11 @@ public sealed class SocieteInfo
     public string ArticleImposition { get; set; } = "";
     public string Rib { get; set; } = "";
 
+    /// <summary>Nom, activité et adresse en arabe, pour les factures bilingues (variables « _ar »).</summary>
+    public string RaisonSocialeArabe { get; set; } = "";
+    public string ActiviteArabe { get; set; } = "";
+    public string AdresseArabe { get; set; } = "";
+
     /// <summary>Nom du fichier logo dans le dossier Images des données.</summary>
     public string? LogoFichier { get; set; }
 }

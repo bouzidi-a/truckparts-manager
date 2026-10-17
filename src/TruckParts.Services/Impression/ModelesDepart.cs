@@ -1,3 +1,4 @@
+using TruckParts.Domain;
 using TruckParts.Domain.Impression;
 using TruckParts.Domain.Parametres;
 
@@ -13,7 +14,10 @@ public static class ModelesDepart
     public const string Moderne = "Moderne";
     public const string Compact = "Compact";
 
-    public static IReadOnlyList<string> Noms { get; } = [Classique, Moderne, Compact];
+    /// <summary>Classique en français et en arabe : nom et adresse du magasin en arabe, titres, colonnes et totaux bilingues, montant en lettres arabes.</summary>
+    public const string Bilingue = "Bilingue";
+
+    public static IReadOnlyList<string> Noms { get; } = [Classique, Moderne, Compact, Bilingue];
 
     public static string NomType(TypeModele type) => type switch
     {
@@ -38,6 +42,7 @@ public static class ModelesDepart
     public static ModeleContenu Creer(TypeModele type, string depart, ModelesImpression? reglages = null)
     {
         var r = reglages ?? new ModelesImpression();
+        if (depart == Bilingue) return Bilinguiser(type, Creer(type, Classique, r));
         if (type is TypeModele.CertificatGarantie or TypeModele.LettreRelance) return CreerLettre(type, Noms.Contains(depart) ? depart : Classique, r);
         var style = Noms.Contains(depart) ? depart : Classique;
         var moderne = style == Moderne;
@@ -309,6 +314,95 @@ public static class ModelesDepart
     {
         Type = TypeElement.Image, Nom = "Logo", X = x, Y = y, Largeur = l, Hauteur = h, Fichier = "{magasin.logo}", Condition = "magasin.logo", Preimprime = true,
     };
+
+    /// <summary>
+    /// Le modèle Classique rendu bilingue (usage commercial algérien) : bandeau arabe du magasin sous l'en-tête, titre
+    /// « FACTURE — فاتورة », colonnes sur deux lignes, totaux, blocs et signatures en deux langues, montant en lettres arabes.
+    /// </summary>
+    private static ModeleContenu Bilinguiser(TypeModele type, ModeleContenu m)
+    {
+        var e = m.Elements;
+        ElementModele? Trouver(string nom) => e.FirstOrDefault(x => x.Nom == nom);
+        var titre = Trouver("Titre");
+        if (titre is not null) titre.Texte = $"{titre.Texte} — {{document.titre_ar}}";
+        foreach (var (nom, arabe) in new[] { ("Titre « Client »", Arabe.Client), ("Titre « Références »", Arabe.References) })
+            if (Trouver(nom) is { } t) t.Texte = $"{t.Texte} — {(nom.Contains("Client") && t.Texte == "FOURNISSEUR" ? Arabe.Fournisseur : arabe)}";
+
+        var trait = Trouver("Trait sous l'en-tête");
+        var tableau = e.FirstOrDefault(x => x.Type == TypeElement.Tableau);
+        var taille = m.Page.TaillePolice;
+        if (trait is not null && tableau is not null && type != TypeModele.CertificatGarantie && type != TypeModele.LettreRelance)
+        {
+            // Bandeau arabe du magasin (droite à gauche) sous le trait de l'en-tête ; le reste de la page descend d'autant.
+            const double decalage = 8;
+            var haut = trait.Y + 0.5;
+            foreach (var x in e.Where(x => x.Y > trait.Y + 0.1 && x.Y < 221))
+            {
+                x.Y += decalage;
+                if (x == tableau) x.Hauteur -= decalage;
+            }
+            if (tableau.YSuite is { } suite) tableau.YSuite = suite + decalage;
+            e.Add(new ElementModele
+            {
+                Type = TypeElement.Texte, Nom = "Magasin (arabe)", Texte = "{magasin.nom_ar}[ — {magasin.activite_ar}][ — {magasin.adresse_ar}]",
+                X = 10, Y = haut + 0.5, Largeur = 190, Hauteur = decalage - 1.5, Taille = Math.Max(taille, 7), Gras = true,
+                Alignement = AlignementTexte.Droite, DroiteAGauche = true, AjusterTaille = true, Preimprime = true,
+            });
+        }
+
+        if (tableau is not null)
+        {
+            tableau.HauteurEntete = Math.Max(tableau.HauteurEntete, 10);
+            foreach (var c in tableau.Colonnes)
+            {
+                var arabe = c.Champ switch
+                {
+                    "code" => Arabe.Code, "designation" => Arabe.Designation, "reference" => Arabe.Reference, "quantite" => Arabe.Quantite,
+                    "prix" => Arabe.Prix, "remise" => Arabe.Remise, "montant" => Arabe.Montant, "emplacement" => Arabe.Emplacement,
+                    "date" => Arabe.Date, _ => null,
+                };
+                if (arabe is not null) c.Titre = $"{c.Titre}\n{arabe}";
+            }
+        }
+
+        if (e.FirstOrDefault(x => x.Type == TypeElement.Totaux) is { } totaux)
+        {
+            totaux.X -= 18;
+            totaux.Largeur += 18;
+            foreach (var l in totaux.LignesTotaux)
+            {
+                var arabe = l.Champ switch
+                {
+                    "total.brut" => Arabe.Total, "total.remise" => Arabe.Remise, "total.consigne" => Arabe.Consigne, "total.acompte" => Arabe.Acomptes,
+                    "total.net" => Arabe.NetAPayer, "total.paye" => Arabe.DejaPaye, "total.reste" => Arabe.Reste, _ => null,
+                };
+                if (arabe is not null) l.Libelle = $"{l.Libelle} — {arabe}";
+            }
+        }
+
+        if (Trouver("Montant en lettres") is { } lettres)
+        {
+            lettres.Largeur = 88;
+            lettres.Hauteur = 11;
+            var arabe = new ElementModele
+            {
+                Type = TypeElement.Texte, Nom = "Montant en lettres (arabe)", Texte = "{phrase.lettres_ar}: {total.lettres_ar}.",
+                X = lettres.X, Y = lettres.Y + lettres.Hauteur, Largeur = 88, Hauteur = 10, Taille = lettres.Taille, Gras = true,
+                Alignement = AlignementTexte.Droite, DroiteAGauche = true, Visibilite = VisibilitePage.DernierePage, Condition = lettres.Condition,
+            };
+            e.Add(arabe);
+            // Les mentions et la note descendent sous le montant arabe.
+            foreach (var x in e.Where(x => x.Nom is "Mention proforma" or "Mention fiscale" or "Note du document"))
+            {
+                x.Y += 9;
+                if (x.Nom == "Note du document") x.Hauteur = Math.Max(253 - x.Y, 5);
+            }
+        }
+
+        foreach (var (nom, arabe) in new[] { ("Signature magasin", Arabe.SignatureMagasin), ("Signature client", Arabe.SignatureClient), ("Signature fournisseur", Arabe.RecuPar) })
+            if (Trouver(nom) is { } s) s.Texte = $"{s.Texte} — {arabe}";
+        return m;
+    }
 
     private static ElementModele Texte(string nom, string texte, double x, double y, double l, double h, double taille, bool gras = false,
         string? couleur = null, AlignementTexte aligne = AlignementTexte.Gauche, VisibilitePage visibilite = VisibilitePage.ToutesLesPages,

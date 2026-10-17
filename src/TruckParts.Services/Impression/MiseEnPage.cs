@@ -251,7 +251,7 @@ public static class MiseEnPage
             if (y + hauteur > zone.Bas + 0.01) break;
             var s = style with { Taille = taille, Gras = l.Fort || style.Gras, Couleur = l.Fort ? accent : style.Couleur, Alignement = AlignementTexte.Droite, Vertical = AlignementVertical.Milieu };
             if (l.Fort) formes.Add(new FormeTrait(zone.X + largeurLibelle * 0.4, y, zone.Droite, y, accent, 0.3, e.Id));
-            formes.Add(new FormeTexte(new ZoneMm(zone.X, y, largeurLibelle - 2, hauteur), Variables.Remplacer(l.Libelle, valeur), s, 0, e.Id));
+            formes.Add(new FormeTexte(new ZoneMm(zone.X, y, largeurLibelle - 2, hauteur), Variables.Remplacer(l.Libelle, valeur), s with { Ajuster = true }, 0, e.Id));
             var montant = valeur(l.Champ) ?? "";
             formes.Add(new FormeTexte(new ZoneMm(zone.X + largeurLibelle, y, zone.Largeur - largeurLibelle, hauteur), montant + e.Suffixe, s, 0, e.Id));
             y += hauteur;
@@ -281,7 +281,9 @@ public static class MiseEnPage
                 formes.Add(new FormeRectangle(new ZoneMm(t.X, y, t.Largeur, t.HauteurEntete), fondEntete, null, 0, 0, false, 1, t.Id));
             var styleEntete = style with { Gras = t.GrasEntete, Couleur = Vide(t.CouleurEntete) ?? style.Couleur, Vertical = AlignementVertical.Milieu };
             foreach (var (c, x, l) in colonnes)
-                formes.Add(new FormeTexte(new ZoneMm(x + marge, y, Math.Max(l - 2 * marge, 0), t.HauteurEntete), c.Titre, styleEntete with { Alignement = c.Alignement }, 0, t.Id));
+                // Un titre trop long est réduit pour tenir ; un titre sur deux lignes (français / arabe) est permis.
+                formes.Add(new FormeTexte(new ZoneMm(x + marge, y, Math.Max(l - 2 * marge, 0), t.HauteurEntete), c.Titre,
+                    styleEntete with { Alignement = c.Alignement, Ajuster = true, UneSeuleLigne = !c.Titre.Contains('\n') }, 0, t.Id));
             y += t.HauteurEntete;
             if (t.Bordures != BorduresTableau.Aucune) formes.Add(new FormeTrait(t.X, y, t.X + t.Largeur, y, traits, 0.25, t.Id));
         }
