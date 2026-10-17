@@ -17,6 +17,9 @@ public static class ClesParametres
 
     /// <summary>Imprimantes A4 et ticket propres à chaque poste (chaque PC a les siennes).</summary>
     public static string Imprimantes(string poste) => $"poste.imprimantes.{poste}";
+
+    /// <summary>Langue de la dernière session sur ce poste (pour la fenêtre de connexion).</summary>
+    public static string Langue(string poste) => $"ui.langue.{poste}";
 }
 
 /// <summary>Imprimantes choisies sur un poste (remplacent celles de la section commune « modèles d'impression »).</summary>

@@ -39,7 +39,8 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
 
         Sections = new ObservableCollection<SectionNavigation>(
             CatalogueModules.Sections
-                .Select(s => new SectionNavigation(s.Section, s.Modules.Where(EstAutorise).ToList(), s.Ouverte))
+                .Select(s => new SectionNavigation(Traduction.T(s.Section),
+                    s.Modules.Where(EstAutorise).Select(m => m with { Titre = Traduction.T(m.Titre), Description = Traduction.T(m.Description) }).ToList(), s.Ouverte))
                 .Where(s => s.Modules.Count > 0));
 
         _minuterieSauvegarde.Tick += async (_, _) => await SauvegardeQuotidienneAsync();
@@ -57,11 +58,15 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     [ObservableProperty] private string _nomSociete = "";
 
     public string Utilisateur => _session.NomComplet;
-    public string Role => _session.RoleNom;
+    public string Role => Traduction.T(_session.RoleNom);
     public string Initiales => string.Concat(_session.NomComplet.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(m => char.ToUpperInvariant(m[0])));
     public string Poste => AuditService.Poste;
     public string Version => $"Version {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3)}";
     public bool ThemeSombre => _theme.EstSombre;
+
+    /// <summary>Le bouton de langue montre l'autre langue : « ع » pour passer à l'arabe, « FR » pour revenir au français.</summary>
+    public string LibelleLangue => Traduction.EstArabe ? "FR" : "ع";
+    public event EventHandler? LangueChangee;
 
     public event EventHandler? DeconnexionDemandee;
     public event EventHandler? ChangementMotDePasseDemande;
@@ -156,6 +161,14 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     private void Deconnecter() => DeconnexionDemandee?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
+    private async Task ChangerLangue()
+    {
+        var r = await _services.GetRequiredService<UtilisateurService>().DefinirMaLangueAsync(Traduction.EstArabe ? Traduction.Francais : Traduction.Arabe);
+        if (r.Ok) LangueChangee?.Invoke(this, EventArgs.Empty);
+        else MessageStatut = r.Erreur ?? "";
+    }
+
+    [RelayCommand]
     private void ChangerMotDePasse() => ChangementMotDePasseDemande?.Invoke(this, EventArgs.Empty);
 
     private async Task SauvegardeQuotidienneAsync()
@@ -176,7 +189,7 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     private async Task MettreAJourDerniereSauvegardeAsync()
     {
         var derniere = _sauvegardes.Lister(await _sauvegardes.LireConfigAsync()).FirstOrDefault();
-        DerniereSauvegarde = derniere is null ? "aucune" : derniere.Date.ToString("dd/MM/yyyy HH:mm");
+        DerniereSauvegarde = derniere is null ? Traduction.T("aucune") : derniere.Date.ToString("dd/MM/yyyy HH:mm");
     }
 
     private bool EstAutorise(ModuleDefinition module) => module.Permission is null || _session.Peut(module.Permission);

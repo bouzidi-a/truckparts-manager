@@ -2298,6 +2298,13 @@ namespace TruckParts.Data.Postgres.Migrations
                     b.Property<bool>("DoitChangerMotDePasse")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Langue")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("citext")
+                        .HasDefaultValue("fr");
+
                     b.Property<string>("MotDePasseHash")
                         .IsRequired()
                         .HasMaxLength(200)

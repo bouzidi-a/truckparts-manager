@@ -22,7 +22,8 @@ public static class ApercuA4
     public static void Afficher(string titre, IReadOnlyList<ChoixApercu> choix, int selection, Func<ChoixApercu, bool, FixedDocument> construire,
         string? imprimante, Action<ChoixApercu>? apresImpression = null, string? remarque = null)
     {
-        var lecteur = new DocumentViewer();
+        var lecteur = new DocumentViewer { FlowDirection = FlowDirection.LeftToRight };
+        Traduction.SetIgnorer(lecteur, true);
         var liste = new ComboBox { ItemsSource = choix, SelectedIndex = Math.Clamp(selection, 0, Math.Max(choix.Count - 1, 0)), MinWidth = 260, Margin = new Thickness(8, 0, 0, 0) };
         var imprimer = new Button { Content = "Imprimer", Padding = new Thickness(16, 6, 16, 6), Margin = new Thickness(8), IsDefault = true };
         var pdf = new Button { Content = "Enregistrer en PDF", Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(0, 8, 0, 8) };

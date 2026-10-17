@@ -175,12 +175,12 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     public IReadOnlyList<Choix<TypeDocument>> TypesVente { get; } =
     [
-        new(TypeDocument.Ticket, "Ticket"),
-        new(TypeDocument.BonLivraison, "Bon de livraison"),
-        new(TypeDocument.Facture, "Facture"),
-        new(TypeDocument.Devis, "Devis"),
-        new(TypeDocument.Proforma, "Proforma"),
-        new(TypeDocument.CommandeClient, "Bon de commande client"),
+        new(TypeDocument.Ticket, Traduction.T("Ticket")),
+        new(TypeDocument.BonLivraison, Traduction.T("Bon de livraison")),
+        new(TypeDocument.Facture, Traduction.T("Facture")),
+        new(TypeDocument.Devis, Traduction.T("Devis")),
+        new(TypeDocument.Proforma, Traduction.T("Proforma")),
+        new(TypeDocument.CommandeClient, Traduction.T("Bon de commande client")),
     ];
 
     public ObservableCollection<LigneVente> Lignes { get; } = [];
@@ -221,11 +221,13 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(ResteACredit))] private decimal _carte;
 
     public bool EstOffre => TypesDocument.EstOffre(TypeVente.Valeur);
-    public string TitreBoutonValider => EstOffre ? $"Valider le {TypeVente.Libelle.ToLowerInvariant()}" : "Encaisser (F9)";
+    public string TitreBoutonValider => EstOffre
+        ? Traduction.EstArabe ? $"تأكيد {TypeVente.Libelle}" : $"Valider le {TypeVente.Libelle.ToLowerInvariant()}"
+        : Traduction.T("Encaisser (F9)");
     public decimal ResteACredit => NetAPayer - Especes - Cheque - Virement - Carte;
     public decimal Rendu => EspecesDonnees > Especes ? EspecesDonnees - Especes : 0;
     public string ClientInfo => Client is null ? "" :
-        Client.EstComptoir ? "Vente au comptant" :
+        Client.EstComptoir ? Traduction.T("Vente au comptant") :
         $"{Client.TypeLibelle} · {Client.NiveauLibelle}{(Client.RemisePct > 0 ? $" − {Client.RemisePct:0.##} %" : "")} · solde {Client.Solde:#,0.00} DA" +
         (Client.PlafondCredit > 0 ? $" / plafond {Client.PlafondCredit:#,0.00} DA" : " · pas de crédit") + (Client.Bloque ? " · BLOQUÉ" : "");
 

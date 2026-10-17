@@ -25,7 +25,8 @@ public static class RenduModele
     /// <summary>Une page A4 dessinée sur un Canvas (fond blanc), avec éventuellement le décalage de calibrage de l'imprimante.</summary>
     public static Canvas Page(PageComposee page, Func<string, string?> cheminImage, CalibrationImprimante? calibration = null)
     {
-        var canvas = new Canvas { Width = A4.Width, Height = A4.Height, Background = Brushes.White, ClipToBounds = true };
+        var canvas = new Canvas { Width = A4.Width, Height = A4.Height, Background = Brushes.White, ClipToBounds = true, FlowDirection = FlowDirection.LeftToRight };
+        Traduction.SetIgnorer(canvas, true);
         TextOptions.SetTextFormattingMode(canvas, TextFormattingMode.Ideal);
         var contenu = canvas;
         if (calibration is { } c && (c.DecalageX != 0 || c.DecalageY != 0))

@@ -179,7 +179,7 @@
                 <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
                 <Expander Margin="0,8,0,0">
                     <Expander.Header>
-                        <TextBlock Text="{Binding EnAttente.Count, StringFormat='Ventes en attente ({0})'}"/>
+                        <TextBlock><Run Text="Ventes en attente"/> (<Run Text="{Binding EnAttente.Count, Mode=OneWay}"/>)</TextBlock>
                     </Expander.Header>
                     <ListBox ItemsSource="{Binding EnAttente}" MaxHeight="150" Margin="0,4,0,0">
                         <ListBox.ItemTemplate>

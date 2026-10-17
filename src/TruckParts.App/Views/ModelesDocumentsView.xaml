@@ -594,7 +594,7 @@
                         </Border>
                     </ScrollViewer>
                     <Border Grid.Column="2" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="1" Background="#FFE9ECF0">
-                        <FlowDocumentReader Document="{Binding ApercuTicket}" ViewingMode="Scroll" Zoom="120"/>
+                        <FlowDocumentReader Document="{Binding ApercuTicket}" ViewingMode="Scroll" Zoom="120" FlowDirection="LeftToRight"/>
                     </Border>
                 </Grid>
             </TabItem>

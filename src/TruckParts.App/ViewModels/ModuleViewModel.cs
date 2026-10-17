@@ -19,7 +19,7 @@ public abstract partial class ModuleViewModel : ObservableObject
     public void Initialiser(ModuleDefinition definition)
     {
         Code = definition.Code;
-        Titre = definition.Titre;
+        Titre = Traduction.T(definition.Titre);
         Glyphe = definition.Glyphe;
     }
 
@@ -28,7 +28,7 @@ public abstract partial class ModuleViewModel : ObservableObject
     /// <summary>Change le titre de l'onglet (ex. après l'enregistrement d'un nouvel article).</summary>
     protected void Renommer(string titre)
     {
-        Titre = titre;
+        Titre = Traduction.T(titre);
         OnPropertyChanged(nameof(Titre));
     }
 
@@ -38,13 +38,13 @@ public abstract partial class ModuleViewModel : ObservableObject
     protected void Succes(string message)
     {
         MessageEstErreur = false;
-        Message = message;
+        Message = Traduction.T(message);
     }
 
     protected void Erreur(string message)
     {
         MessageEstErreur = true;
-        Message = message;
+        Message = Traduction.T(message);
     }
 
     protected bool Verifier(Resultat resultat, string messageSucces)

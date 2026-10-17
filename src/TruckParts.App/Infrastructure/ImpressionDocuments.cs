@@ -169,7 +169,8 @@ public static class ImpressionDocuments
     /// <summary>Montre le document dans une fenêtre d'aperçu ; le bouton Imprimer l'envoie à l'imprimante choisie.</summary>
     public static void Apercu(FlowDocument doc, string titre, Size page, string? imprimante, Action? apresImpression = null)
     {
-        var lecteur = new FlowDocumentReader { ViewingMode = FlowDocumentReaderViewingMode.Page, Document = doc, Zoom = page.Width < 400 ? 140 : 90 };
+        var lecteur = new FlowDocumentReader { ViewingMode = FlowDocumentReaderViewingMode.Page, Document = doc, Zoom = page.Width < 400 ? 140 : 90, FlowDirection = FlowDirection.LeftToRight };
+        Traduction.SetIgnorer(lecteur, true);
         var bouton = new Button { Content = "Imprimer", Padding = new Thickness(16, 6, 16, 6), Margin = new Thickness(8) };
         var barre = new DockPanel();
         DockPanel.SetDock(bouton, Dock.Right);

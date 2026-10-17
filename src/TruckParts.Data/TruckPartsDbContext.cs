@@ -107,6 +107,7 @@ public class TruckPartsDbContext(DbContextOptions<TruckPartsDbContext> options) 
             e.HasIndex(x => x.NomUtilisateur).IsUnique();
             e.Property(x => x.NomComplet).HasMaxLength(100).IsRequired();
             e.Property(x => x.MotDePasseHash).HasMaxLength(200).IsRequired();
+            e.Property(x => x.Langue).HasMaxLength(5).HasDefaultValue("fr");
             e.HasOne(x => x.Role).WithMany().HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
         });
 

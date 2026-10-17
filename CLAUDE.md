@@ -20,7 +20,9 @@ The owner reads English, the app's interface is in **French**.
   `docs/06-roadmap-stages.md` updated.
 - Code identifiers and UI texts in French, docs in English.
 - **Two databases** (Stage 7): SQLite (one PC) and PostgreSQL (several PCs). Every model change needs a migration in
-  `src/TruckParts.Data` **and** `src/TruckParts.Data.Postgres` (docs/12, docs/13); no engine-specific SQL. Services return `Resultat`, check rights with
+  `src/TruckParts.Data` **and** `src/TruckParts.Data.Postgres` (docs/12, docs/13); no engine-specific SQL.
+- **Arabic interface** (docs/17): every new text written in a view needs its line in
+  `src/TruckParts.Domain/Traductions/ar.txt` (a test lists the missing ones); texts built in code use `Traduction.T`. Services return `Resultat`, check rights with
   `SessionUtilisateur.Peut(...)` and write to the audit journal for sensitive changes.
 
 ## Build and test

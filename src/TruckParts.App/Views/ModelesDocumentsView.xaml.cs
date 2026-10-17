@@ -31,6 +31,9 @@ public partial class ModelesDocumentsView : UserControl
     public ModelesDocumentsView()
     {
         InitializeComponent();
+        // La page A4 et ses règles restent de gauche à droite, même dans l'interface en arabe.
+        Defilement.FlowDirection = FlowDirection.LeftToRight;
+        Traduction.SetIgnorer(Defilement, true);
         DessinerRegles();
         DataContextChanged += (_, _) => Brancher();
         Interaction.MouseLeftButtonDown += SourisBas;

@@ -8,6 +8,7 @@ using TruckParts.App.ViewModels;
 using TruckParts.App.Views;
 using TruckParts.Data;
 using TruckParts.Domain.Entities;
+using TruckParts.Domain.Parametres;
 using TruckParts.Services;
 using TruckParts.Services.Securite;
 
@@ -93,6 +94,9 @@ public partial class App : Application
         _ = SauvegardeAuDemarrageAsync();
         _ = SynchroniserImagesAsync();
 
+        // Corrections de traduction du magasin, puis langue de la dernière session sur ce poste (fenêtre de connexion).
+        Domain.Traductions.AjouterCorrections(System.IO.Path.Combine(_services.GetRequiredService<AppPaths>().DossierDonnees, "traductions_ar.txt"));
+        Traduction.Activer(await _services.GetRequiredService<ParametresService>().LirePreferenceAsync(ClesParametres.Langue(AuditService.Poste)));
         await AfficherConnexionAsync();
     }
 
@@ -234,8 +238,27 @@ public partial class App : Application
             return;
         }
 
+        await OuvrirFenetrePrincipaleAsync();
+    }
+
+    /// <summary>La fenêtre principale, dans la langue de l'utilisateur connecté (aussi après un changement de langue).</summary>
+    private async Task OuvrirFenetrePrincipaleAsync()
+    {
+        var auth = Services.GetRequiredService<AuthService>();
+        var session = Services.GetRequiredService<SessionUtilisateur>();
+        Traduction.Activer(session.Langue);
+        await Services.GetRequiredService<ParametresService>().EnregistrerPreferenceAsync(ClesParametres.Langue(AuditService.Poste), session.Langue);
+
         var shell = Services.GetRequiredService<ShellViewModel>();
         shell.DeconnexionDemandee += async (_, _) => await DeconnecterAsync();
+        shell.LangueChangee += async (_, _) =>
+        {
+            // Même session, nouvelle fenêtre : tous les écrans se reconstruisent dans la nouvelle langue.
+            _deconnexionEnCours = true;
+            _fenetrePrincipale?.Close();
+            _deconnexionEnCours = false;
+            await OuvrirFenetrePrincipaleAsync();
+        };
         shell.ChangementMotDePasseDemande += (_, _) =>
             new ChangerMotDePasseWindow(new ChangerMotDePasseViewModel(auth, obligatoire: false)) { Owner = _fenetrePrincipale }.ShowDialog();
 

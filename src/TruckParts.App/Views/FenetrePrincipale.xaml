@@ -152,6 +152,8 @@
                             </Style>
                         </Button.Style>
                     </Button>
+                    <Button Style="{StaticResource BoutonIcone}" Content="{Binding LibelleLangue}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="14"
+                            ToolTip="Français / العربية" Command="{Binding ChangerLangueCommand}"/>
                     <Border Width="1" Height="26" Margin="8,0" Background="{DynamicResource B.Bordure}"/>
                     <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource B.AccentDoux}">
                         <TextBlock Text="{Binding Initiales}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
@@ -245,7 +247,7 @@
         <Border Grid.Row="2" Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,1,0,0">
             <DockPanel Margin="12,0" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource B.TexteSecondaire}">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Poste, StringFormat='Poste : {0}'}"/>
+                    <TextBlock><Run Text="Poste :"/> <Run Text="{Binding Poste, Mode=OneWay}"/></TextBlock>
                     <TextBlock Text="  ·  "/>
                     <TextBlock Text="{Binding Version}"/>
                 </StackPanel>
@@ -253,7 +255,7 @@
                     <Ellipse Width="7" Height="7" Fill="{DynamicResource B.Succes}" Margin="0,0,6,0"/>
                     <TextBlock Text="Base de données : OK"/>
                     <TextBlock Text="  ·  "/>
-                    <TextBlock Text="{Binding DerniereSauvegarde, StringFormat='Dernière sauvegarde : {0}'}"/>
+                    <TextBlock><Run Text="Dernière sauvegarde :"/> <Run Text="{Binding DerniereSauvegarde, Mode=OneWay}"/></TextBlock>
                     <TextBlock Text="  ·  " Visibility="{Binding MessageStatut, Converter={StaticResource SiRempli}}"/>
                     <TextBlock Text="{Binding MessageStatut}" Foreground="{DynamicResource B.AccentTexte}"/>
                 </StackPanel>

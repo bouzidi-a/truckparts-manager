@@ -116,6 +116,19 @@ public sealed class UtilisateurService(
         return Resultat.Succes;
     }
 
+    /// <summary>Langue de l'interface de l'utilisateur connecté (pas de droit particulier : c'est sa préférence).</summary>
+    public async Task<Resultat> DefinirMaLangueAsync(string langue)
+    {
+        if (session.UtilisateurId is not { } id) return Resultat.Echec("Connectez-vous d'abord.");
+        if (langue is not ("fr" or "ar")) return Resultat.Echec("Langue inconnue.");
+        await using var db = await fabrique.CreateDbContextAsync();
+        var u = await db.Utilisateurs.SingleAsync(x => x.Id == id);
+        u.Langue = langue;
+        await db.SaveChangesAsync();
+        session.DefinirLangue(langue);
+        return Resultat.Succes;
+    }
+
     public async Task<Resultat> ReinitialiserMotDePasseAsync(int id, string nouveauMotDePasse)
     {
         if (!session.Peut(Permissions.UtilisateursGerer)) return Resultat.Echec(Refus);

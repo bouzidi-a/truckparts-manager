@@ -1,0 +1,1140 @@
+# Interface en arabe (usage commercial algérien) : « texte français → النص العربي », une ligne par texte.
+# Une phrase absente reste en français. « \n » = retour à la ligne. Pour corriger un mot dans le magasin sans recompiler : la même ligne dans traductions_ar.txt du dossier de données.
+
+· doit : → · عليه :
+Livraison de la commande → تسليم الطلبية
+Motif → السبب
+Fournisseur (nom, téléphone, code) → المورد (الاسم، الهاتف، الرمز)
+Fournisseur → المورد
+Origine → المصدر
+Solde → الرصيد
+N° de son BL / facture → رقم وصل التسليم / فاتورته
+Devise → العملة
+Taux (DA pour 1) → سعر الصرف (دج مقابل 1)
+Livraison prévue → التسليم المتوقع
+À payer avant le → يُدفع قبل
+Montant de la facture reçue → مبلغ الفاتورة المستلمة
+Référence du fournisseur, code, référence OE, code-barres ou désignation, puis Entrée. « 10*F1 » ajoute 10 pièces. → مرجع المورد، الرمز، المرجع الأصلي OE، الباركود أو التعيين، ثم Entrée. « 10*F1 » تضيف 10 قطع.
+Code → الرمز
+Désignation → التعيين
+Réf. OE → مرجع OE
+Stock → المخزون
+Min. → الأدنى
+Ajouter l'ancienne pièce → إضافة القطعة القديمة
+Valeur de la consigne → قيمة الكفالة
+Ancienne pièce (consigne) renvoyée au fournisseur : elle n'est pas dans le stock → قطعة قديمة (كفالة) مُعادة للمورد: ليست في المخزون
+Réf. fournisseur → مرجع المورد
+Qté → الكمية
+Prix unit. → سعر الوحدة
+Remise % → التخفيض %
+Total → المجموع
+Ranger en → التخزين في
+Stock avant → المخزون قبل
+Retirer la ligne → حذف السطر
+Cochez les réceptions que la facture reprend : le stock et la dette ont déjà été faits à la réception, la facture ne les double pas. → اختر وصولات الاستلام التي تشملها الفاتورة: المخزون والدين سُجّلا عند الاستلام، والفاتورة لا تُضاعفهما.
+Réception → الاستلام
+Date → التاريخ
+Son BL → وصل تسليمه
+Montant → المبلغ
++ Frais → + المصاريف
+Frais d'approche (DA) → مصاريف الشحن (دج)
+Transport, douane, transitaire, banque : ajoutés au coût des pièces (le PMP). Cochez « au fournisseur » si c'est lui qui les facture. → النقل، الجمارك، العبور، البنك: تُضاف إلى تكلفة القطع (متوسط التكلفة). اختر « على المورد » إذا كان هو من يفوترها.
+Retirer → حذف
+au fournisseur → على المورد
+Note → ملاحظة
+Enregistrer le brouillon → حفظ المسودة
+Valider → تأكيد
+Du → من
+Au → إلى
+Numéro, fournisseur ou son n° de BL → الرقم، المورد أو رقم وصله
+Commandes en cours → طلبيات جارية
+Non facturées → غير مفوترة
+Non payés → غير مدفوعة
+Brouillons → المسودات
+Rechercher → بحث
+Numéro → الرقم
+Fournisseur / motif → المورد / السبب
+Son n° → رقمه
+Reste → الباقي
+Facture → الفاتورة
+État → الحالة
+Par → بواسطة
+Son document : → وثيقته :
+Commande : → الطلبية :
+Facturée sur : → مفوترة في :
+Frais : → المصاريف :
+Réglé : → المسدّد :
+· reste : → · الباقي :
+Facture reçue : → الفاتورة المستلمة :
+· écart : → · الفرق :
+Imprimer → طباعة
+Continuer le brouillon → متابعة المسودة
+Supprimer le brouillon → حذف المسودة
+Recevoir la livraison → استلام البضاعة
+Clôturer → إغلاق
+Facturer les cochées → فوترة المحدّدة
+Étiquettes → الملصقات
+Payer ce fournisseur → دفع لهذا المورد
+Reçu → المستلم
+Coût unit. → تكلفة الوحدة
+Empl. → الموقع
+Importer Excel → استيراد Excel
+Nouvel article → قطعة جديدة
+Articles → القطع
+Tapez un code, une référence OE ou d'équivalence (avec ou sans points, tirets, espaces), un code-barres ou des mots de la désignation. → اكتب رمزا، مرجعا أصليا OE أو مرجع معادل (بالنقاط والشرطات والفراغات أو بدونها)، باركود أو كلمات من التعيين.
+En stock seulement → المتوفر في المخزون فقط
+Afficher les articles désactivés → إظهار القطع الملغاة
+Effacer → مسح
+Échap → Échap
+Marque → العلامة
+Emplacement → الموقع
+Prix détail → سعر التجزئة
+Famille → العائلة
+Base de données — TruckParts Manager → قاعدة البيانات — TruckParts Manager
+Où ce PC trouve la base → أين يجد هذا الحاسوب قاعدة البيانات
+Poste : → الجهاز :
+Ce PC travaille seul (base sur ce PC) → هذا الحاسوب يعمل وحده (قاعدة البيانات عليه)
+Plusieurs postes : la base est sur le serveur du magasin → عدة أجهزة: قاعدة البيانات على خادم المحل
+Serveur (nom du PC ou adresse IP) → الخادم (اسم الحاسوب أو عنوان IP)
+Port → المنفذ
+Base → القاعدة
+Utilisateur → المستخدم
+Mot de passe → كلمة السر
+Ce PC est le serveur : PostgreSQL est installé ici, et il fait la sauvegarde automatique du jour. → هذا الحاسوب هو الخادم: PostgreSQL مثبت هنا، وهو من يقوم بالنسخة الاحتياطية اليومية.
+Copier les données de ce PC sur le serveur (passage en réseau) → نسخ بيانات هذا الحاسوب إلى الخادم (الانتقال إلى الشبكة)
+À faire une seule fois, sur le PC qui a les données du magasin. Une sauvegarde de ce PC est faite avant. Les autres postes se branchent ensuite sur le serveur sans copier. → تتم مرة واحدة فقط، على الحاسوب الذي فيه بيانات المحل. تُؤخذ نسخة احتياطية قبلها. بقية الأجهزة تتصل بالخادم بعدها دون نسخ.
+Enregistrer → حفظ
+Fermer → غلق
+Tester la connexion → اختبار الاتصال
+Caisse → الصندوق
+Ouvrez votre caisse le matin avec le fond, clôturez-la le soir en comptant les espèces : l'écart et le rapport Z sont calculés. → افتح صندوقك صباحا بالرصيد الأولي، وأغلقه مساء بعد عدّ النقود: الفرق وتقرير Z يُحسبان تلقائيا.
+Votre caisse est fermée → صندوقك مغلق
+Fond de caisse (espèces au départ, en DA) → الرصيد الأولي للصندوق (نقدا عند البداية، بالدينار)
+Ouvrir la caisse → فتح الصندوق
+Caisse ouverte le → الصندوق مفتوح منذ
+Fond : → الرصيد الأولي :
+Espèces encaissées : → النقد المقبوض :
+Espèces rendues : → النقد المُرجَع :
+Dépenses en espèces : → المصاريف نقدا :
+Espèces attendues : → النقد المنتظر :
+Actualiser → تحديث
+Espèces comptées (DA) → النقد المعدود (دج)
+Note (explication d'un écart…) → ملاحظة (تفسير الفرق…)
+Clôturer et imprimer le rapport Z → إغلاق الصندوق وطباعة تقرير Z
+Journées de caisse → أيام الصندوق
+Imprimer le Z → طباعة تقرير Z
+Ventes : → المبيعات :
+· chiffre d'affaires → · رقم الأعمال
+: encaissé → : المقبوض
+· rendu → · المُرجَع
+Rapport → التقرير
+Caissier → أمين الصندوق
+Ouverture → الفتح
+Clôture → الإغلاق
+Attendu → المنتظر
+Compté → المعدود
+Écart → الفرق
+Catalogues fournisseurs → كتالوجات الموردين
+Les listes de prix des fournisseurs (Excel) : derniers prix à jour, pièces qu'on n'a pas encore, et le fournisseur le moins cher pour une pièce. → قوائم أسعار الموردين (Excel): آخر الأسعار محدّثة، القطع التي لا نملكها بعد، وأرخص مورد لكل قطعة.
+Comparer les fournisseurs → مقارنة الموردين
+Chercher → بحث
+Notre code, une référence, un numéro OE ou des mots de la désignation → رمزنا، مرجع، رقم OE أو كلمات من التعيين
+Ouvrir notre article → فتح قطعتنا
+Les équivalences sont trouvées par les numéros OE : chercher notre code montre aussi les pièces des autres marques. → المعادلات تُوجد بأرقام OE: البحث برمزنا يُظهر أيضا قطع العلامات الأخرى.
+Référence → المرجع
+Réf OE → مرجع OE
+Prix → السعر
+Prix DA → السعر بالدينار
+Dispo → التوفر
+Tarif du → تاريخ القائمة
+Notre article → قطعتنا
+Importer un catalogue → استيراد كتالوج
+= … DA → = … دج
+Choisir le fichier Excel… → اختيار ملف Excel…
+Modèle Excel → نموذج Excel
+Mettre à jour les derniers prix de ce fournisseur → تحديث آخر أسعار هذا المورد
+Lier les articles trouvés (référence ou OE) → ربط القطع الموجودة (بالمرجع أو OE)
+Nouveaux articles : prix détail = prix DA × → القطع الجديدة: سعر التجزئة = السعر بالدينار ×
+0 = pas de prix détail (le contrôle des données le signalera) → 0 = بدون سعر تجزئة (مراقبة البيانات ستُنبّه لذلك)
+Enregistrer le catalogue → حفظ الكتالوج
+Cocher les nouveaux affichés → تحديد الجديدة المعروضة
+Créer → إنشاء
+Ligne → السطر
+Ancien → القديم
+Évol. % → التغير %
+Erreur → خطأ
+Catalogues importés → الكتالوجات المستوردة
+Fichier → الملف
+Importé le → تاريخ الاستيراد
+Taux → السعر
+Lignes → الأسطر
+Rapprochées → المطابقة
+Marges à surveiller → هوامش تحت المراقبة
+Ouvrir l'article → فتح القطعة
+Articles dont le fournisseur le moins cher laisse moins de → القطع التي يترك فيها أرخص مورد أقل من
+% de marge sur le prix détail → % هامش على سعر التجزئة
+Coût fournisseur (DA) → تكلفة المورد (دج)
+Marge % → الهامش %
+Changer le mot de passe → تغيير كلمة السر
+Mot de passe actuel (ou provisoire) → كلمة السر الحالية (أو المؤقتة)
+Nouveau mot de passe (6 caractères minimum) → كلمة السر الجديدة (6 أحرف على الأقل)
+Confirmer le nouveau mot de passe → تأكيد كلمة السر الجديدة
+Annuler → إلغاء
+Nouveau client → زبون جديد
+Clients → الزبائن
+Cherchez par nom, téléphone, immatriculation d'un camion du client, code ou NIF. → ابحث بالاسم، الهاتف، رقم تسجيل شاحنة الزبون، الرمز أو رقم التعريف الجبائي.
+Liste des clients → قائمة الزبائن
+Bloqués seulement → الموقوفون فقط
+Avec un solde → الذين لديهم رصيد
+Afficher les clients désactivés → إظهار الزبائن الملغين
+Nom / raison sociale → الاسم / الاسم التجاري
+Type → النوع
+Téléphone → الهاتف
+Ville → المدينة
+Tarif → التسعيرة
+Plafond → السقف
+Bloqué → موقوف
+Tarifs par type de client → التسعيرات حسب نوع الزبون
+Le niveau de prix et la remise donnés à un nouveau client selon son type. Chaque fiche client peut ensuite être ajustée. → مستوى السعر والتخفيض الممنوحان للزبون الجديد حسب نوعه. يمكن تعديل كل بطاقة زبون بعد ذلك.
+% de remise → % التخفيض
+Enregistrer les tarifs → حفظ التسعيرات
+Connexion — TruckParts Manager → الدخول — TruckParts Manager
+TruckParts Manager → TruckParts Manager
+Nom d'utilisateur → اسم المستخدم
+Se connecter → دخول
+Base de données / serveur du magasin… → قاعدة البيانات / خادم المحل…
+Consignes → الكفالات
+Pièces en échange standard vendues avec consigne : quand le client rapporte l'ancienne pièce, rendez tout ou partie de la consigne selon son état. → قطع التبديل القياسي المباعة مع كفالة: عندما يُرجع الزبون القطعة القديمة، أرجع له الكفالة كلها أو جزءا منها حسب حالتها.
+Seulement les consignes ouvertes → الكفالات المفتوحة فقط
+Vente → البيع
+Client → الزبون
+Article → القطعة
+Consigne → الكفالة
+Statut → الحالة
+Rendu → المُرجَع
+Retour de l'ancienne pièce → إرجاع القطعة القديمة
+État de la pièce (bon, incomplet, refusé…) → حالة القطعة (جيدة، ناقصة، مرفوضة…)
+Montant rendu (0 si refusée) → المبلغ المُرجَع (0 إذا رُفضت)
+Rendre en espèces (sinon : au crédit du client) → الإرجاع نقدا (وإلا: لحساب الزبون)
+Enregistrer le retour → تسجيل الإرجاع
+Dépenses → المصاريف
+Loyer, électricité, transport, salaires… Une dépense en espèces sort de votre caisse ouverte. → الكراء، الكهرباء، النقل، الأجور… المصروف نقدا يخرج من صندوقك المفتوح.
+Afficher → عرض
+Catégorie → الصنف
+Mode → الطريقة
+Nouvelle dépense → مصروف جديد
+Montant (DA) → المبلغ (دج)
+Payée par → دفعه
+Numéro ou client → الرقم أو الزبون
+Non facturés → غير مفوترة
+Net → الصافي
+Issu de : → ناتج عن :
+Facturé sur : → مفوتر في :
+Certificat de garantie : → شهادة ضمان :
+N° de série (facultatif) · mois (vide : durée de la fiche article) → الرقم التسلسلي (اختياري) · الأشهر (فارغ: مدة بطاقة القطعة)
+Créer et imprimer → إنشاء وطباعة
+Mois (vide : durée de la fiche article) → الأشهر (فارغ: مدة بطاقة القطعة)
+Numéro de série (facultatif) → الرقم التسلسلي (اختياري)
+Facture d'acompte → فاتورة تسبيق
+Créer et encaisser → إنشاء وقبض
+Payé : → المدفوع :
+Bon de préparation → وصل التحضير
+Les lignes dans l'ordre de passage dans le magasin → الأسطر حسب ترتيب المرور في المحل
+→ Facture → ← فاتورة
+→ BL → ← وصل تسليم
+→ Ticket → ← وصل صندوق
+→ Commande → ← طلبية
+Le client confirme : bon de commande client → الزبون يؤكد: وصل طلبية
+Acompte → تسبيق
+Facture d'acompte : avance payée, déduite de la facture finale → فاتورة تسبيق: مبلغ مدفوع مسبقا، يُخصم من الفاتورة النهائية
+Garantie → ضمان
+Certificat de garantie de la ligne choisie → شهادة ضمان للسطر المختار
+Rectifier → تصحيح
+Facture avec une erreur et pas encore payée : annule et remplace → فاتورة فيها خطأ ولم تُدفع بعد: تُلغى وتُستبدل
+Facturer les cochés → فوترة المحدّدة
+Avoir / retour → إرجاع / فاتورة إرجاع
+Encaisser → قبض
+Retourné → المُرجَع
+Motif (erreur de référence, défectueux, non monté…) → السبب (خطأ في المرجع، معيبة، لم تُركّب…)
+Rembourser en espèces (sinon : au crédit du client) → الإرجاع نقدا (وإلا: لحساب الزبون)
+Créer l'avoir → إنشاء فاتورة الإرجاع
+Quantité retournée par ligne. Décochez « En rayon » pour une pièce défectueuse (elle part en quarantaine). → الكمية المُرجعة لكل سطر. ألغِ « في الرف » للقطعة المعيبة (تذهب إلى الحجر).
+Max → الأقصى
+Retour → الإرجاع
+En rayon → في الرف
+Emplacements → المواقع
+Code A-03-2-05 = allée A, travée 03 (impaire à gauche, paire à droite), niveau 2 compté depuis le sol, casier 05. Les zones REC, QUA et CON ne sont pas vendables. → الرمز A-03-2-05 = الممر A، الرف 03 (الفردي يسارا، الزوجي يمينا)، المستوى 2 من الأرض، الخانة 05. المناطق REC وQUA وCON غير قابلة للبيع.
+Début du code (ex. A-03) → بداية الرمز (مثلا A-03)
+Étiquettes de la liste → ملصقات القائمة
+Zone → المنطقة
+Vendable → قابل للبيع
+Parcours → المسار
+Actif → نشط
+Ordre de parcours → ترتيب المرور
+Poids max (kg) → الوزن الأقصى (كغ)
+Notes → ملاحظات
+Emplacement actif → موقع نشط
+Articles rangés ici → القطع المخزنة هنا
+— stock → — المخزون
+Créer une série d'emplacements → إنشاء سلسلة مواقع
+Allée → الممر
+Ex. A, B… ou RES-B → مثلا A، B… أو RES-B
+de → من
+à → إلى
+Travées → الرفوف
+Niveaux → المستويات
+Casiers → الخانات
+Laissez les niveaux ou les casiers vides si vous ne les utilisez pas (codes A-03 ou A-03-2). → اترك المستويات أو الخانات فارغة إذا لم تستعملها (رموز A-03 أو A-03-2).
+Créer la série → إنشاء السلسلة
+Créer un emplacement seul → إنشاء موقع واحد
+Pour le sol, l'extérieur, les huiles… (SOL-04, EXT-02, HUI-01) → للأرض، الخارج، الزيوت… (SOL-04، EXT-02، HUI-01)
+Ajouter une zone → إضافة منطقة
+Nom → الاسم
+Stock vendable au comptoir → مخزون قابل للبيع في الشباك
+Créer la zone → إنشاء المنطقة
+Contrôle → المراقبة
+Articles sans emplacement → قطع بدون موقع
+Double-clic pour ouvrir la fiche → نقرة مزدوجة لفتح البطاقة
+Étiquettes articles (code, désignation, réf. OE, emplacement, code-barres) et étiquettes de rayon. Un aperçu s'ouvre : imprimez depuis l'aperçu. → ملصقات القطع (الرمز، التعيين، مرجع OE، الموقع، الباركود) وملصقات الرفوف. تُفتح معاينة: اطبع منها.
+Étiquettes articles → ملصقات القطع
+Code, référence ou désignation → الرمز، المرجع أو التعيين
+Ajouter → إضافة
+Ajouter tout → إضافة الكل
+Autant d'étiquettes que le stock → عدد ملصقات بقدر المخزون
+À imprimer → للطباعة
+Format → المقاس
+Imprimer le prix détail → طباعة سعر التجزئة
+Aperçu et impression → معاينة وطباعة
+Vider la liste → إفراغ القائمة
+Nombre d'étiquettes → عدد الملصقات
+Étiquettes de rayon → ملصقات الرفوف
+Emplacements à étiqueter → المواقع المراد وسمها
+Du code → من الرمز
+Au code → إلى الرمز
+Ex. du A-01-1-01 au A-10-4-10. Les étiquettes de toute une liste filtrée s'impriment aussi depuis « Emplacements ». → مثلا من A-01-1-01 إلى A-10-4-10. ملصقات قائمة كاملة تُطبع أيضا من « المواقع ».
+Recherche globale (Ctrl+K) → بحث عام (Ctrl+K)
+Rechercher une pièce par référence OE, code, code-barres…   Ctrl+K → ابحث عن قطعة بمرجع OE، الرمز، الباركود…   Ctrl+K
+Thème clair / sombre → مظهر فاتح / داكن
+Français / العربية → Français / العربية
+Changer mon mot de passe → تغيير كلمة السر
+Se déconnecter → تسجيل الخروج
+Fermer (Ctrl+W) → غلق (Ctrl+W)
+Base de données : OK → قاعدة البيانات: جيدة
+Ctrl+S → Ctrl+S
+Nouvel article : le code peut rester vide, il sera attribué automatiquement (ART-000001…). → قطعة جديدة: يمكن ترك الرمز فارغا، سيُعطى تلقائيا (ART-000001…).
+Général → عام
+Code interne → الرمز الداخلي
+Famille / sous-famille → العائلة / العائلة الفرعية
+Marque (fabricant de la pièce) → العلامة (صانع القطعة)
+Unité → الوحدة
+U, JEU, L, KG, M… → U، JEU، L، KG، M…
+Code-barres (EAN) → الباركود (EAN)
+Garantie (mois) → الضمان (أشهر)
+Poids (kg) → الوزن (كغ)
+Article actif (vendu) → قطعة نشطة (تُباع)
+Photo → الصورة
+Aucune photo → لا توجد صورة
+Choisir une photo… → اختيار صورة…
+Références → المراجع
+Tous les numéros de la pièce : constructeur (OE), équivalences (Febi, Sachs…), fournisseurs, anciennes références. La recherche les trouve tous, avec ou sans points, tirets et espaces. → كل أرقام القطعة: الصانع (OE)، المعادلات (Febi، Sachs…)، الموردون، المراجع القديمة. البحث يجدها كلها، بالنقاط والشرطات والفراغات أو بدونها.
+Retirer cette référence → حذف هذا المرجع
+Ajouter une référence → إضافة مرجع
+Compatibilité → التوافق
+Les camions sur lesquels la pièce se monte. Les modèles se gèrent dans « Familles, marques, véhicules ». → الشاحنات التي تُركّب عليها القطعة. الطرازات تُسيّر في « العائلات، العلامات، المركبات ».
+Modèle de camion → طراز الشاحنة
+De (année) → من (سنة)
+À (année) → إلى (سنة)
+Année de début → سنة البداية
+Année de fin → سنة النهاية
+Note (moteur, version…) → ملاحظة (المحرك، النسخة…)
+Prix en DA (sans TVA) → الأسعار بالدينار (بدون رسم)
+Dernier prix d'achat → آخر سعر شراء
+Prix moyen pondéré (PMP) → متوسط التكلفة المرجح (PMP)
+Calculé à chaque entrée de stock → يُحسب عند كل دخول للمخزون
+Prix garage → سعر الميكانيكي
+Prix revendeur → سعر البائع بالجملة
+Consigne (échange standard) → الكفالة (تبديل قياسي)
+Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce. Seulement pour l'état « Échange standard ». → مبلغ يُقبض زيادة على السعر عندما لا يُرجع الزبون قطعته القديمة. فقط لحالة « تبديل قياسي ».
+Stock et emplacement → المخزون والموقع
+Stock actuel : → المخزون الحالي :
+Stock initial (quantité déjà en rayon) → المخزون الأولي (الكمية الموجودة في الرف)
+Stock minimum → المخزون الأدنى
+Stock maximum → المخزون الأقصى
+Emplacement principal (là où on prend la pièce) → الموقع الرئيسي (أين تُؤخذ القطعة)
+Ex. A-03-2-05, SOL-04, CPT-01-3 → مثلا A-03-2-05، SOL-04، CPT-01-3
+Autres emplacements (réserve…), séparés par des virgules → مواقع أخرى (المخزن…)، مفصولة بفواصل
+Ajuster le stock → تعديل المخزون
+Après un comptage, une casse ou une erreur. Chaque ajustement est enregistré dans les mouvements et le journal d'audit. → بعد جرد، كسر أو خطأ. كل تعديل يُسجّل في الحركات وفي سجل المراقبة.
+Nouvelle quantité en stock → الكمية الجديدة في المخزون
+Kit → طقم
+Cet article est un kit (vendu comme un ensemble de pièces) → هذه القطعة طقم (تُباع كمجموعة قطع)
+Ajouter au kit → إضافة إلى الطقم
+Code ou référence du composant → رمز أو مرجع المكوّن
+Quantité dans le kit → الكمية في الطقم
+Ouvrir la fiche → فتح البطاقة
+Retirer du kit → حذف من الطقم
+Historique → السجل
+Mouvement → الحركة
+Quantité → الكمية
+Stock après → المخزون بعد
+Document → الوثيقة
+Fournisseurs → الموردون
+Les fournisseurs qui vendent cet article. Pour en ajouter un, ouvrez la fiche du fournisseur, onglet « Articles fournis ». Double-clic pour ouvrir le fournisseur. → الموردون الذين يبيعون هذه القطعة. لإضافة مورد، افتح بطاقته، تبويب « القطع المورّدة ». نقرة مزدوجة لفتح المورد.
+Préféré → المفضل
+Sa référence → مرجعه
+Dernier prix → آخر سعر
+Délai (j) → الأجل (أيام)
+Nouveau client : le code peut rester vide, il sera attribué automatiquement (CLI-00001…). → زبون جديد: يمكن ترك الرمز فارغا، سيُعطى تلقائيا (CLI-00001…).
+Identité → الهوية
+Type de client → نوع الزبون
+Forme juridique (SARL, EURL…) → الشكل القانوني (SARL، EURL…)
+Activité → النشاط
+Contact → الشخص المسؤول
+Téléphone 2 → الهاتف 2
+E-mail → البريد الإلكتروني
+Client actif → زبون نشط
+Adresse → العنوان
+Ville / wilaya → المدينة / الولاية
+Identifiants (imprimés sur ses factures) → المعرّفات (تُطبع على فواتيره)
+AI (article d'imposition) → رقم المادة الجبائية (AI)
+Conditions → الشروط
+Seul un gérant peut changer les conditions de vente et le solde initial. Un nouveau client reçoit les conditions de son type. → المسيّر فقط يمكنه تغيير شروط البيع والرصيد الأولي. الزبون الجديد يأخذ شروط نوعه.
+Conditions de vente → شروط البيع
+Niveau de prix → مستوى السعر
+Plafond de crédit (DA) → سقف الدين (دج)
+Délai de paiement (jours) → أجل الدفع (أيام)
+Client bloqué (vente au comptant seulement) → زبون موقوف (البيع نقدا فقط)
+Solde initial (ce que le client devait au démarrage, en DA) → الرصيد الأولي (ما كان على الزبون عند البداية، بالدينار)
+Positif : le client vous doit. Négatif : vous lui devez (avoir). Chaque changement est écrit au journal d'audit. → موجب: الزبون مدين لك. سالب: أنت مدين له. كل تغيير يُكتب في سجل المراقبة.
+Parc véhicules → الحظيرة
+Modèle → الطراز
+Immatriculation → رقم التسجيل
+Ajouter le camion → إضافة الشاحنة
+N° châssis (VIN) → رقم الهيكل (VIN)
+N° de parc → رقم الحظيرة
+Année → السنة
+Moteur → المحرك
+Retirer ce camion → حذف هذه الشاحنة
+Favoris → المفضلة
+Ajouter aux favoris → إضافة إلى المفضلة
+Code ou référence de l'article → رمز أو مرجع القطعة
+Son prix → سعره
+Ouvrir la fiche article → فتح بطاقة القطعة
+Retirer des favoris → حذف من المفضلة
+Situation → الوضعية
+Solde du client → رصيد الزبون
+Plafond de crédit : → سقف الدين :
+Pour l'instant, le solde est le solde initial. Les factures, BL, avoirs, règlements, le relevé, l'ancienneté des dettes (0–30, 31–60, 61–90, plus de 90 jours) et les consignes ouvertes arrivent à l'étape 4 (ventes). → الرصيد حاليا هو الرصيد الأولي. الفواتير، وصولات التسليم، فواتير الإرجاع، التسديدات، كشف الحساب وأقدمية الديون تأتي مع المبيعات.
+Nouveau fournisseur : le code peut rester vide, il sera attribué automatiquement (FRS-00001…). → مورد جديد: يمكن ترك الرمز فارغا، سيُعطى تلقائيا (FRS-00001…).
+Pays → البلد
+Fournisseur actif → مورد نشط
+Achats → المشتريات
+Fournisseur à l'étranger (import) → مورد في الخارج (استيراد)
+Délai de livraison moyen (jours) → متوسط أجل التسليم (أيام)
+Conditions de paiement → شروط الدفع
+Solde initial (ce que le magasin lui devait au démarrage, en DA) → الرصيد الأولي (ما كان على المحل له عند البداية، بالدينار)
+Articles fournis → القطع المورّدة
+Enregistrez d'abord le fournisseur pour pouvoir lui associer des articles. → احفظ المورد أولا لتربط به القطع.
+Article (code ou référence) → القطعة (الرمز أو المرجع)
+Sa référence chez ce fournisseur → مرجعها عند هذا المورد
+Ce que le magasin doit à ce fournisseur → ما على المحل لهذا المورد
+Pour l'instant, le solde est le solde initial. Commandes, réceptions, factures fournisseur, règlements et historique des prix arrivent à l'étape 5 (achats). → الرصيد حاليا هو الرصيد الأولي. الطلبيات، الاستلامات، فواتير المورد، التسديدات وسجل الأسعار تأتي مع المشتريات.
+Fiscalité → الجباية
+Le magasin ne facture pas la TVA : les prix sont définitifs et les factures affichent seulement Total et Net à payer. Demandez à votre comptable si une mention fiscale doit être imprimée (par exemple « non assujetti à la TVA »). → المحل لا يفوتر الرسم على القيمة المضافة: الأسعار نهائية والفواتير تُظهر المجموع والصافي للدفع فقط. اسأل محاسبك إن كانت عبارة جبائية يجب أن تُطبع (مثلا « غير خاضع للرسم على القيمة المضافة »).
+Régime fiscal → النظام الجبائي
+Taux de TVA normal (%) → نسبة الرسم العادية (%)
+Ajouter le droit de timbre sur les factures payées en espèces → إضافة حق الطابع على الفواتير المدفوعة نقدا
+Mention fiscale imprimée sous les totaux (facultatif) → عبارة جبائية تحت المجاميع (اختياري)
+Nouveau fournisseur → مورد جديد
+Cherchez par nom, téléphone, code ou NIF. → ابحث بالاسم، الهاتف، الرمز أو رقم التعريف الجبائي.
+Fournisseurs à l'étranger seulement → موردو الخارج فقط
+Afficher les fournisseurs désactivés → إظهار الموردين الملغين
+On lui doit → له علينا
+Certificats de garantie → شهادات الضمان
+Un certificat se crée depuis la facture, le BL ou le ticket (bouton « Garantie » sur la ligne vendue). Ici : retrouver un certificat par son numéro de série, le client ou l'article. → الشهادة تُنشأ من الفاتورة أو وصل التسليم أو وصل الصندوق (زر « ضمان » على السطر المباع). هنا: إيجاد شهادة برقمها التسلسلي، الزبون أو القطعة.
+N° de série, client, article, n° de certificat ou de document → الرقم التسلسلي، الزبون، القطعة، رقم الشهادة أو الوثيقة
+Certificats → الشهادات
+N° → رقم
+Pièce → القطعة
+N° de série → الرقم التسلسلي
+Mois → الأشهر
+Jusqu'au → إلى غاية
+Conditions imprimées → الشروط المطبوعة
+Texte des conditions imprimé sur les nouveaux certificats (les anciens gardent le leur). → نص الشروط المطبوع على الشهادات الجديدة (القديمة تحتفظ بنصها).
+Import Excel des articles → استيراد القطع من Excel
+1. Téléchargez le modèle ou utilisez votre propre fichier (.xlsx) avec une ligne d'en-têtes : Code, Désignation, Famille, Marque, Réf OE, Autres réfs, Prix détail, Stock, Emplacement…   2. Choisissez le fichier et vérifiez l'aperçu.   3. Importez. Les familles, marques et emplacements inconnus sont créés automatiquement. → 1. حمّل النموذج أو استعمل ملفك (.xlsx) بسطر عناوين: الرمز، التعيين، العائلة، العلامة، مرجع OE، مراجع أخرى، سعر التجزئة، المخزون، الموقع…   2. اختر الملف وراجع المعاينة.   3. استورد. العائلات والعلامات والمواقع غير المعروفة تُنشأ تلقائيا.
+Télécharger le modèle Excel → تحميل نموذج Excel
+Choisir le fichier… → اختيار الملف…
+Aperçu : → المعاينة :
+Mettre à jour les articles déjà connus (même code) → تحديث القطع المعروفة (نفس الرمز)
+Afficher seulement les lignes en erreur → إظهار الأسطر الخاطئة فقط
+Importer → استيراد
+Erreurs → الأخطاء
+Import Excel des clients et fournisseurs → استيراد الزبائن والموردين من Excel
+1. Choisissez Clients ou Fournisseurs.   2. Téléchargez le modèle ou utilisez votre fichier (.xlsx) avec une ligne d'en-têtes : Nom, Téléphone, Ville, NIF, Solde…   3. Vérifiez l'aperçu, surtout le total des soldes, puis importez. Sans code, un tiers déjà connu est retrouvé par son nom. → 1. اختر الزبائن أو الموردين.   2. حمّل النموذج أو استعمل ملفك (.xlsx) بسطر عناوين: الاسم، الهاتف، المدينة، رقم التعريف الجبائي، الرصيد…   3. راجع المعاينة، خاصة مجموع الأرصدة، ثم استورد. بدون رمز، يُعرف الطرف الموجود باسمه.
+Mettre à jour ceux déjà connus → تحديث الموجودين
+Solde initial → الرصيد الأولي
+Inventaire → الجرد
+Comptez une allée à la fois, magasin ouvert : les ventes faites pendant le comptage ne sont pas perdues. → اجرد ممرا واحدا في كل مرة والمحل مفتوح: المبيعات أثناء الجرد لا تضيع.
+Nouveau comptage → جرد جديد
+Nom (facultatif) → الاسم (اختياري)
+Créer l'inventaire → إنشاء الجرد
+Inventaires → الجرود
+Périmètre → النطاق
+Fiche à l'aveugle → ورقة عمياء
+Fiche de comptage sans le stock de l'application (comptage plus juste) → ورقة الجرد بدون مخزون البرنامج (جرد أدق)
+Fiche avec le stock → ورقة مع المخزون
+· compté : → · المعدود :
+· écarts : → · الفروقات :
+· valeur des écarts : → · قيمة الفروقات :
+Article : scannez ou tapez le code, une référence, le code-barres → القطعة: امسح أو اكتب الرمز، المرجع، الباركود
+Quantité comptée → الكمية المعدودة
+Ajouter à ce qui est déjà compté (même pièce trouvée à un autre endroit) → إضافة إلى ما عُدّ سابقا (نفس القطعة في مكان آخر)
+Non comptés seulement → غير المعدودة فقط
+Écarts seulement → الفروقات فقط
+Annuler l'inventaire → إلغاء الجرد
+Valider l'inventaire → تأكيد الجرد
+Effacer le comptage de la ligne → مسح عدّ السطر
+Mettre à zéro les articles non comptés (inventaire complet) → تصفير القطع غير المعدودة (جرد كامل)
+Appli. → البرنامج
+Valeur → القيمة
+Journal d'audit → سجل المراقبة
+Toutes les actions sensibles : connexions, comptes, droits, paramètres, sauvegardes. → كل العمليات الحساسة: الدخول، الحسابات، الصلاحيات، الإعدادات، النسخ الاحتياطية.
+Texte (utilisateur, action, détail) → نص (المستخدم، العملية، التفاصيل)
+Action → العملية
+Élément → العنصر
+Réf. → المرجع
+Détails → التفاصيل
+Poste → الجهاز
+Mise en service → بدء التشغيل
+Passer de l'ancien système à TruckParts : préparer, reprendre les données, essayer, former, puis basculer. → الانتقال من النظام القديم إلى TruckParts: التحضير، نقل البيانات، التجربة، التكوين، ثم التحويل.
+Liste de mise en service → قائمة بدء التشغيل
+Imprimer la liste → طباعة القائمة
+Ouvrir l'écran → فتح الشاشة
+Note (ce qui reste à faire, qui s'en occupe…) → ملاحظة (ما بقي، من يتكفل به…)
+Enregistrer la note → حفظ الملاحظة
+Contrôle des données → مراقبة البيانات
+Garder cette fiche et fusionner le doublon → الاحتفاظ بهذه البطاقة ودمج المكرر
+Seulement pour des doublons de la reprise, qui n'ont encore aucune vente ni achat → فقط للمكررات الناتجة عن نقل البيانات، التي ليس لها بيع ولا شراء
+Corrigez sur la fiche (prix, coût, famille…), ou fusionnez un doublon. Puis « Actualiser ». → صحّح في البطاقة (السعر، التكلفة، العائلة…)، أو ادمج المكرر. ثم « تحديث ».
+Gravité → الخطورة
+Fiche → البطاقة
+Libellé → البيان
+Détail → التفاصيل
+Chiffres d'ouverture → أرقام البداية
+À comparer avec les chiffres de l'ancien système (ou des cahiers) le jour de la reprise. S'ils diffèrent, corrigez avant de démarrer : après, chaque vente partira de ces chiffres. → للمقارنة مع أرقام النظام القديم (أو الدفاتر) يوم النقل. إن اختلفت، صحّح قبل البدء: بعدها كل بيع ينطلق من هذه الأرقام.
+articles en stock sur → قطع في المخزون من أصل
+pièces (au prix moyen d'achat) → قطعة (بمتوسط سعر الشراء)
+Ce que doivent les clients → ما على الزبائن
+clients avec un solde, sur → زبائن لديهم رصيد، من أصل
+Ce que le magasin doit aux fournisseurs → ما على المحل للموردين
+fournisseurs avec un solde, sur → موردون لديهم رصيد، من أصل
+Soldes d'ouverture des fiches clients et fournisseurs (avant les ventes et achats faits dans TruckParts). → الأرصدة الأولية لبطاقات الزبائن والموردين (قبل المبيعات والمشتريات في TruckParts).
+Modèles de documents → نماذج الوثائق
+Dessinez vos factures, BL, devis, proformas, avoirs et relevés sur une vraie page A4 : ce que vous voyez est ce qui s'imprime. → صمّم فواتيرك ووصولات التسليم والفواتير التقديرية والشكلية وفواتير الإرجاع وكشوف الحساب على صفحة A4 حقيقية: ما تراه هو ما يُطبع.
+Documents A4 → وثائق A4
+Modèle ouvert → النموذج المفتوح
+Nom du modèle → اسم النموذج
+Renommer → إعادة التسمية
+★ Par défaut → ★ افتراضي
+Utilisé quand le vendeur ne choisit pas un autre modèle → يُستعمل عندما لا يختار البائع نموذجا آخر
+Annuler (Ctrl+Z) → تراجع (Ctrl+Z)
+Rétablir (Ctrl+Y) → إعادة (Ctrl+Y)
+Zoom → التكبير
+Lignes d'exemple → أسطر المثال
+Plus de lignes pour voir la suite sur plusieurs pages → أسطر أكثر لرؤية التتمة على عدة صفحات
+Noms des variables → أسماء المتغيرات
+Grille → الشبكة
+Aimantation 1 mm → المغناطيس 1 مم
+Alt pendant le déplacement : sans aimantation → Alt أثناء التحريك: بدون مغناطيس
+Plus ▾ → المزيد ▾
+Nouveau modèle (galerie)… → نموذج جديد (المعرض)…
+Dupliquer ce modèle → نسخ هذا النموذج
+Supprimer ce modèle → حذف هذا النموذج
+Importer un modèle… → استيراد نموذج…
+Exporter ce modèle… → تصدير هذا النموذج…
+Historique des versions → سجل النسخ
+Revenir au dessin d'origine → العودة إلى التصميم الأصلي
+Abandonner les changements → التخلي عن التغييرات
+Aperçu → معاينة
+● non enregistré → ● غير محفوظ
+Modèle de départ → نموذج البداية
+Classique : cadres, sobre · Moderne : bandeau de couleur · Compact : plus de lignes par page → كلاسيكي: إطارات، بسيط · عصري: شريط ملوّن · مضغوط: أسطر أكثر في الصفحة
+Couleur → اللون
+Chaque enregistrement crée une version. Les documents déjà imprimés gardent la leur et se réimpriment à l'identique. → كل حفظ يُنشئ نسخة. الوثائق المطبوعة سابقا تحتفظ بنسختها وتُعاد طباعتها كما هي.
+Remettre cette version → استرجاع هذه النسخة
+AJOUTER → إضافة
+Texte → نص
+Titre → عنوان
+Logo → الشعار
+Image… → صورة…
+Cachet, signature, marque… → ختم، إمضاء، علامة…
+Cadre → إطار
+Cercle → دائرة
+Trait → خط
+Tableau → جدول
+Totaux → المجاميع
+Code QR → رمز QR
+Code-barres → باركود
+CALQUES (du dessus vers le fond) → الطبقات (من الأعلى إلى الخلفية)
+Au premier plan → إلى الأمام
+Monter d'un calque → طبقة إلى الأعلى
+Descendre d'un calque → طبقة إلى الأسفل
+À l'arrière-plan → إلى الخلفية
+Verrouillé (ne bouge pas à la souris) → مقفل (لا يتحرك بالفأرة)
+Affiché → ظاهر
+Aligner → محاذاة
+À gauche (un seul élément : sur la marge) → إلى اليسار (عنصر واحد: على الهامش)
+Centrer horizontalement → توسيط أفقي
+À droite → إلى اليمين
+Haut → الأعلى
+Milieu → الوسط
+Bas → الأسفل
+Répartir ↔ → توزيع ↔
+Répartir ↕ → توزيع ↕
+Même largeur → نفس العرض
+Dupliquer → نسخ
+Ctrl+D → Ctrl+D
+Supprimer → حذف
+Suppr → Suppr
+Page → الصفحة
+Cliquez sur un élément de la page pour le modifier. Flèches : déplacer de 1 mm (Maj : 5 mm, Ctrl : 0,1 mm). → انقر على عنصر في الصفحة لتعديله. الأسهم: تحريك 1 مم (Maj: 5 مم، Ctrl: 0,1 مم).
+Marges (mm) : haut, bas, gauche, droite → الهوامش (مم): أعلى، أسفل، يسار، يمين
+Police et taille (pt) par défaut → الخط والحجم (نقطة) الافتراضيان
+Couleur du texte par défaut → لون النص الافتراضي
+Papier → الورق
+Papier à en-tête déjà imprimé → ورق برأسية مطبوعة مسبقا
+Les éléments cochés « pré-imprimé » (logo, nom, cadres…) et le fond de page restent visibles ici mais ne sont pas envoyés à l'imprimante. → العناصر المؤشرة « مطبوعة مسبقا » (الشعار، الاسم، الإطارات…) وخلفية الصفحة تبقى ظاهرة هنا لكنها لا تُرسل إلى الطابعة.
+Fond de page (papier à en-tête scanné) → خلفية الصفحة (رأسية ممسوحة ضوئيا)
+Choisir une image… → اختيار صورة…
+Opacité du fond (0 à 1) → شفافية الخلفية (0 إلى 1)
+Filigrane → علامة مائية
+Ex. : PROFORMA, COPIE. « DUPLICATA » s'ajoute tout seul à la réimpression. → مثلا: PROFORMA، نسخة. « DUPLICATA » تُضاف تلقائيا عند إعادة الطباعة.
+Couleur, opacité (0 à 1), taille (pt) → اللون، الشفافية (0 إلى 1)، الحجم (نقطة)
+Nom (liste des calques) → الاسم (قائمة الطبقات)
+Position X / Y et taille L / H (mm) → الموضع X / Y والحجم العرض / الارتفاع (مم)
+X : depuis le bord gauche → X: من الحافة اليسرى
+Y : depuis le haut → Y: من الأعلى
+Largeur → العرض
+Hauteur → الارتفاع
+Afficher sur → العرض في
+Seulement si → فقط إذا
+Verrouillé → مقفل
+Masqué → مخفي
+Pré-imprimé → مطبوع مسبقا
+Déjà sur le papier à en-tête : pas imprimé en mode « papier pré-imprimé » → موجود على الورق المطبوع: لا يُطبع في وضع « ورق مطبوع مسبقا »
+Insérer une variable ▾ → إدراج متغير ▾
+[Tél. {magasin.tel}] : entre crochets, le morceau ne s'imprime que si la variable a une valeur. → [Tél. {magasin.tel}]: بين قوسين، الجزء لا يُطبع إلا إذا كان للمتغير قيمة.
+Supprimer les lignes vides → حذف الأسطر الفارغة
+Une ligne, réduite si elle est trop longue → سطر واحد، يُصغّر إذا كان طويلا
+Pour le nom du magasin ou le titre : le texte rapetisse au lieu d'être coupé → لاسم المحل أو العنوان: النص يصغر بدل أن يُقطع
+Écrire de droite à gauche (arabe) → الكتابة من اليمين إلى اليسار (عربية)
+Rotation → الدوران
+Police et taille (pt) → الخط والحجم (نقطة)
+0 = taille de la page → 0 = حجم الصفحة
+Gras → غامق
+Italique → مائل
+Souligné → مسطر
+Alignement → المحاذاة
+Couleur du texte → لون النص
+Cadre et fond → الإطار والخلفية
+Fond → الخلفية
+Couleur du cadre (totaux : aussi le net à payer) → لون الإطار (المجاميع: أيضا الصافي للدفع)
+Épaisseur du cadre, coins arrondis, marge intérieure (mm) → سمك الإطار، الزوايا المستديرة، الهامش الداخلي (مم)
+Opacité (0 à 1) → الشفافية (0 إلى 1)
+Hauteur 0 : trait horizontal · largeur 0 : trait vertical. → ارتفاع 0: خط أفقي · عرض 0: خط عمودي.
+Épaisseur (mm) → السمك (مم)
+Image → صورة
+Logo du magasin → شعار المحل
+Le logo choisi dans Paramètres › Société → الشعار المختار في الإعدادات › الشركة
+Garder les proportions → الحفاظ على النسب
+Contenu du code → محتوى الرمز
+Variable ▾ → متغير ▾
+Le numéro du document permet de le retrouver vite (réimpression, retour). → رقم الوثيقة يسمح بإيجادها بسرعة (إعادة طباعة، إرجاع).
++ Colonne → + عمود
+Colonnes (dans l'ordre) → الأعمدة (بالترتيب)
+Retirer la colonne → حذف العمود
+Titre imprimé → العنوان المطبوع
+Largeur (mm) → العرض (مم)
+Colonne affichée seulement si… → العمود يظهر فقط إذا…
+Hauteur d'une ligne, de l'en-tête (mm), lignes max. par page (0 = autant que possible) → ارتفاع السطر، الرأسية (مم)، أقصى عدد أسطر في الصفحة (0 = أكبر عدد ممكن)
+Fond et couleur du texte de l'en-tête → خلفية ولون نص الرأسية
+En-tête en gras → رأسية بالخط الغامق
+Traits → الخطوط
+Fond d'une ligne sur deux → خلفية سطر من كل سطرين
+Plusieurs pages → عدة صفحات
+Haut du tableau sur les pages suivantes (mm, vide = même place) → أعلى الجدول في الصفحات التالية (مم، فارغ = نفس المكان)
+« À reporter » en bas de page et « Report » en haut de la suivante → « ينقل » أسفل الصفحة و« منقول » أعلى التالية
+Ligne sous une pièce consignée → سطر تحت قطعة بكفالة
++ Ligne → + سطر
+Lignes des totaux → أسطر المجاميع
+Affichée → ظاهر
+Libellé imprimé → البيان المطبوع
+En valeur → مُبرز
+Cachée si zéro → مخفي إذا كان صفرا
+Ligne affichée seulement si… → السطر يظهر فقط إذا…
+Après chaque montant → بعد كل مبلغ
+Ticket 80 mm → وصل 80 مم
+Ticket de caisse → وصل الصندوق
+Le papier thermique est étroit : pas de dessin libre, seulement ce qui s'affiche et les textes. → الورق الحراري ضيق: لا رسم حر، فقط ما يُعرض والنصوص.
+Lignes sous le nom du magasin → أسطر تحت اسم المحل
+NIF du magasin → رقم التعريف الجبائي للمحل
+Nom du vendeur → اسم البائع
+Nom du client (sauf client comptoir) → اسم الزبون (إلا زبون الشباك)
+Code de l'article devant la désignation → رمز القطعة قبل التعيين
+Titre du ticket → عنوان الوصل
+Titre du retour de consigne → عنوان وصل إرجاع الكفالة
+Bas du ticket → أسفل الوصل
+Actualiser l'aperçu → تحديث المعاينة
+Imprimantes et calibrage → الطابعات والمعايرة
+Imprimantes → الطابعات
+Après une vente au comptoir → بعد بيع في الشباك
+Imprimante A4 (factures, BL, devis, relevés) → طابعة A4 (الفواتير، وصولات التسليم، الفواتير التقديرية، كشوف الحساب)
+Imprimante tickets (80 mm) → طابعة الوصولات (80 مم)
+Vide : l'imprimante par défaut de Windows. « Imprimer directement » envoie le document sans aperçu. → فارغ: طابعة Windows الافتراضية. « طباعة مباشرة » ترسل الوثيقة بدون معاينة.
+Calibrage de l'imprimante A4 → معايرة طابعة A4
+Si l'imprimante imprime quelques millimètres à côté : imprimez la page de calibrage, mesurez le cadre (il doit être à 10 mm des bords) et entrez le décalage. → إذا كانت الطابعة تطبع بانزياح بعض المليمترات: اطبع صفحة المعايرة، قس الإطار (يجب أن يكون على بعد 10 مم من الحواف) وأدخل الانزياح.
+Horizontal (mm, + = vers la droite) → أفقي (مم، + = نحو اليمين)
+Vertical (mm, + = vers le bas) → عمودي (مم، + = نحو الأسفل)
+Imprimer la page de calibrage → طباعة صفحة المعايرة
+Le détail de ce module est dans le cahier des charges (dossier docs du projet). → تفاصيل هذه الوحدة في دفتر الشروط (ملف docs للمشروع).
+Mouvements de stock → حركات المخزون
+Chaque entrée et sortie de stock. Pour ajuster le stock d'un article (comptage, casse), ouvrez sa fiche, onglet « Stock ». → كل دخول وخروج للمخزون. لتعديل مخزون قطعة (جرد، كسر)، افتح بطاقتها، تبويب « المخزون ».
+Article, document ou motif → القطعة، الوثيقة أو السبب
+Poste et base de données → الجهاز وقاعدة البيانات
+Ce poste : → هذا الجهاز :
+· version → · النسخة
+Plusieurs PC (comptoir, magasin, bureau) peuvent travailler sur les mêmes données : PostgreSQL est installé sur un PC serveur, les autres s'y branchent. Le guide est dans docs/13-multi-postes.md ; le script Serveur\PreparerServeur.ps1 prépare le serveur. → عدة حواسيب (الشباك، المخزن، المكتب) يمكنها العمل على نفس البيانات: PostgreSQL مثبت على حاسوب خادم، والبقية تتصل به. الدليل في docs/13-multi-postes.md؛ والبرنامج Serveur\PreparerServeur.ps1 يحضّر الخادم.
+Régler la connexion… → ضبط الاتصال…
+Postes connectés au serveur → الأجهزة المتصلة بالخادم
+Ouvert depuis → مفتوح منذ
+Premier démarrage — TruckParts Manager → التشغيل الأول — TruckParts Manager
+Bienvenue dans TruckParts Manager → مرحبا بك في TruckParts Manager
+Créez le compte administrateur. C'est lui qui créera ensuite les comptes des vendeurs et du magasinier. → أنشئ حساب المدير. هو من سيُنشئ بعد ذلك حسابات البائعين وأمين المخزن.
+Nom du magasin → اسم المحل
+Votre nom complet → اسمك الكامل
+Nom d'utilisateur (pour se connecter) → اسم المستخدم (للدخول)
+Mot de passe (6 caractères minimum) → كلمة السر (6 أحرف على الأقل)
+Confirmer le mot de passe → تأكيد كلمة السر
+Créer le compte et commencer → إنشاء الحساب والبدء
+Ce PC rejoint le serveur du magasin (plusieurs postes)… → هذا الحاسوب ينضم إلى خادم المحل (عدة أجهزة)…
+Plan et rangement → المخطط والترتيب
+Mode des emplacements : → وضع المواقع :
+Plan du magasin → مخطط المحل
+Où est-il ? → أين هي؟
+Code, référence OE ou code-barres d'un article : ses travées sont marquées → رمز، مرجع OE أو باركود قطعة: تُعلَّم رفوفها
+vide → فارغ
+rangée → مرتّب
+trop lourde (poids max.) → ثقيل جدا (الوزن الأقصى)
+article cherché → القطعة المبحوث عنها
+· travée → · الرف
+Transferts → التحويلات
+Déplacer des pièces → نقل قطع
+Mode détaillé : la quantité passe d'un emplacement à l'autre, le stock total ne change pas. En mode simple, changez l'emplacement principal sur la fiche article. → الوضع المفصل: الكمية تنتقل من موقع إلى آخر، والمخزون الكلي لا يتغير. في الوضع البسيط، غيّر الموقع الرئيسي في بطاقة القطعة.
+Article (code, référence, code-barres) → القطعة (الرمز، المرجع، الباركود)
+De → من
+Vers → إلى
+Transférer → تحويل
+Où est rangé l'article → أين تُخزّن القطعة
+Principal → رئيسي
+Contrôles → المراقبات
+Depuis → منذ
+À faire → المطلوب
+Suggestions de rangement → اقتراحات الترتيب
+Classement ABC sur 12 mois (A : les 20 % d'articles qui se vendent le plus souvent). L'application suggère, le magasinier décide. → تصنيف ABC على 12 شهرا (A: 20 % من القطع الأكثر بيعا). البرنامج يقترح، وأمين المخزن يقرر.
+Classe → الصنف
+Rangé en → مخزّن في
+Conseil → نصيحة
+Réglages → الإعدادات
+Mode détaillé : suivre la quantité de chaque article par emplacement → الوضع المفصل: متابعة كمية كل قطعة في كل موقع
+Pour un magasin avec une réserve, du stock au sol ou un 2e dépôt. Une vente prend d'abord à l'emplacement principal ; une réception range là où la ligne l'indique ; un déplacement est un transfert. Le mode simple (tout le stock est à l'emplacement principal) suffit pour un petit magasin. → لمحل فيه مخزن احتياطي، مخزون على الأرض أو مستودع ثان. البيع يأخذ أولا من الموقع الرئيسي؛ الاستلام يخزّن حيث يشير السطر؛ النقل يُسجّل كتحويل. الوضع البسيط (كل المخزون في الموقع الرئيسي) يكفي لمحل صغير.
+Pas encore rangé : alerte après (jours en réception REC) → لم يُرتّب بعد: تنبيه بعد (أيام في الاستلام REC)
+À renvoyer : alerte après (jours en quarantaine QUA ou consigne CON) → للإرجاع: تنبيه بعد (أيام في الحجر QUA أو الكفالة CON)
+Pièce lourde à partir de (kg) : à ranger au niveau 1–2 ou au sol → قطعة ثقيلة ابتداء من (كغ): تُخزّن في المستوى 1–2 أو على الأرض
+Rapports → التقارير
+Excel → Excel
+Exporter en classeur Excel (.xlsx) → تصدير إلى ملف Excel (.xlsx)
+Imprimer / PDF → طباعة / PDF
+Sans vente depuis (mois) → بدون بيع منذ (أشهر)
+Article (code, référence, désignation) → القطعة (الرمز، المرجع، التعيين)
+Créer les commandes → إنشاء الطلبيات
+Réapprovisionnement → إعادة التموين
+Articles sous leur stock minimum (ce qui est déjà commandé est déduit). Quantité proposée : jusqu'au stock maximum. Une commande brouillon est créée par fournisseur. → القطع تحت مخزونها الأدنى (ما طُلب سابقا يُخصم). الكمية المقترحة: إلى غاية المخزون الأقصى. تُنشأ طلبية مسودة لكل مورد.
+Max. → الأقصى
+En commande → قيد الطلب
+À commander → للطلب
+Sa réf. → مرجعه
+Familles, marques, véhicules → العائلات، العلامات، المركبات
+Les listes utilisées dans les fiches articles. Un élément utilisé par des articles ne peut pas être supprimé. → القوائم المستعملة في بطاقات القطع. العنصر المستعمل من طرف قطع لا يمكن حذفه.
+Familles de pièces → عائلات القطع
+Dans la famille (pour une sous-famille) → في العائلة (لعائلة فرعية)
+Nouvelle → جديدة
+Marques de pièces → علامات القطع
+Marque (ZF, Knorr-Bremse, WABCO, Sachs…) → العلامة (ZF، Knorr-Bremse، WABCO، Sachs…)
+Marques et modèles de camions → علامات وطرازات الشاحنات
+Marque de camion → علامة الشاحنة
+Modèles → الطرازات
+Puissance → القوة
+Nom du modèle (Premium, FH, TGX…) → اسم الطراز (Premium، FH، TGX…)
+Moteur (DXi11, D13, D26…) → المحرك (DXi11، D13، D26…)
+Nouveau → جديد
+Règlements fournisseurs → تسديدات الموردين
+Payer une ou plusieurs réceptions (paiement partiel possible), suivre les chèques à échéance, encaisser le remboursement d'un retour. → دفع استلام أو عدة استلامات (الدفع الجزئي ممكن)، متابعة الصكوك المؤجلة، قبض تعويض إرجاع.
+Fournisseur (nom, téléphone, code…) → المورد (الاسم، الهاتف، الرمز…)
+Ce que le magasin lui doit (négatif : c'est lui qui nous doit) → → ما على المحل له (سالب: هو المدين لنا) ←
+Retours pas encore remboursés : → إرجاعات لم تُعوَّض بعد :
+Payer → دفع
+Réceptions et factures à payer (cochez celles que vous payez ; sinon, les plus anciennes d'abord) → الاستلامات والفواتير للدفع (اختر ما تدفعه؛ وإلا الأقدم أولا)
+Payé maintenant → المدفوع الآن
+Paiement → الدفع
+Chèque : numéro, banque, date d'échéance → صك: الرقم، البنك، تاريخ الاستحقاق
+En espèces, l'argent sort de votre caisse ouverte (il apparaît sur le rapport Z). → نقدا، المال يخرج من صندوقك المفتوح (يظهر في تقرير Z).
+Payer le fournisseur → الدفع للمورد
+Il nous rembourse un retour → يعوّضنا عن إرجاع
+Sens → الاتجاه
+Chèque → صك
+Échéance → الاستحقاق
+Documents → الوثائق
+Chèques à échéance (tous fournisseurs) → الصكوك المؤجلة (كل الموردين)
+Banque → البنك
+Règlements clients → تسديدات الزبائن
+Encaisser une ou plusieurs ventes à crédit (paiement partiel possible) et imprimer le relevé de compte. → قبض بيع أو عدة بيوع بالدين (الدفع الجزئي ممكن) وطباعة كشف الحساب.
+Client (nom, téléphone, code…) → الزبون (الاسم، الهاتف، الرمز…)
+Plafond : → السقف :
+DA · solde actuel → → دج · الرصيد الحالي ←
+Tout cocher → تحديد الكل
+Documents non payés (cochez ceux que le client paie ; sinon, les plus anciens d'abord) → الوثائق غير المدفوعة (اختر ما يدفعه الزبون؛ وإلا الأقدم أولا)
+Chèque : numéro, banque, date d'encaissement → صك: الرقم، البنك، تاريخ القبض
+Relevé de compte → كشف الحساب
+Imprimer le relevé → طباعة الكشف
+Solde d'ouverture : → رصيد الافتتاح :
+Solde de clôture : → رصيد الإقفال :
+0–30 j : → 0–30 يوما :
+31–60 j : → 31–60 يوما :
+61–90 j : → 61–90 يوما :
++ de 90 j : → أكثر من 90 يوما :
+Débit → مدين
+Crédit → دائن
+Derniers règlements (7 jours) → آخر التسديدات (7 أيام)
+Relances → التذكيرات
+Clients en retard → زبائن متأخرون
+Échu → مستحق
+Retard (j) → التأخر (أيام)
+Dernière relance → آخر تذكير
+Le → بتاريخ
+Proposé → المقترح
+Échu : → المستحق :
+DA · plus vieux retard : → دج · أقدم تأخر :
+jours → يوما
+Déjà relancé récemment : le niveau suivant sera proposé plus tard. → ذُكّر مؤخرا: المستوى التالي سيُقترح لاحقا.
+Lettre → الرسالة
+Imprimer la lettre → طباعة الرسالة
+Retard → التأخر
+Réimprimer la lettre → إعادة طباعة الرسالة
+Textes des lettres → نصوص الرسائل
+Variables possibles dans les textes : {relance.montant}, {relance.date_limite}, {relance.delai}, {client.nom}. L'allure de la lettre (en-tête, tableau, signature) se change dans Modèles de documents › Lettre de relance. → المتغيرات الممكنة في النصوص: {relance.montant}، {relance.date_limite}، {relance.delai}، {client.nom}. شكل الرسالة (الرأسية، الجدول، الإمضاء) يُغيّر في نماذج الوثائق › رسالة تذكير.
+Délai pour payer (jours) → أجل الدفع (أيام)
+Jours entre deux relances → الأيام بين تذكيرين
+Échu après (jours, sans échéance) → مستحق بعد (أيام، بدون تاريخ استحقاق)
+1 — Rappel amical : objet et texte → 1 — تذكير ودي: الموضوع والنص
+2 — Relance ferme : objet et texte → 2 — تذكير صارم: الموضوع والنص
+3 — Mise en demeure : objet et texte → 3 — إعذار: الموضوع والنص
+Rôles et droits → الأدوار والصلاحيات
+Choisissez un rôle puis cochez ce qu'il a le droit de faire. Les changements s'appliquent à la prochaine connexion. → اختر دورا ثم حدد ما يحق له فعله. التغييرات تُطبّق عند الدخول التالي.
+L'administrateur a toujours tous les droits. → المدير له دائما كل الصلاحيات.
+Sauvegarde → النسخ الاحتياطي
+Une copie complète de la base est faite automatiquement chaque jour. Gardez-en aussi une copie hors du PC. → تُؤخذ نسخة كاملة من قاعدة البيانات تلقائيا كل يوم. احتفظ أيضا بنسخة خارج الحاسوب.
+Dossier des sauvegardes → ملف النسخ الاحتياطية
+Ouvrir → فتح
+Choisir… → اختيار…
+Conseil : choisissez un dossier sur un autre disque ou une clé USB, pour ne rien perdre si le PC tombe en panne. → نصيحة: اختر ملفا على قرص آخر أو مفتاح USB، حتى لا تضيع أي بيانات إذا تعطل الحاسوب.
+Nombre de sauvegardes à garder → عدد النسخ المحتفظ بها
+Sauvegarde automatique une fois par jour → نسخة احتياطية تلقائية مرة في اليوم
+Enregistrer les réglages → حفظ الإعدادات
+Copie hors du magasin (chiffrée) → نسخة خارج المحل (مشفرة)
+Chaque sauvegarde est aussi copiée, chiffrée, dans un dossier Google Drive ou OneDrive (leur application l'envoie sur internet), sur une clé USB ou un partage réseau. Si le PC est volé ou brûle, les données sont ailleurs. → كل نسخة احتياطية تُنسخ أيضا، مشفرة، في ملف Google Drive أو OneDrive (تطبيقهما يرسلها عبر الإنترنت)، على مفتاح USB أو مجلد شبكة. إذا سُرق الحاسوب أو احترق، تبقى البيانات في مكان آخر.
+Activer la copie hors du magasin → تفعيل النسخة خارج المحل
+Dossier de la copie → ملف النسخة
+ou un dossier trouvé sur ce PC (Google Drive, OneDrive, clé USB) : → أو ملف موجود على هذا الحاسوب (Google Drive، OneDrive، مفتاح USB) :
+Dossiers trouvés sur ce PC : Google Drive, OneDrive, clés USB → الملفات الموجودة على هذا الحاسوب: Google Drive، OneDrive، مفاتيح USB
+Phrase secrète (10 caractères min.) → العبارة السرية (10 أحرف على الأقل)
+La retaper → أعد كتابتها
+Copies à garder → النسخ المحتفظ بها
+Notez la phrase sur papier, rangée hors du magasin : sans elle, une copie ne se relit pas, même pour nous. → اكتب العبارة على ورقة واحفظها خارج المحل: بدونها لا يمكن قراءة أي نسخة، حتى من طرفنا.
+Une phrase est déjà enregistrée sur ce PC : laissez les deux champs vides pour la garder. → عبارة مسجلة مسبقا على هذا الحاسوب: اترك الخانتين فارغتين للاحتفاظ بها.
+Copier maintenant → النسخ الآن
+Restaurer depuis une copie → الاسترجاع من نسخة
+Choisir la copie et restaurer… → اختيار النسخة والاسترجاع…
+La phrase secrète des copies → العبارة السرية للنسخ
+Sauvegarder maintenant → النسخ الاحتياطي الآن
+Restaurer la sauvegarde choisie… → استرجاع النسخة المختارة…
+Taille → الحجم
+Informations du magasin → معلومات المحل
+Ces informations sont imprimées sur vos factures, bons de livraison et tickets. → هذه المعلومات تُطبع على فواتيرك ووصولات التسليم ووصولات الصندوق.
+À compléter pour des factures conformes : → يجب إكمالها لفواتير مطابقة :
+Raison sociale / nom du magasin → الاسم التجاري / اسم المحل
+Forme juridique (SARL, EURL, personne physique…) → الشكل القانوني (SARL، EURL، شخص طبيعي…)
+Capital social → رأس المال الاجتماعي
+En arabe (factures bilingues) → بالعربية (الفواتير ثنائية اللغة)
+الاسم التجاري — nom du magasin en arabe → الاسم التجاري — اسم المحل بالعربية
+النشاط — activité en arabe → النشاط — النشاط بالعربية
+العنوان — adresse en arabe → العنوان — العنوان بالعربية
+Coordonnées → معلومات الاتصال
+Identifiants (imprimés sur les factures) → المعرّفات (تُطبع على الفواتير)
+RC — registre du commerce → RC — السجل التجاري
+NIF — numéro d'identification fiscale → NIF — رقم التعريف الجبائي
+NIS — numéro d'identification statistique → NIS — رقم التعريف الإحصائي
+AI — article d'imposition → AI — رقم المادة الجبائية
+RIB / CCP → RIB / CCP
+Aucun logo → لا يوجد شعار
+La forme, la taille et la place du logo sur la facture se règleront dans l'éditeur de factures (étape 4). → شكل الشعار وحجمه ومكانه على الفاتورة تُضبط في محرر الفواتير.
+Voir les sauvegardes → عرض النسخ الاحتياطية
+Compléter → إكمال
+Informations obligatoires sur les factures encore vides : → معلومات إلزامية على الفواتير ما زالت فارغة :
+Le magasin aujourd'hui → المحل اليوم
+Aujourd'hui → اليوم
+vente(s) · encaissé : → بيع · المقبوض :
+Ce mois-ci → هذا الشهر
+vente(s) → بيع
+Marge : → الهامش :
+DA ( → دج (
+en rupture → نفد
+sous le minimum → تحت الأدنى
+Valeur : → القيمة :
+Réapprovisionner → إعادة التموين
+Clients et fournisseurs → الزبائن والموردون
+On nous doit : → لنا عليهم :
+On doit : → علينا :
+client(s) au-delà de leur plafond → زبائن تجاوزوا سقفهم
+Chèques des 7 prochains jours → صكوك الأيام السبعة القادمة
+À encaisser : → للقبض :
+chèque(s) de clients → صكوك الزبائن
+À payer : → للدفع :
+Chiffre d'affaires des 14 derniers jours → رقم الأعمال لآخر 14 يوما
+Sauvegardes → النسخ الاحتياطية
+Dernière sauvegarde → آخر نسخة احتياطية
+sauvegarde(s) disponible(s). Une sauvegarde est faite automatiquement chaque jour. → نسخة احتياطية متوفرة. تُؤخذ نسخة تلقائيا كل يوم.
+Raccourcis clavier → اختصارات لوحة المفاتيح
+Vente en comptoir → البيع في الشباك
+Ctrl+K → Ctrl+K
+Recherche → البحث
+Ctrl+W → Ctrl+W
+Fermer l'onglet → غلق التبويب
+Avancement de l'application → تقدم البرنامج
+Transferts entre dépôts → التحويل بين المستودعات
+Le stock part d'un dépôt vers un autre ; le stock total ne change pas. Le bon est signé au départ et à l'arrivée. → المخزون يخرج من مستودع إلى آخر؛ والمخزون الكلي لا يتغير. يُمضى الوصل عند الإرسال وعند الوصول.
+Les transferts entre dépôts demandent le mode détaillé des emplacements (Plan et rangement › Réglages) : le stock de chaque dépôt est alors connu. → التحويل بين المستودعات يتطلب الوضع المفصل للمواقع (المخطط والترتيب › الإعدادات): حينها يُعرف مخزون كل مستودع.
+Il n'y a qu'un dépôt : créez le deuxième (magasin, entrepôt) dans l'onglet « Dépôts ». → يوجد مستودع واحد فقط: أنشئ الثاني (محل، مخزن) في تبويب « المستودعات ».
+Nouveau transfert → تحويل جديد
+Pièces rangées dans le dépôt de départ → القطع المخزنة في مستودع الانطلاق
+Code ou désignation (vide : tout) → الرمز أو التعيين (فارغ: الكل)
+Ajouter au transfert → إضافة إلى التحويل
+Transport (chauffeur, camion) → النقل (السائق، الشاحنة)
+Valider et imprimer le bon → تأكيد وطباعة الوصل
+Ranger en (facultatif) → التخزين في (اختياري)
+Bons de transfert → وصولات التحويل
+Réimprimer le bon → إعادة طباعة الوصل
+Pièces → القطع
+Dépôts → المستودعات
+Nouveau dépôt → مستودع جديد
+Il reçoit une zone de rayonnage et une réception « CODE-REC ». Ses emplacements se créent ensuite dans Emplacements / Plan (les codes doivent être différents de ceux du magasin, ex. R-01-1). → يحصل على منطقة رفوف ومنطقة استلام « CODE-REC ». مواقعه تُنشأ بعد ذلك في المواقع / المخطط (يجب أن تختلف الرموز عن رموز المحل، مثلا R-01-1).
+Créer le dépôt → إنشاء المستودع
+Nouvel utilisateur → مستخدم جديد
+Utilisateurs → المستخدمون
+Chaque employé a son propre compte. Un compte n'est jamais supprimé : on le désactive. → لكل موظف حسابه الخاص. الحساب لا يُحذف أبدا: يُلغى تفعيله.
+Nom complet → الاسم الكامل
+Rôle → الدور
+Dernière connexion → آخر دخول
+Compte actif → حساب نشط
+L'utilisateur choisira son propre mot de passe à sa première connexion. → المستخدم يختار كلمة سره عند أول دخول.
+Réinitialiser le mot de passe → إعادة تعيين كلمة السر
+Fond de caisse : → الرصيد الأولي للصندوق :
+Votre caisse est fermée : ouvrez-la pour encaisser des espèces (les ventes à crédit, par chèque ou carte restent possibles). → صندوقك مغلق: افتحه لقبض النقود (البيع بالدين أو بالصك أو بالبطاقة يبقى ممكنا).
+Pièces compatibles seulement → القطع المتوافقة فقط
+Camion du client (facultatif) → شاحنة الزبون (اختياري)
+Changer de client (F4) → تغيير الزبون (F4)
+Nom, téléphone, immatriculation, code → الاسم، الهاتف، رقم التسجيل، الرمز
+Client comptoir → زبون الشباك
+BL chiffré (avec prix) → وصل تسليم بالأسعار
+Nouvelle vente → بيع جديد
+Code, référence OE, code-barres ou désignation, puis Entrée. « 3*F1 » ajoute 3 pièces. → الرمز، مرجع OE، الباركود أو التعيين، ثم Entrée. « 3*F1 » تضيف 3 قطع.
+ancienne rendue → القديمة مُرجعة
+Cochez si le client rend son ancienne pièce : pas de consigne à payer. → حدد إذا أرجع الزبون قطعته القديمة: لا كفالة للدفع.
+Retirer la ligne (Suppr) → حذف السطر (Suppr)
+Note imprimée sur le document → ملاحظة مطبوعة على الوثيقة
+Reprendre → استئناف
+DA — par → دج — من طرف
+Remise → التخفيض
+Net à payer → الصافي للدفع
+En attente (F8) → في الانتظار (F8)
+Plusieurs articles correspondent : ↑ ↓ pour choisir, Entrée pour ajouter, Échap pour fermer. → عدة قطع مطابقة: ↑ ↓ للاختيار، Entrée للإضافة، Échap للغلق.
+Encaissement — → القبض —
+Tout en espèces → الكل نقدا
+Tout par chèque → الكل بصك
+Tout par carte → الكل بالبطاقة
+Tout à crédit → الكل بالدين
+Espèces → نقدا
+Espèces données → النقد المقدَّم
+Rendu : → الباقي للزبون :
+N° du chèque → رقم الصك
+Date d'encaissement (chèque à échéance) → تاريخ القبض (صك مؤجل)
+Virement → تحويل بنكي
+Carte → بطاقة
+Reste à crédit → الباقي بالدين
+Annuler (Échap) → إلغاء (Échap)
+Valider (Entrée) → تأكيد (Entrée)
+Ventes → المبيعات
+Articles & Stock → القطع والمخزون
+Tiers → الزبائن والموردون
+Trésorerie → الخزينة
+Paramètres → الإعدادات
+Tableau de bord → لوحة القيادة
+Vue d'ensemble du magasin. → نظرة عامة على المحل.
+Vente rapide au comptoir : recherche par toutes les références, ticket, BL ou facture, encaissement. → بيع سريع في الشباك: بحث بكل المراجع، وصل صندوق أو وصل تسليم أو فاتورة، وقبض.
+Tickets → وصولات الصندوق
+Tickets de caisse : réimpression, facture sur ticket, retour. → وصولات الصندوق: إعادة الطباعة، فاتورة على وصل، إرجاع.
+Devis → الفواتير التقديرية
+Offres de prix avec date de validité, transformables en BL ou facture. → عروض أسعار بتاريخ صلاحية، تتحول إلى وصل تسليم أو فاتورة.
+Factures proforma → الفواتير الشكلية
+Factures proforma sans valeur comptable, numérotation PF. → فواتير شكلية بدون قيمة محاسبية، ترقيم PF.
+Commandes clients → طلبيات الزبائن
+Bons de commande clients : commande ferme, acompte, livraison et facture. → وصولات طلبيات الزبائن: طلبية مؤكدة، تسبيق، تسليم وفاتورة.
+Bons de livraison → وصولات التسليم
+BL chiffrés ou non chiffrés, signés par le client ; facture récapitulative. → وصولات تسليم بالأسعار أو بدونها، يمضيها الزبون؛ فاتورة إجمالية.
+Factures → الفواتير
+Factures A4 (et récapitulatives), au modèle dessiné par le gérant. → فواتير A4 (والإجمالية)، بالنموذج الذي صممه المسيّر.
+Factures d'acompte → فواتير التسبيق
+Avances payées sur les commandes, déduites de la facture finale. → مبالغ مدفوعة مسبقا على الطلبيات، تُخصم من الفاتورة النهائية.
+Avoirs / Retours → فواتير الإرجاع / المرتجعات
+Retours clients et factures d'avoir. → مرتجعات الزبائن وفواتير الإرجاع.
+Pièces en échange standard : consigne encaissée et remboursée au retour de l'ancienne pièce. → قطع التبديل القياسي: كفالة مقبوضة وتُرجع عند إعادة القطعة القديمة.
+Garanties → الضمانات
+Certificats de garantie des pièces vendues : numéro de série, durée, conditions. → شهادات ضمان القطع المباعة: الرقم التسلسلي، المدة، الشروط.
+Commandes fournisseurs → طلبيات الموردين
+Bons de commande avec les références du fournisseur. → سندات طلب بمراجع المورد.
+Réceptions → الاستلامات
+Réception des livraisons, frais d'approche, mise à jour du stock et du PMP. → استلام البضاعة، مصاريف الشحن، تحديث المخزون ومتوسط التكلفة.
+Factures fournisseurs → فواتير الموردين
+Factures reçues et rapprochement avec les réceptions. → الفواتير المستلمة ومطابقتها مع الاستلامات.
+Retours fournisseurs → المرتجعات للموردين
+Pièces défectueuses et consignes renvoyées au fournisseur. → قطع معيبة وكفالات مُعادة للمورد.
+Catalogue des pièces : références OE (Renault, MAN, Volvo…), équivalences, véhicules compatibles, prix et stock. → كتالوج القطع: مراجع OE (Renault، MAN، Volvo…)، المعادلات، المركبات المتوافقة، الأسعار والمخزون.
+Familles de pièces, marques fabricants, marques et modèles de camions. → عائلات القطع، علامات الصانعين، علامات وطرازات الشاحنات.
+Historique de chaque entrée et sortie de stock. → سجل كل دخول وخروج للمخزون.
+Emplacements / Plan → المواقع / المخطط
+Rayons, allées, travées, niveaux, casiers ; création en série et étiquettes de rayon. → الرفوف، الممرات، المستويات، الخانات؛ إنشاء متسلسل وملصقات الرفوف.
+Plan du magasin, transferts entre emplacements, contrôles, suggestions de rangement, mode détaillé. → مخطط المحل، التحويل بين المواقع، المراقبات، اقتراحات الترتيب، الوضع المفصل.
+Bons de transfert d'un dépôt à l'autre (deuxième magasin, entrepôt) et création des dépôts. → وصولات التحويل من مستودع لآخر (محل ثان، مخزن) وإنشاء المستودعات.
+Étiquettes articles et emplacements avec code-barres. → ملصقات القطع والمواقع بالباركود.
+Reprise de la liste d'articles existante depuis un fichier Excel, avec les emplacements. → نقل قائمة القطع الموجودة من ملف Excel، مع المواقع.
+Articles sous le stock minimum et commandes proposées. → القطع تحت المخزون الأدنى والطلبيات المقترحة.
+Listes de prix des fournisseurs (Excel) : prix à jour, pièces manquantes, fournisseur le moins cher. → قوائم أسعار الموردين (Excel): أسعار محدّثة، قطع ناقصة، أرخص مورد.
+Bons de sortie → وصولات الخروج
+Sorties de stock sans vente : casse, perte, usage interne, échantillon. → خروج من المخزون بدون بيع: كسر، ضياع، استعمال داخلي، عينة.
+Comptage par allée avec scanner et ajustements. → الجرد ممرا بممر بالماسح والتعديلات.
+Fiches clients, parc de camions, conditions de vente, plafond de crédit, soldes. → بطاقات الزبائن، حظيرة الشاحنات، شروط البيع، سقف الدين، الأرصدة.
+Fiches fournisseurs, articles fournis, soldes. → بطاقات الموردين، القطع المورّدة، الأرصدة.
+Import Excel clients / fournisseurs → استيراد الزبائن / الموردين من Excel
+Reprise des clients et fournisseurs existants depuis Excel, avec leurs soldes initiaux. → نقل الزبائن والموردين الموجودين من Excel، مع أرصدتهم الأولية.
+Ouverture, clôture et rapport Z de la caisse. → فتح الصندوق وإغلاقه وتقرير Z.
+Règlements → التسديدات
+Paiements des clients (partiels, plusieurs documents, chèques) et relevés de compte. → تسديدات الزبائن (جزئية، عدة وثائق، صكوك) وكشوف الحساب.
+Clients en retard de paiement et lettres de relance (rappel, relance ferme, mise en demeure). → الزبائن المتأخرون في الدفع ورسائل التذكير (تذكير ودي، تذكير صارم، إعذار).
+Paiements aux fournisseurs (espèces, chèques à échéance, virements) et ce qui leur est dû. → الدفع للموردين (نقدا، صكوك مؤجلة، تحويلات) وما هو مستحق لهم.
+Loyer, électricité, transport, salaires… → الكراء، الكهرباء، النقل، الأجور…
+Ventes, marges, stock dormant, créances, valeur du stock. → المبيعات، الهوامش، المخزون الراكد، الديون، قيمة المخزون.
+Démarrage du magasin : liste des étapes, contrôle des données reprises, chiffres d'ouverture. → بدء تشغيل المحل: قائمة المراحل، مراقبة البيانات المنقولة، أرقام البداية.
+Société → الشركة
+Identité du magasin imprimée sur les factures. → هوية المحل المطبوعة على الفواتير.
+Pays, devise et régime fiscal (Algérie, sans TVA). → البلد، العملة والنظام الجبائي (الجزائر، بدون رسم على القيمة المضافة).
+Comptes des employés. → حسابات الموظفين.
+Ce que chaque rôle a le droit de faire. → ما يحق لكل دور فعله.
+Allure des factures, BL, devis et tickets : modèle, couleur, police, titres, colonnes, textes (docs/11). → شكل الفواتير ووصولات التسليم والفواتير التقديرية والوصولات: النموذج، اللون، الخط، العناوين، الأعمدة، النصوص.
+Qui a fait quoi, quand, sur quel poste. → من فعل ماذا، متى، وعلى أي جهاز.
+Sauvegardes automatiques et restauration. → النسخ الاحتياطية التلقائية والاسترجاع.
+Base locale ou serveur du magasin (plusieurs postes), postes connectés. → قاعدة محلية أو خادم المحل (عدة أجهزة)، الأجهزة المتصلة.
+Enregistrer en PDF → حفظ بصيغة PDF
+Imprime sur « → الطباعة على «
+Modèle : → النموذج :
+Supprimer ce brouillon ? → حذف هذه المسودة؟
+Cochez les réceptions à facturer (validées, pas encore facturées). → حدد الاستلامات المراد فوترتها (مؤكدة، غير مفوترة بعد).
+Les réceptions cochées doivent être du même fournisseur. → الاستلامات المحددة يجب أن تكون من نفس المورد.
+Aucune étiquette à imprimer. → لا يوجد ملصق للطباعة.
+Écrivez la désignation de l'ancienne pièce renvoyée. → اكتب تعيين القطعة القديمة المُعادة.
+Cochez les réceptions que cette facture reprend. → حدد الاستلامات التي تشملها هذه الفاتورة.
+Choisissez d'abord le fournisseur. → اختر المورد أولا.
+Cet article n'existe plus. → هذه القطعة لم تعد موجودة.
+Choisissez d'abord le modèle de camion. → اختر طراز الشاحنة أولا.
+Photo chargée. Cliquez sur « Enregistrer » pour la garder. → تم تحميل الصورة. انقر على « حفظ » للاحتفاظ بها.
+Réglage enregistré. Redémarrer l'application maintenant pour l'appliquer ? → تم حفظ الإعداد. إعادة تشغيل البرنامج الآن لتطبيقه؟
+Choisissez d'abord le fournisseur du catalogue. → اختر مورد الكتالوج أولا.
+Fichier lu. Cochez les nouvelles pièces à créer dans notre catalogue (aucune par défaut), puis « Enregistrer le catalogue ». → تمت قراءة الملف. حدد القطع الجديدة المراد إنشاؤها في كتالوجنا (لا شيء افتراضيا)، ثم « حفظ الكتالوج ».
+Catalogue enregistré. Regardez l'onglet « Marges à surveiller » : des prix d'achat ont pu monter. → تم حفظ الكتالوج. راجع تبويب « هوامش تحت المراقبة »: قد ترتفع بعض أسعار الشراء.
+Indiquez la quantité comptée. → أدخل الكمية المعدودة.
+Le modèle a déjà un tableau des lignes (un seul est rempli). Sélectionnez-le dans les calques. → النموذج فيه جدول أسطر مسبقا (يُملأ واحد فقط). اختره من الطبقات.
+Sélectionnez au moins trois éléments (Ctrl + clic) pour les répartir. → اختر ثلاثة عناصر على الأقل (Ctrl + نقر) لتوزيعها.
+Abandonner les changements depuis le dernier enregistrement ? → التخلي عن التغييرات منذ آخر حفظ؟
+Le modèle ouvert a des changements non enregistrés. Les abandonner ? → النموذج المفتوح فيه تغييرات غير محفوظة. التخلي عنها؟
+La copie part du modèle enregistré : vos changements non enregistrés n'y seront pas. Continuer ? → النسخة تنطلق من النموذج المحفوظ: تغييراتك غير المحفوظة لن تكون فيها. متابعة؟
+Attention : l'export prend le modèle enregistré, sans les changements en cours. → انتبه: التصدير يأخذ النموذج المحفوظ، بدون التغييرات الجارية.
+Logo chargé. Cliquez sur « Enregistrer » pour le garder. → تم تحميل الشعار. انقر على « حفظ » للاحتفاظ به.
+Le taux de TVA doit être compris entre 0 et 100. → نسبة الرسم يجب أن تكون بين 0 و100.
+Choisir le logo du magasin → اختيار شعار المحل
+Choisissez l'article, l'emplacement de départ et celui d'arrivée. → اختر القطعة، موقع الانطلاق وموقع الوصول.
+Passer en mode détaillé ? Le stock de chaque article sera posé à son emplacement principal (ou en réception REC s'il n'en a pas). Ensuite, chaque déplacement se fait par un transfert. → الانتقال إلى الوضع المفصل؟ مخزون كل قطعة يوضع في موقعها الرئيسي (أو في الاستلام REC إن لم يكن لها موقع). بعد ذلك، كل نقل يتم بتحويل.
+Choisissez d'abord la marque du camion dans la liste de gauche. → اختر علامة الشاحنة أولا من القائمة على اليسار.
+Choisissez la zone. → اختر المنطقة.
+La liste ne contient aucun emplacement actif à imprimer. → القائمة لا تحتوي أي موقع نشط للطباعة.
+Ajoutez d'abord des articles à la liste. → أضف قطعا إلى القائمة أولا.
+Indiquez le premier code (ex. A-01-1-01) et le dernier (ex. A-10-4-10). → أدخل الرمز الأول (مثلا A-01-1-01) والأخير (مثلا A-10-4-10).
+Fichier lu. Vérifiez l'aperçu, puis cliquez sur « Importer ». → تمت قراءة الملف. راجع المعاينة ثم انقر على « استيراد ».
+Import terminé. → انتهى الاستيراد.
+Les deux phrases secrètes sont différentes. → العبارتان السريتان مختلفتان.
+Activez d'abord la copie hors du magasin et enregistrez. → فعّل أولا النسخة خارج المحل واحفظ.
+Tapez la phrase secrète des copies avant de choisir le fichier. → اكتب العبارة السرية للنسخ قبل اختيار الملف.
+Le nombre de sauvegardes à conserver doit être entre 1 et 365. → عدد النسخ المحتفظ بها يجب أن يكون بين 1 و365.
+Choisissez d'abord une sauvegarde dans la liste. → اختر أولا نسخة احتياطية من القائمة.
+Redémarrer l'application maintenant pour appliquer la restauration ? → إعادة تشغيل البرنامج الآن لتطبيق الاسترجاع؟
+Dossier de la copie : Google Drive, OneDrive, clé USB ou partage réseau → ملف النسخة: Google Drive، OneDrive، مفتاح USB أو مجلد شبكة
+Dossier des sauvegardes (idéalement un autre disque ou une clé USB) → ملف النسخ الاحتياطية (يُفضل قرص آخر أو مفتاح USB)
+Ce client n'existe plus. → هذا الزبون لم يعد موجودا.
+Choisissez le modèle ou saisissez l'immatriculation du camion. → اختر الطراز أو أدخل رقم تسجيل الشاحنة.
+Ce fournisseur n'existe plus. → هذا المورد لم يعد موجودا.
+Fichier lu. Vérifiez l'aperçu (surtout les soldes), puis cliquez sur « Importer ». → تمت قراءة الملف. راجع المعاينة (خاصة الأرصدة)، ثم انقر على « استيراد ».
+Choisissez un rôle. → اختر دورا.
+Saisissez d'abord un mot de passe provisoire dans la case « Mot de passe ». → أدخل أولا كلمة سر مؤقتة في خانة « كلمة السر ».
+Prix recalculés pour ce client. → أُعيد حساب الأسعار لهذا الزبون.
+Ajoutez au moins un article. → أضف قطعة واحدة على الأقل.
+Les paiements dépassent le net à payer. La monnaie se calcule avec « Espèces données ». → المدفوعات تتجاوز الصافي للدفع. الصرف يُحسب بـ « النقد المقدَّم ».
+Un prix est en dessous du prix de revient (ligne en rouge). Un gérant doit valider cette vente. → سعر تحت سعر التكلفة (السطر بالأحمر). يجب أن يؤكد المسيّر هذا البيع.
+Vente mise en attente. Reprenez-la dans la liste « En attente ». → البيع في الانتظار. استأنفه من قائمة « في الانتظار ».
+Abandonner la vente en cours pour reprendre celle-ci ? → التخلي عن البيع الجاري لاستئناف هذا؟
+Cette vente n'est plus en attente (reprise par un collègue ?). → هذا البيع لم يعد في الانتظار (استأنفه زميل؟).
+Abandonner la vente en cours ? → التخلي عن البيع الجاري؟
+Choisissez d'abord la ligne de la pièce garantie (dans la liste des lignes). → اختر أولا سطر القطعة المضمونة (في قائمة الأسطر).
+Cochez les documents à facturer (du même client). → حدد الوثائق المراد فوترتها (من نفس الزبون).
+Tout a déjà été retourné sur ce document. → كل شيء أُرجع مسبقا في هذه الوثيقة.
+Choisissez d'abord le client. → اختر الزبون أولا.
+Retour de consigne enregistré. L'ancienne pièce va en zone Consignes (CON). → تم تسجيل إرجاع الكفالة. القطعة القديمة تذهب إلى منطقة الكفالات (CON).
+Imprimer le bon de retour de consigne ? → طباعة وصل إرجاع الكفالة؟
+Votre mot de passe a été changé. → تم تغيير كلمة سرك.
+Aucune → لا شيء
+Code couleur, ex. #185FA5 → رمز اللون، مثلا #185FA5
+# Textes construits par le code (rôles, accueil, vente)
+Bonjour → مرحبا
+Magasin non renseigné → المحل غير مسجل
+Administrateur → المدير
+Gérant → المسيّر
+Vendeur comptoir → بائع الشباك
+Magasinier → أمين المخزن
+Encaisser (F9) → قبض (F9)
+Vente au comptant → بيع نقدا
+Dernière sauvegarde : → آخر نسخة احتياطية :
+Ventes en attente → مبيعات في الانتظار
+aucune pour l'instant → لا شيء حاليا
+Ticket → وصل صندوق
+Facture proforma → فاتورة شكلية
+Bon de livraison → وصل تسليم
+Bon de commande client → وصل طلبية
+Proforma → فاتورة شكلية
+aucune → لا شيء

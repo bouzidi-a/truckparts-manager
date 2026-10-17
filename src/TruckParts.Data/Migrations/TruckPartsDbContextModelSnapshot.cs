@@ -2227,6 +2227,13 @@ namespace TruckParts.Data.Migrations
                     b.Property<bool>("DoitChangerMotDePasse")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Langue")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(5)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("fr");
+
                     b.Property<string>("MotDePasseHash")
                         .IsRequired()
                         .HasMaxLength(200)

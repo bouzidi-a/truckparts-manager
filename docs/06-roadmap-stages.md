@@ -108,7 +108,10 @@ under 30 minutes, prints it on A4, and it matches.
 - ✅ Option « online backup » — done 2026-10-17 (v0.12.0): encrypted copy of every backup to Google Drive / OneDrive /
   USB / network share, see [16-copie-hors-magasin.md](16-copie-hors-magasin.md). **Owner check**: activate it, write the
   passphrase on paper, restore one copy on another PC.
-- Optional: Arabic interface, SMS/WhatsApp payment reminders, TecDoc (with a licence),
+- ✅ Option « Arabic » — done 2026-10-17 (v0.13.0): bilingual documents and Arabic interface per user, see
+  [17-arabe.md](17-arabe.md). **Owner check**: print a bilingual invoice and read the Arabic amount in words; work one
+  hour in Arabic and note the words to change (`traductions_ar.txt`).
+- Optional: SMS/WhatsApp payment reminders, TecDoc (with a licence),
   workshop (atelier) module, mobile app for stock lookup.
 
 ---

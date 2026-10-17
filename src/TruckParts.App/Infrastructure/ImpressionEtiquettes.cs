@@ -174,7 +174,7 @@ public static class ImpressionEtiquettes
             Height = 760,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive),
-            Content = new DocumentViewer { Document = document },
+            Content = new DocumentViewer { Document = document, FlowDirection = FlowDirection.LeftToRight },
         };
         fenetre.Show();
     }

@@ -35,10 +35,14 @@ public static class Dialogues
         return dialogue.ShowDialog(Proprietaire) == true ? dialogue.FileName : null;
     }
 
-    private static MessageBoxResult Afficher(string message, MessageBoxButton boutons, MessageBoxImage image) =>
-        Proprietaire is { } fenetre
-            ? MessageBox.Show(fenetre, message, TitreApplication, boutons, image)
-            : MessageBox.Show(message, TitreApplication, boutons, image);
+    private static MessageBoxResult Afficher(string message, MessageBoxButton boutons, MessageBoxImage image)
+    {
+        message = Traduction.T(message);
+        var options = Traduction.EstArabe ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
+        return Proprietaire is { } fenetre
+            ? MessageBox.Show(fenetre, message, TitreApplication, boutons, image, MessageBoxResult.None, options)
+            : MessageBox.Show(message, TitreApplication, boutons, image, MessageBoxResult.None, options);
+    }
 }
 
 /// <summary>Écrit les erreurs inattendues dans Journaux\erreurs_AAAA-MM.log pour pouvoir les analyser.</summary>

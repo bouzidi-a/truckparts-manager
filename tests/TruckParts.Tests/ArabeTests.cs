@@ -59,3 +59,54 @@ public class FactureBilingueTests
         Assert.Contains(page.Formes.OfType<TruckParts.Services.Impression.FormeTexte>(), f => f.Style.DroiteAGauche);
     }
 }
+
+public class InterfaceArabeTests
+{
+    [Fact]
+    public void Le_dictionnaire_arabe_est_charge()
+    {
+        Assert.True(Traductions.DictionnaireArabe.Count > 1000);
+        Assert.Equal("حفظ", Traductions.EnArabe("Enregistrer"));
+        Assert.Equal("حفظ", Traductions.EnArabe("  Enregistrer "));
+        Assert.Null(Traductions.EnArabe("Texte inconnu de l'interface"));
+        Assert.Equal("الرقم التسلسلي (اختياري) · الأشهر (فارغ: مدة بطاقة القطعة)", Traductions.EnArabe("N° de série (facultatif) · mois (vide : durée de la fiche article)"));
+    }
+
+    /// <summary>Chaque texte écrit dans une vue a sa traduction : un nouvel écran oublié fait échouer ce test.</summary>
+    [Fact]
+    public void Tous_les_textes_des_vues_sont_traduits()
+    {
+        var racine = new DirectoryInfo(AppContext.BaseDirectory);
+        while (racine is not null && !File.Exists(Path.Combine(racine.FullName, "TruckParts.sln"))) racine = racine.Parent;
+        Assert.NotNull(racine);
+        var vues = Directory.EnumerateFiles(Path.Combine(racine!.FullName, "src", "TruckParts.App"), "*.xaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
+        var attribut = new System.Text.RegularExpressions.Regex("\b(Text|Content|Header|Title|ToolTip)=\"([^\"]*)\"");
+        var manquants = new SortedSet<string>();
+        foreach (var vue in vues)
+            foreach (System.Text.RegularExpressions.Match m in attribut.Matches(File.ReadAllText(vue)))
+            {
+                var texte = System.Net.WebUtility.HtmlDecode(m.Groups[2].Value).Trim();
+                if (texte.Length == 0 || texte.StartsWith('{') || !texte.Any(char.IsLetter)) continue;
+                if (System.Text.RegularExpressions.Regex.IsMatch(texte, "^[A-Z0-9_./-]{1,4}$")) continue; // F2, OK, DA…
+                if (Traductions.EnArabe(texte) is null) manquants.Add($"{Path.GetFileName(vue)} : {texte}");
+            }
+        Assert.True(manquants.Count == 0, "Textes sans traduction arabe (src/TruckParts.Domain/Traductions/ar.txt) :\n" + string.Join("\n", manquants));
+    }
+}
+
+public class DictionnaireArabeTests
+{
+    /// <summary>Une même phrase deux fois : la dernière écraserait l'autre sans qu'on le voie (ex. un titre du menu).</summary>
+    [Fact]
+    public void Aucune_phrase_francaise_en_double()
+    {
+        var racine = new DirectoryInfo(AppContext.BaseDirectory);
+        while (racine is not null && !File.Exists(Path.Combine(racine.FullName, "TruckParts.sln"))) racine = racine.Parent;
+        var lignes = File.ReadAllLines(Path.Combine(racine!.FullName, "src", "TruckParts.Domain", "Traductions", "ar.txt"))
+            .Where(l => !l.StartsWith('#') && l.Contains(Traductions.Separateur))
+            .Select(l => Traductions.Normaliser(l[..l.IndexOf(Traductions.Separateur, StringComparison.Ordinal)]));
+        var doublons = lignes.GroupBy(l => l).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        Assert.True(doublons.Count == 0, "En double : " + string.Join(", ", doublons));
+    }
+}

@@ -12,6 +12,7 @@ public sealed class SessionUtilisateur
     public string NomComplet { get; private set; } = "";
     public string RoleCode { get; private set; } = "";
     public string RoleNom { get; private set; } = "";
+    public string Langue { get; private set; } = "fr";
 
     public bool EstConnecte => UtilisateurId is not null;
     public bool EstAdministrateur => RoleCode == RoleCodes.Admin;
@@ -27,14 +28,19 @@ public sealed class SessionUtilisateur
         NomComplet = utilisateur.NomComplet;
         RoleCode = utilisateur.Role.Code;
         RoleNom = utilisateur.Role.Nom;
+        Langue = utilisateur.Langue;
         _permissions = utilisateur.Role.Permissions.Select(p => p.Permission).ToHashSet();
         Changee?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>La langue vient d'être changée pour l'utilisateur connecté.</summary>
+    public void DefinirLangue(string langue) => Langue = langue;
 
     public void Fermer()
     {
         UtilisateurId = null;
         NomUtilisateur = NomComplet = RoleCode = RoleNom = "";
+        Langue = "fr";
         _permissions = [];
         Changee?.Invoke(this, EventArgs.Empty);
     }

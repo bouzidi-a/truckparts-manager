@@ -18,7 +18,7 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTe
                                 Paragraph, Spacer, Table, TableStyle)
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 ETAPES = "Étapes 0 à 7 et options / Stages 0 to 7 and options"
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog.pdf")
 
@@ -257,6 +257,7 @@ tableau(["Étape / Stage", "Contenu", "Content", "État / Status"], [
     ["7", "Documents « plus tard », plusieurs postes en réseau, mise en service", "“Later” documents, several networked PCs, go-live", "Terminée / Done"],
     ["Option", "Catalogues fournisseurs : import des listes de prix, comparaison", "Supplier catalogues: price list import, comparison", "Terminée / Done"],
     ["Option", "Copie de sauvegarde chiffrée hors du magasin", "Encrypted off-site backup copy", "Terminée / Done"],
+    ["Option", "Arabe : documents bilingues, interface en arabe", "Arabic: bilingual documents, Arabic interface", "Terminée / Done"],
 ], [0.12, 0.36, 0.34, 0.18])
 
 # ---------------------------------------------------------------- 2. Premiers pas
@@ -854,6 +855,17 @@ fonction("Poste et base de données", "Workstation and database", "Menu › Para
          "encrypted), “This PC is the server” (it makes the daily backup), and once, on the PC that has the data: <b>copy this "
          "PC's data to the server</b>. The Serveur\\PreparerServeur.ps1 script prepares the server PC. Two PCs validating at "
          "the same moment go one after the other: numbers and stock stay right. Each PC keeps its printers; images are shared.")
+fonction("Arabe", "Arabic", "Barre du haut › ع / FR ; Paramètres › Société › En arabe ; Modèles › Bilingue",
+         "<b>Interface en arabe</b> pour chaque utilisateur : le bouton « ع / FR » change la langue tout de suite ; les "
+         "fenêtres passent de droite à gauche, menus, écrans, boutons et messages sont traduits (usage commercial algérien). "
+         "<b>Documents bilingues</b> : nom, activité et adresse du magasin en arabe, modèle de départ « Bilingue » (titres, "
+         "colonnes, totaux et signatures en français et en arabe) et <b>montant en lettres en arabe</b>. Un mot à changer se "
+         "corrige dans traductions_ar.txt du dossier de données.",
+         "<b>Arabic interface</b> for each user: the “ع / FR” button switches the language at once; windows go right to left, "
+         "menus, screens, buttons and messages are translated (Algerian commercial usage). <b>Bilingual documents</b>: store "
+         "name, activity and address in Arabic, “Bilingue” starter template (titles, columns, totals and signatures in French "
+         "and Arabic) and the <b>amount in words in Arabic</b>. A word to change is corrected in traductions_ar.txt in the data "
+         "folder.")
 fonction("Mise en service", "Go-live", "Menu › Paramètres › Mise en service",
          "Pour passer de l'ancien système à TruckParts. <b>Liste de mise en service</b> : 24 étapes (préparation, reprise des "
          "données, essais en vrai, formation, bascule) cochées par le gérant, avec qui, quand et une note ; imprimable. "
@@ -1003,12 +1015,11 @@ tableau(["Français", "English", "Explication / Explanation"], [
 
 chapitre("E", "Annexe — Ce qui arrive ensuite", "Appendix — What comes next")
 deux_colonnes(
-    "Les étapes 0 à 7, les catalogues fournisseurs et la copie hors du magasin sont construits. La suite, c'est la <b>mise en service</b> dans le "
+    "Les étapes 0 à 7, les catalogues fournisseurs et la copie hors du magasin et l'arabe sont construits. La suite, c'est la <b>mise en service</b> dans le "
     "magasin (voir Paramètres › Mise en service) puis, au choix du gérant, d'autres options :",
-    "Stages 0 to 7, supplier catalogues and the off-site copy are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en "
+    "Stages 0 to 7, supplier catalogues and the off-site copy and Arabic are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en "
     "service), then, as the manager chooses, other options:")
 tableau(["Option", "Contenu", "Content"], [
-    ["Arabe / Arabic", "Écrans et documents en arabe (de droite à gauche), au choix de chaque utilisateur", "Screens and documents in Arabic (right to left), chosen by each user"],
     ["TecDoc", "Catalogue TecDoc des équivalences (avec une licence) ; les catalogues Excel des fournisseurs sont déjà là",
      "TecDoc cross-reference catalogue (with a licence); suppliers' Excel catalogues are already there"],
     ["SMS / WhatsApp", "Relances et avis de commande arrivée envoyés par message", "Reminders and order-arrived notices sent by message"],

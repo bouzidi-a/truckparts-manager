@@ -18,6 +18,9 @@ public class Utilisateur
     /// <summary>Vrai après création ou réinitialisation : l'utilisateur choisit son mot de passe à la connexion.</summary>
     public bool DoitChangerMotDePasse { get; set; }
 
+    /// <summary>Langue de l'interface : « fr » ou « ar » (arabe, de droite à gauche).</summary>
+    public string Langue { get; set; } = "fr";
+
     public int RoleId { get; set; }
     public Role Role { get; set; } = null!;
 

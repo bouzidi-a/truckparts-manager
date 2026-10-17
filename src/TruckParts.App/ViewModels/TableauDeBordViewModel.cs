@@ -27,7 +27,7 @@ public sealed partial class TableauDeBordViewModel(
 {
     public override bool PeutFermer => false;
 
-    public string Bonjour => $"Bonjour, {session.NomComplet}";
+    public string Bonjour => $"{Infrastructure.Traduction.T("Bonjour")}, {session.NomComplet}";
     public bool PeutRenseignerSociete => session.Peut(Permissions.ParametresModifier);
 
     [ObservableProperty] private string _nomSociete = "";
@@ -60,7 +60,7 @@ public sealed partial class TableauDeBordViewModel(
     public override async Task ChargerAsync()
     {
         var societe = await parametres.LireAsync<SocieteInfo>(ClesParametres.Societe);
-        NomSociete = string.IsNullOrWhiteSpace(societe.RaisonSociale) ? "Magasin non renseigné" : societe.RaisonSociale;
+        NomSociete = string.IsNullOrWhiteSpace(societe.RaisonSociale) ? Infrastructure.Traduction.T("Magasin non renseigné") : societe.RaisonSociale;
         var manquants = SocieteViewModel.ChampsFactureManquants(societe);
         SocieteIncomplete = manquants.Count > 0;
         ChampsManquants = string.Join(", ", manquants);

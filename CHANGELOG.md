@@ -8,6 +8,21 @@
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
   validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
 
+## 0.13.0 — Option: Arabic (2026-10-17)
+
+Guide: [docs/17-arabe.md](docs/17-arabe.md). Wording: Algerian commercial usage.
+
+- **Bilingual documents**: store name, activity and address in Arabic (Paramètres › Société); new starter template
+  **Bilingue** for every document (Arabic store band, « FACTURE — فاتورة », two-line FR / AR column headers, bilingual
+  totals, blocks and signatures); **amount in words in Arabic** (« خمسة وعشرون ألفا وثلاثمائة دينار جزائري ») next to
+  the French one; variables `{magasin.nom_ar}`, `{document.titre_ar}`, `{total.lettres_ar}`, `{phrase.lettres_ar}`…
+- Table headers and totals labels shrink to fit instead of being cut.
+- **Interface in Arabic, per user**: the « ع / FR » button in the top bar; windows right to left; menu, screens,
+  buttons, columns, tooltips and fixed messages translated (about 1 100 texts); printed pages and previews untouched.
+  The choice is kept on the user's account; the login window uses the PC's last language.
+- `traductions_ar.txt` in the data folder lets the store correct a word without rebuilding.
+- 268 automated tests (30 new, including « every text of every view is translated »), on SQLite and PostgreSQL.
+
 ## 0.12.0 — Option: off-site backup copy (2026-10-17)
 
 - **Paramètres › Sauvegarde › Copie hors du magasin** (guide: [docs/16-copie-hors-magasin.md](docs/16-copie-hors-magasin.md)):
