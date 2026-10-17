@@ -88,6 +88,7 @@ public static class AuditActions
     public const string PassageReseau = "Passage en réseau";
     public const string FusionFiches = "Fiches fusionnées";
     public const string CatalogueFournisseur = "Catalogue fournisseur importé";
+    public const string CopieExterne = "Copie hors du magasin";
     public const string RecetteCochee = "Mise en service";
 }
 

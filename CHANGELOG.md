@@ -8,6 +8,20 @@
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
   validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
 
+## 0.12.0 — Option: off-site backup copy (2026-10-17)
+
+- **Paramètres › Sauvegarde › Copie hors du magasin** (guide: [docs/16-copie-hors-magasin.md](docs/16-copie-hors-magasin.md)):
+  every backup is also written, **encrypted** (AES-256-GCM, key from a secret passphrase), to a Google Drive or
+  OneDrive folder (sent to the internet by their own app), a USB key or a network share. Folders found on the PC are
+  suggested. Each copy is read back and checked before it counts; the last N are kept.
+- The passphrase is stored on this PC only, encrypted for the Windows account; without it a copy cannot be read.
+- If a copy fails (key unplugged, drive missing), the local backup is still made, the failure is audited and a
+  **warning** shows on the dashboard and the Sauvegarde screen (also after 2 days without a copy). *Copier maintenant*.
+- **Restaurer depuis une copie**: passphrase + `.tpsauv` file → checked, then restored like any backup (one PC or
+  server). A wrong passphrase or a damaged or cut copy is refused without replacing anything.
+- Dashboard: stage list up to date (Stage 7 and options done).
+- 238 automated tests (7 new), on SQLite and PostgreSQL.
+
 ## 0.11.0 — Option: supplier catalogues (2026-10-16)
 
 - **Achats › Catalogues fournisseurs** (guide: [docs/15-catalogues-fournisseurs.md](docs/15-catalogues-fournisseurs.md)):

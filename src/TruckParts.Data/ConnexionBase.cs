@@ -32,33 +32,11 @@ public sealed class ConfigurationBase
     /// <summary>Ce PC est celui où tourne PostgreSQL : il fait la sauvegarde automatique du jour.</summary>
     public bool EstServeur { get; set; }
 
-    public string? LireMotDePasse()
-    {
-        if (string.IsNullOrEmpty(MotDePasseChiffre)) return null;
-        try
-        {
-            var octets = Convert.FromBase64String(MotDePasseChiffre);
-            return Encoding.UTF8.GetString(OperatingSystem.IsWindows() ? ProtectedData.Unprotect(octets, Entropie, DataProtectionScope.CurrentUser) : octets);
-        }
-        catch (Exception ex) when (ex is CryptographicException or FormatException)
-        {
-            return null; // copié depuis un autre PC ou une autre session : à retaper
-        }
-    }
+    public string? LireMotDePasse() => SecretLocal.Lire(MotDePasseChiffre, Usage);
 
-    /// <summary>Chiffré avec DPAPI sous Windows ; ailleurs (tests sous Linux seulement) simplement encodé.</summary>
-    public void DefinirMotDePasse(string? motDePasse)
-    {
-        if (string.IsNullOrEmpty(motDePasse))
-        {
-            MotDePasseChiffre = null;
-            return;
-        }
-        var octets = Encoding.UTF8.GetBytes(motDePasse);
-        MotDePasseChiffre = Convert.ToBase64String(OperatingSystem.IsWindows() ? ProtectedData.Protect(octets, Entropie, DataProtectionScope.CurrentUser) : octets);
-    }
+    public void DefinirMotDePasse(string? motDePasse) => MotDePasseChiffre = SecretLocal.Proteger(motDePasse, Usage);
 
-    private static readonly byte[] Entropie = Encoding.UTF8.GetBytes("TruckParts.ConfigurationBase");
+    private const string Usage = "TruckParts.ConfigurationBase";
 
     public string ChaineNpgsql(int delaiSecondes = 8) => new NpgsqlConnectionStringBuilder
     {
@@ -72,6 +50,40 @@ public sealed class ConfigurationBase
         KeepAlive = 30,
         ApplicationName = $"TruckParts {Environment.MachineName}",
     }.ToString();
+}
+
+/// <summary>
+/// Un secret gardé dans un fichier de ce PC (mot de passe du serveur, phrase des copies de sauvegarde) : chiffré avec
+/// DPAPI pour la session Windows, donc illisible sur un autre PC ou par un autre compte. Ailleurs que sous Windows
+/// (tests sous Linux seulement), simplement encodé.
+/// </summary>
+public static class SecretLocal
+{
+    public static string? Proteger(string? secret, string usage)
+    {
+        if (string.IsNullOrEmpty(secret)) return null;
+        var octets = Encoding.UTF8.GetBytes(secret);
+        return Convert.ToBase64String(OperatingSystem.IsWindows()
+            ? ProtectedData.Protect(octets, Encoding.UTF8.GetBytes(usage), DataProtectionScope.CurrentUser)
+            : octets);
+    }
+
+    /// <returns>Null si absent, ou s'il a été copié depuis un autre PC ou une autre session (à retaper).</returns>
+    public static string? Lire(string? protege, string usage)
+    {
+        if (string.IsNullOrEmpty(protege)) return null;
+        try
+        {
+            var octets = Convert.FromBase64String(protege);
+            return Encoding.UTF8.GetString(OperatingSystem.IsWindows()
+                ? ProtectedData.Unprotect(octets, Encoding.UTF8.GetBytes(usage), DataProtectionScope.CurrentUser)
+                : octets);
+        }
+        catch (Exception ex) when (ex is CryptographicException or FormatException)
+        {
+            return null;
+        }
+    }
 }
 
 /// <summary>Lit et écrit connexion.json, et branche EF Core sur SQLite ou PostgreSQL.</summary>

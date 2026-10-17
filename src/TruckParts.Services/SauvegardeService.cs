@@ -26,7 +26,8 @@ public sealed class SauvegardeService(
     AuditService audit,
     TimeProvider horloge,
     ConfigurationBase configBase,
-    IDbContextFactory<TruckPartsDbContext> fabrique)
+    IDbContextFactory<TruckPartsDbContext> fabrique,
+    CopieExterneService? copieExterne = null)
 {
     /// <summary>Vrai quand la base est celle du serveur PostgreSQL.</summary>
     public bool SurServeur => configBase.Mode == ModeBase.Serveur;
@@ -69,6 +70,8 @@ public sealed class SauvegardeService(
 
         AppliquerConservation(dossier, config.NombreAConserver);
         await audit.EnregistrerAsync(AuditActions.SauvegardeCreee, "Sauvegarde", Path.GetFileName(destination), motif);
+        // Copie chiffrée hors du magasin, si elle est activée : un échec est noté (alerte) sans empêcher la sauvegarde locale.
+        if (copieExterne is not null) await copieExterne.CopierAsync(destination);
         return destination;
     }
 

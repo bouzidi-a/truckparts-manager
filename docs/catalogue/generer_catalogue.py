@@ -18,8 +18,8 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, NextPageTe
                                 Paragraph, Spacer, Table, TableStyle)
 from reportlab.platypus.tableofcontents import TableOfContents
 
-VERSION = "0.11.0"
-ETAPES = "Étapes 0 à 7 et catalogues fournisseurs / Stages 0 to 7 and supplier catalogues"
+VERSION = "0.12.0"
+ETAPES = "Étapes 0 à 7 et options / Stages 0 to 7 and options"
 SORTIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "catalog.pdf")
 
 # ---------------------------------------------------------------- polices et couleurs
@@ -256,6 +256,7 @@ tableau(["Étape / Stage", "Contenu", "Content", "État / Status"], [
     ["6", "Rapports, tableau de bord, inventaire, plan du magasin, emplacements détaillés", "Reports, dashboard, stock counts, store map, detailed locations", "Terminée / Done"],
     ["7", "Documents « plus tard », plusieurs postes en réseau, mise en service", "“Later” documents, several networked PCs, go-live", "Terminée / Done"],
     ["Option", "Catalogues fournisseurs : import des listes de prix, comparaison", "Supplier catalogues: price list import, comparison", "Terminée / Done"],
+    ["Option", "Copie de sauvegarde chiffrée hors du magasin", "Encrypted off-site backup copy", "Terminée / Done"],
 ], [0.12, 0.36, 0.34, 0.18])
 
 # ---------------------------------------------------------------- 2. Premiers pas
@@ -832,11 +833,15 @@ fonction("Sauvegarde et restauration", "Backup and restore", "Menu › Paramètr
          "manuelle, choix du dossier (une clé USB ou un autre disque est conseillé), conservation des <b>30</b> dernières "
          "(réglable). Restauration d'une sauvegarde : appliquée au prochain démarrage, la base actuelle étant gardée de côté. "
          "En réseau, la sauvegarde du jour est faite par le PC serveur, et une restauration remplace tout de suite les données "
-         "de tous les postes (après une sauvegarde de sécurité).",
+         "de tous les postes (après une sauvegarde de sécurité). <b>Copie hors du magasin</b> : chaque sauvegarde est aussi "
+         "écrite, <b>chiffrée</b> avec une phrase secrète, dans un dossier Google Drive ou OneDrive, sur une clé USB ou un "
+         "partage réseau ; une alerte s'affiche si la copie échoue ; « Restaurer depuis une copie » avec la phrase.",
          "<b>Automatic backup once a day</b> (at start and every 30 minutes if needed), manual backup, choice of folder (a USB "
          "key or another disk is advised), keeps the last <b>30</b> (adjustable). Restoring a backup: applied at the next start, "
          "the current database being kept aside. On a network, the daily backup is made by the server PC, and a restore "
-         "replaces the data of all PCs at once (after a safety backup).")
+         "replaces the data of all PCs at once (after a safety backup). <b>Off-site copy</b>: every backup is also written, "
+         "<b>encrypted</b> with a secret passphrase, to a Google Drive or OneDrive folder, a USB key or a network share; a "
+         "warning shows if the copy fails; “Restore from a copy” with the passphrase.")
 fonction("Poste et base de données", "Workstation and database", "Menu › Paramètres › Poste et base de données",
          "Où ce PC trouve ses données : seul (base sur ce PC) ou <b>serveur du magasin</b> (plusieurs postes : un PC a "
          "PostgreSQL, les autres s'y branchent). Postes connectés, <b>Régler la connexion</b> (nom ou adresse du serveur, mot "
@@ -998,16 +1003,15 @@ tableau(["Français", "English", "Explication / Explanation"], [
 
 chapitre("E", "Annexe — Ce qui arrive ensuite", "Appendix — What comes next")
 deux_colonnes(
-    "Les étapes 0 à 7 et les catalogues fournisseurs sont construits. La suite, c'est la <b>mise en service</b> dans le "
+    "Les étapes 0 à 7, les catalogues fournisseurs et la copie hors du magasin sont construits. La suite, c'est la <b>mise en service</b> dans le "
     "magasin (voir Paramètres › Mise en service) puis, au choix du gérant, d'autres options :",
-    "Stages 0 to 7 and supplier catalogues are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en "
+    "Stages 0 to 7, supplier catalogues and the off-site copy are built. Next comes <b>going live</b> in the store (see Paramètres › Mise en "
     "service), then, as the manager chooses, other options:")
 tableau(["Option", "Contenu", "Content"], [
     ["Arabe / Arabic", "Écrans et documents en arabe (de droite à gauche), au choix de chaque utilisateur", "Screens and documents in Arabic (right to left), chosen by each user"],
     ["TecDoc", "Catalogue TecDoc des équivalences (avec une licence) ; les catalogues Excel des fournisseurs sont déjà là",
      "TecDoc cross-reference catalogue (with a licence); suppliers' Excel catalogues are already there"],
     ["SMS / WhatsApp", "Relances et avis de commande arrivée envoyés par message", "Reminders and order-arrived notices sent by message"],
-    ["Sauvegarde en ligne / Online backup", "Copie chiffrée de la sauvegarde du jour sur Google Drive ou un autre nuage", "Encrypted copy of the daily backup to Google Drive or another cloud"],
     ["Atelier / Workshop", "Ordres de réparation, main-d'œuvre, pièces posées", "Repair orders, labour, fitted parts"],
     ["Mobile", "Consulter le stock depuis un téléphone dans le magasin", "Look up stock from a phone in the store"],
 ], [0.2, 0.4, 0.4])

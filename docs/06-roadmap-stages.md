@@ -105,8 +105,11 @@ under 30 minutes, prints it on A4, and it matches.
   starter with its serial number; print the reminders of the month; if a second depot exists, transfer parts to it.
 - ✅ Option « supplier catalogue import » — done 2026-10-16 (v0.11.0), see [15-catalogues-fournisseurs.md](15-catalogues-fournisseurs.md)
   (without TecDoc). **Owner check**: import the real price list of two suppliers, compare a few fast movers.
+- ✅ Option « online backup » — done 2026-10-17 (v0.12.0): encrypted copy of every backup to Google Drive / OneDrive /
+  USB / network share, see [16-copie-hors-magasin.md](16-copie-hors-magasin.md). **Owner check**: activate it, write the
+  passphrase on paper, restore one copy on another PC.
 - Optional: Arabic interface, SMS/WhatsApp payment reminders, TecDoc (with a licence),
-  workshop (atelier) module, mobile app for stock lookup, online backup.
+  workshop (atelier) module, mobile app for stock lookup.
 
 ---
 

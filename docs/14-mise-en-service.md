@@ -35,7 +35,7 @@ for an article; no document or payment for a client or supplier) — otherwise d
 ## The steps (Liste de mise en service)
 
 1. **Préparation** — store fiche complete (RC, NIF, NIS, AI, RIB); invoice template made; printers chosen on each PC;
-   one account per employee; backup folder on a USB key or another disk, and one restore tried; network set up if
+   one account per employee; off-site backup copy activated ([16](16-copie-hors-magasin.md)), passphrase on paper, and one restore tried; network set up if
    there are several PCs ([13](13-multi-postes.md)).
 2. **Reprise des données** — articles imported; clients and suppliers imported with their balance on the day of the
    import; *Contrôle des données* without « À corriger »; *Chiffres d'ouverture* equal to the old system; opening

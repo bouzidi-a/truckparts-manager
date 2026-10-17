@@ -47,6 +47,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<TransfertService>();
         services.AddSingleton<ReseauService>();
         services.AddSingleton<ImagesService>();
+        services.AddSingleton<CopieExterneService>();
         services.AddSingleton<NettoyageService>();
         services.AddSingleton<MiseEnServiceService>();
         services.AddSingleton<TruckParts.Services.Achats.TarifsFournisseursService>();

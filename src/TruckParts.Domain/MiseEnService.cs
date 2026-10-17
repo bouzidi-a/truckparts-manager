@@ -25,8 +25,8 @@ public static class MiseEnService
             "Imprimante A4 et imprimante de tickets de chaque PC (chaque poste garde les siennes) ; calibrage si l'impression est décalée.", "modeles"),
         new("utilisateurs", Preparation, "Comptes des employés créés",
             "Un compte par personne avec le bon rôle (vendeur, magasinier, gérant) ; chacun change son mot de passe à la première connexion.", "utilisateurs"),
-        new("sauvegarde", Preparation, "Sauvegarde hors du PC et essai de restauration",
-            "Dossier de sauvegarde sur une clé USB ou un autre disque ; une restauration essayée une fois (sur un PC d'essai si possible).", "sauvegarde"),
+        new("sauvegarde", Preparation, "Sauvegarde hors du magasin et essai de restauration",
+            "Copie hors du magasin activée (Google Drive, OneDrive ou clé USB), phrase secrète notée sur papier ; une restauration essayée une fois (sur un PC d'essai si possible).", "sauvegarde"),
         new("reseau", Preparation, "Postes en réseau (si plusieurs PC)",
             "Serveur préparé (Serveur\\PreparerServeur.ps1), données copiées sur le serveur, chaque poste branché (docs/13).", "poste"),
 

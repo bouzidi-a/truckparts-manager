@@ -36,6 +36,9 @@ public sealed class AppPaths
 
     /// <summary>Base locale (SQLite) ou serveur du magasin (PostgreSQL) : réglage propre à ce PC.</summary>
     public string CheminConnexion => Path.Combine(DossierDonnees, "connexion.json");
+
+    /// <summary>Copie des sauvegardes hors du magasin (dossier, phrase secrète chiffrée, dernier état) : réglage propre à ce PC.</summary>
+    public string CheminCopieExterne => Path.Combine(DossierDonnees, "copie_externe.json");
     public string DossierSauvegardesParDefaut => Path.Combine(DossierDonnees, "Sauvegardes");
     public string DossierImages => Path.Combine(DossierDonnees, "Images");
     public string DossierJournaux => Path.Combine(DossierDonnees, "Journaux");

@@ -66,7 +66,8 @@ public sealed class BaseDeTest : IDisposable
         ConfigurationBase = new ConfigurationBase { Mode = EstPostgres ? ModeBase.Serveur : ModeBase.Local, EstServeur = true };
         Images = new ImagesService(Fabrique_, Chemins, ConfigurationBase);
         Parametres = new ParametresService(Fabrique_, Session, Audit, Chemins, Images);
-        Sauvegardes = new SauvegardeService(Chemins, Parametres, Session, Audit, Horloge, ConfigurationBase, Fabrique_);
+        CopieExterne = new CopieExterneService(Chemins, Audit, Session, Horloge);
+        Sauvegardes = new SauvegardeService(Chemins, Parametres, Session, Audit, Horloge, ConfigurationBase, Fabrique_, CopieExterne);
         Numerotation = new NumerotationService(Fabrique_);
         Referentiels = new ReferentielService(Fabrique_, Session, Audit);
         Articles = new ArticleService(Fabrique_, Session, Audit, Horloge);
@@ -105,6 +106,7 @@ public sealed class BaseDeTest : IDisposable
     public UtilisateurService Utilisateurs { get; }
     public ParametresService Parametres { get; }
     public SauvegardeService Sauvegardes { get; }
+    public CopieExterneService CopieExterne { get; }
     public ConfigurationBase ConfigurationBase { get; }
     public ImagesService Images { get; }
     public NumerotationService Numerotation { get; }

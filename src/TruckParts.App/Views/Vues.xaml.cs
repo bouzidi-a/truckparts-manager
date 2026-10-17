@@ -38,7 +38,24 @@ public partial class JournalAuditView : UserControl
 
 public partial class SauvegardeView : UserControl
 {
-    public SauvegardeView() => InitializeComponent();
+    public SauvegardeView()
+    {
+        InitializeComponent();
+        // Les phrases secrètes ne passent jamais par une liaison (elles restent hors du texte de l'écran).
+        DataContextChanged += (_, e) =>
+        {
+            if (e.NewValue is not SauvegardeViewModel vm) return;
+            ChampPhrase.PasswordChanged += (_, _) => vm.PhraseNouvelle = ChampPhrase.Password;
+            ChampConfirmation.PasswordChanged += (_, _) => vm.PhraseConfirmation = ChampConfirmation.Password;
+            ChampPhraseRestauration.PasswordChanged += (_, _) => vm.PhraseRestauration = ChampPhraseRestauration.Password;
+            vm.PhrasesEffacees += (_, _) =>
+            {
+                ChampPhrase.Clear();
+                ChampConfirmation.Clear();
+                ChampPhraseRestauration.Clear();
+            };
+        };
+    }
 }
 
 public partial class UtilisateursView : UserControl

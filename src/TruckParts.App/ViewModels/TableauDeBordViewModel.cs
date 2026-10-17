@@ -22,7 +22,8 @@ public sealed partial class TableauDeBordViewModel(
     SessionUtilisateur session,
     ParametresService parametres,
     SauvegardeService sauvegardes,
-    RapportService rapports) : ModuleViewModel
+    RapportService rapports,
+    CopieExterneService copieExterne) : ModuleViewModel
 {
     public override bool PeutFermer => false;
 
@@ -34,6 +35,8 @@ public sealed partial class TableauDeBordViewModel(
     [ObservableProperty] private string _champsManquants = "";
     [ObservableProperty] private string _derniereSauvegarde = "—";
     [ObservableProperty] private int _nombreSauvegardes;
+    [ObservableProperty] private string? _alerteCopie;
+    public bool PeutGererSauvegardes => session.Peut(Permissions.SauvegardeGerer);
     [ObservableProperty] private TableauDeBord? _chiffres;
     [ObservableProperty] private IReadOnlyList<BarreJour> _barres = [];
 
@@ -50,7 +53,8 @@ public sealed partial class TableauDeBordViewModel(
         new("4b", "Éditeur de factures complet", "Terminée"),
         new("5", "Achats", "Terminée"),
         new("6", "Rapports, inventaire, tableau de bord", "Terminée"),
-        new("7", "Mise en service", "Prochaine"),
+        new("7", "Documents « plus tard », plusieurs postes, mise en service", "Terminée"),
+        new("+", "Options : catalogues fournisseurs, copie hors du magasin", "Terminée"),
     ];
 
     public override async Task ChargerAsync()
@@ -64,6 +68,7 @@ public sealed partial class TableauDeBordViewModel(
         var fichiers = sauvegardes.Lister(await sauvegardes.LireConfigAsync());
         NombreSauvegardes = fichiers.Count;
         DerniereSauvegarde = fichiers.FirstOrDefault()?.Date.ToString("dd/MM/yyyy à HH:mm") ?? "aucune pour l'instant";
+        AlerteCopie = copieExterne.Alerte();
 
         Chiffres = await rapports.TableauDeBordAsync();
         var max = Math.Max(Chiffres.DerniersJours.Max(j => j.Ca), 1);
@@ -81,4 +86,7 @@ public sealed partial class TableauDeBordViewModel(
 
     [RelayCommand]
     private void OuvrirSociete() => WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("societe"));
+
+    [RelayCommand]
+    private void OuvrirSauvegarde() => WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("sauvegarde"));
 }

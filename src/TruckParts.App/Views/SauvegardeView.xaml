@@ -15,7 +15,8 @@
                        Text="Une copie complète de la base est faite automatiquement chaque jour. Gardez-en aussi une copie hors du PC."/>
         </StackPanel>
 
-        <Border Grid.Row="1" Style="{StaticResource Carte}" MaxWidth="820" HorizontalAlignment="Left">
+        <WrapPanel Grid.Row="1">
+        <Border Style="{StaticResource Carte}" Width="560" Margin="0,0,16,0" VerticalAlignment="Top">
             <StackPanel>
                 <TextBlock Text="Réglages" Style="{StaticResource SousTitre}"/>
                 <TextBlock Text="Dossier des sauvegardes" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
@@ -38,6 +39,64 @@
                         Command="{Binding EnregistrerConfigCommand}"/>
             </StackPanel>
         </Border>
+
+        <Border Style="{StaticResource Carte}" Width="560" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Copie hors du magasin (chiffrée)" Style="{StaticResource SousTitre}"/>
+                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap"
+                           Text="Chaque sauvegarde est aussi copiée, chiffrée, dans un dossier Google Drive ou OneDrive (leur application l'envoie sur internet), sur une clé USB ou un partage réseau. Si le PC est volé ou brûle, les données sont ailleurs."/>
+                <Border Style="{StaticResource BandeauAvertissement}" Margin="0,8,0,0" Visibility="{Binding AlerteCopie, Converter={StaticResource SiRempli}}">
+                    <TextBlock Text="{Binding AlerteCopie}" TextWrapping="Wrap"/>
+                </Border>
+                <CheckBox Content="Activer la copie hors du magasin" IsChecked="{Binding CopieActive}" Margin="0,10,0,0" FontWeight="SemiBold"/>
+                <TextBlock Text="Dossier de la copie" Style="{StaticResource Etiquette}"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Choisir…" Margin="8,0,0,0" Command="{Binding ChoisirDossierCopieCommand}"/>
+                    <TextBox Text="{Binding DossierCopie, UpdateSourceTrigger=PropertyChanged}"/>
+                </DockPanel>
+                <TextBlock Text="ou un dossier trouvé sur ce PC (Google Drive, OneDrive, clé USB) :" Style="{StaticResource Secondaire}" FontSize="12" Margin="0,4,0,0"
+                           Visibility="{Binding AvecSuggestions, Converter={StaticResource SiVrai}}"/>
+                <ComboBox ItemsSource="{Binding Suggestions}" SelectedItem="{Binding DossierCopie}" Margin="0,2,0,0"
+                          Visibility="{Binding AvecSuggestions, Converter={StaticResource SiVrai}}" ToolTip="Dossiers trouvés sur ce PC : Google Drive, OneDrive, clés USB"/>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Phrase secrète (10 caractères min.)" Style="{StaticResource Etiquette}"/>
+                        <PasswordBox x:Name="ChampPhrase"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="La retaper" Style="{StaticResource Etiquette}"/>
+                        <PasswordBox x:Name="ChampConfirmation"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Copies à garder" Style="{StaticResource Etiquette}"/>
+                        <TextBox Text="{Binding NombreCopies, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Notez la phrase sur papier, rangée hors du magasin : sans elle, une copie ne se relit pas, même pour nous."/>
+                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding PhraseConnue, Converter={StaticResource SiVrai}}"
+                           Text="Une phrase est déjà enregistrée sur ce PC : laissez les deux champs vides pour la garder."/>
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="Enregistrer" Style="{StaticResource BoutonPrincipal}" Command="{Binding EnregistrerCopieCommand}"/>
+                    <Button Content="Copier maintenant" Margin="8,0,0,0" Command="{Binding CopierMaintenantCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding EtatCopie}" Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                <TextBlock Text="Restaurer depuis une copie" Style="{StaticResource Etiquette}" Margin="0,12,0,3"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Choisir la copie et restaurer…" Style="{StaticResource BoutonDanger}" Margin="8,0,0,0"
+                            Command="{Binding RestaurerCopieCommand}"/>
+                    <PasswordBox x:Name="ChampPhraseRestauration" ToolTip="La phrase secrète des copies"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+        </WrapPanel>
 
         <DockPanel Grid.Row="2" Margin="0,18,0,10">
             <Button DockPanel.Dock="Left" Style="{StaticResource BoutonPrincipal}" Command="{Binding SauvegarderMaintenantCommand}">
