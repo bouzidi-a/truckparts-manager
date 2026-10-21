@@ -111,6 +111,9 @@ under 30 minutes, prints it on A4, and it matches.
 - ✅ Option « Arabic » — done 2026-10-17 (v0.13.0): bilingual documents and Arabic interface per user, see
   [17-arabe.md](17-arabe.md). **Owner check**: print a bilingual invoice and read the Arabic amount in words; work one
   hour in Arabic and note the words to change (`traductions_ar.txt`).
+- ✅ Option « Design » — done 2026-10-21 (v0.14.0): new look, palette Ctrl+K, notifications, dashboard, see
+  [18-design.md](18-design.md). **Owner check**: one day at the counter with Ctrl+K and Ctrl+Enter; try the dark
+  theme and the reduced menu; note what feels slow or unclear.
 - Optional: SMS/WhatsApp payment reminders, TecDoc (with a licence),
   workshop (atelier) module, mobile app for stock lookup.
 

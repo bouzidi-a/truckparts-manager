@@ -624,7 +624,7 @@
                                                         <Run Text="Stock"/> <Run Text="{Binding Stock, Mode=OneWay}"/>
                                                     </TextBlock>
                                                 </Border>
-                                                <TextBlock Text="{Binding Droite}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                <TextBlock Text="{Binding Droite}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" FlowDirection="LeftToRight"
                                                            Visibility="{Binding Droite, Converter={StaticResource SiRempli}}"/>
                                                 <TextBlock Text="{Binding GenreLibelle}" FontSize="11" Foreground="{DynamicResource B.TexteDiscret}" VerticalAlignment="Center"
                                                            MinWidth="44" TextAlignment="Right"/>

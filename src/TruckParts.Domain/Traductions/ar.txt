@@ -85,7 +85,7 @@ Tapez un code, une référence OE ou d'équivalence (avec ou sans points, tirets
 En stock seulement → المتوفر في المخزون فقط
 Afficher les articles désactivés → إظهار القطع الملغاة
 Effacer → مسح
-Échap → Échap
+Échap → Esc
 Marque → العلامة
 Emplacement → الموقع
 Prix détail → سعر التجزئة

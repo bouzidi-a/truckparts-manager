@@ -45,6 +45,7 @@ Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](do
 | 15 | [docs/15-catalogues-fournisseurs.md](docs/15-catalogues-fournisseurs.md) | Supplier price lists: import, matching with our articles, price updates, comparison, margin alerts |
 | 16 | [docs/16-copie-hors-magasin.md](docs/16-copie-hors-magasin.md) | Off-site backup: encrypted copy to Google Drive / OneDrive / USB / network, passphrase, alerts, restore |
 | 17 | [docs/17-arabe.md](docs/17-arabe.md) | Arabic: bilingual invoices (amount in words in Arabic) and the interface in Arabic per user |
+| 18 | [docs/18-design.md](docs/18-design.md) | Design: new look, palette Ctrl+K, notifications, dashboard, themed dialogs |
 | 📖 | [docs/catalogue/catalog.pdf](docs/catalogue/catalog.pdf) | **Feature catalogue (book, French + English)**: every function of the app, where to find it, rights, shortcuts, glossary. Regenerate with `python3 docs/catalogue/generer_catalogue.py` |
 
 **Store context (confirmed):** Algeria · no TVA charged · amounts in DA · invoices always A4,

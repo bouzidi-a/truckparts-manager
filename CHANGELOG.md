@@ -8,6 +8,24 @@
 - `MettreAJour.cmd -Branche etape-5-achats` installs a stage branch to try it in the store (default: `main`, the last
   validated stage; it was the old `main-acavkg`, so a double-click installed a very old version).
 
+## 0.14.0 — Option: design and user experience (2026-10-21)
+
+Guide: [docs/18-design.md](docs/18-design.md).
+
+- **New look**: refreshed light and dark colours, rounded controls with a focus ring, thin scrollbars, tables without
+  vertical lines and with a message when empty, styled check boxes, radio buttons, date pickers, menus and tooltips.
+  Search fields show an icon and a grey hint. The editable list (expense category) now shows what is typed.
+- **Main window**: dark left menu with the open screen highlighted, reducible to icons (Ctrl+B, kept per PC), user
+  menu (password, theme, language, log out), tabs as chips with a fade on change, « Nouvelle vente (F2) » button.
+- **Palette Ctrl+K**: find a part (stock and price shown), a screen or an action from anywhere; Enter opens,
+  Ctrl+Enter adds the part to the counter sale.
+- **Notifications** in the corner for success messages; **dialogs** in the app's colours instead of Windows message
+  boxes (dark theme and Arabic included).
+- **Dashboard** redesigned (quick actions, figure cards, chart with today highlighted and the period total); the
+  development stage list is removed. **Login window** with a brand panel.
+- Fixed: the test « every text of every view is translated » did not check anything; it does now, and all new texts
+  have their Arabic line.
+
 ## 0.13.0 — Option: Arabic (2026-10-17)
 
 Guide: [docs/17-arabe.md](docs/17-arabe.md). Wording: Algerian commercial usage.
