@@ -55,7 +55,7 @@
                         <TextBlock Style="{StaticResource Secondaire}">
                             <Run Text="Plafond :"/>
                             <Run Text="{Binding Client.PlafondCredit, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA · solde actuel →"/>
+                            <Run Text="DA · solde actuel :"/>
                         </TextBlock>
                     </StackPanel>
                 </DockPanel>

@@ -119,7 +119,12 @@ public static class Traduction
                 Remplacer(controle, ContentControl.ContentProperty);
                 break;
         }
-        if (element is FrameworkElement fe) Remplacer(fe, FrameworkElement.ToolTipProperty);
+        if (element is FrameworkElement fe)
+        {
+            Remplacer(fe, FrameworkElement.ToolTipProperty);
+            Remplacer(fe, Interface.IndiceProperty);
+            if (fe is DataGrid) Remplacer(fe, Interface.TexteVideProperty);
+        }
     }
 
     private static bool Lie(DependencyObject element, DependencyProperty propriete) =>

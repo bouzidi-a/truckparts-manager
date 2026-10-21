@@ -16,6 +16,9 @@ namespace TruckParts.App.ViewModels;
 /// <summary>Ouvre la vente au comptoir avec une saisie préparée (conversion d'un devis, reprise d'une vente en attente…).</summary>
 public sealed record ChargerVenteMessage(DocumentSaisie Saisie, string Origine);
 
+/// <summary>Ajoute une pièce à la vente en cours (ex. depuis la palette Ctrl+K).</summary>
+public sealed record AjouterArticleVenteMessage(int ArticleId);
+
 /// <summary>Un document vient d'être validé : les listes se mettent à jour, l'impression peut partir.</summary>
 public sealed record DocumentValideMessage(int DocumentId, TypeDocument Type, bool DepuisComptoir = false);
 
@@ -140,7 +143,7 @@ public sealed partial class LigneVente : ObservableObject
 /// lignes modifiables, totaux, encaissement (F9) en espèces / chèque / virement / carte / à crédit, mise en attente (F8).
 /// Sert aussi à faire un devis, une proforma, un BL ou une facture.
 /// </summary>
-public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient<ChargerVenteMessage>
+public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient<ChargerVenteMessage>, IRecipient<AjouterArticleVenteMessage>
 {
     private readonly VenteService _ventes;
     private readonly ArticleService _articles;
@@ -150,6 +153,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private int? _origineId;
     private int? _rectifieId;
     private bool _saisieChargee;
+    private readonly TaskCompletionSource _pret = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, SessionUtilisateur session)
     {
@@ -167,7 +171,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
                 foreach (LigneVente l in e.NewItems) l.PropertyChanged += (_, _) => RecalculerTotaux();
             RecalculerTotaux();
         };
-        WeakReferenceMessenger.Default.Register(this);
+        WeakReferenceMessenger.Default.Register<ChargerVenteMessage>(this);
+        WeakReferenceMessenger.Default.Register<AjouterArticleVenteMessage>(this);
     }
 
     public SelecteurClient SelecteurClient { get; }
@@ -236,10 +241,24 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     public override async Task ChargerAsync()
     {
-        if (!_saisieChargee) await NouvelleVenteAsync();
-        await RafraichirCaisseAsync();
-        await RafraichirEnAttenteAsync();
+        try
+        {
+            if (!_saisieChargee) await NouvelleVenteAsync();
+            await RafraichirCaisseAsync();
+            await RafraichirEnAttenteAsync();
+        }
+        finally
+        {
+            _pret.TrySetResult();
+        }
     }
+
+    /// <summary>Une pièce choisie ailleurs : ajoutée une fois la vente prête (l'onglet vient peut-être de s'ouvrir).</summary>
+    public void Receive(AjouterArticleVenteMessage message) => _ = ExecuterAsync(async () =>
+    {
+        await _pret.Task;
+        await AjouterArticleAsync(message.ArticleId);
+    });
 
     public void Receive(ChargerVenteMessage message) => _ = ExecuterAsync(() => ChargerSaisieAsync(message.Saisie, message.Origine));
 

@@ -81,16 +81,20 @@ public class InterfaceArabeTests
         Assert.NotNull(racine);
         var vues = Directory.EnumerateFiles(Path.Combine(racine!.FullName, "src", "TruckParts.App"), "*.xaml", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
-        var attribut = new System.Text.RegularExpressions.Regex("\b(Text|Content|Header|Title|ToolTip)=\"([^\"]*)\"");
+        var attribut = new System.Text.RegularExpressions.Regex(@"\b(Text|Content|Header|Title|ToolTip|Indice|TexteVide)=""([^""]*)""");
         var manquants = new SortedSet<string>();
+        var lus = 0;
         foreach (var vue in vues)
             foreach (System.Text.RegularExpressions.Match m in attribut.Matches(File.ReadAllText(vue)))
             {
                 var texte = System.Net.WebUtility.HtmlDecode(m.Groups[2].Value).Trim();
                 if (texte.Length == 0 || texte.StartsWith('{') || !texte.Any(char.IsLetter)) continue;
                 if (System.Text.RegularExpressions.Regex.IsMatch(texte, "^[A-Z0-9_./-]{1,4}$")) continue; // F2, OK, DA…
+                lus++;
                 if (Traductions.EnArabe(texte) is null) manquants.Add($"{Path.GetFileName(vue)} : {texte}");
             }
+        // Garde-fou : une expression mal écrite ne trouverait aucun texte et le test passerait sans rien vérifier.
+        Assert.True(lus > 1000, $"Seulement {lus} textes lus dans les vues.");
         Assert.True(manquants.Count == 0, "Textes sans traduction arabe (src/TruckParts.Domain/Traductions/ar.txt) :\n" + string.Join("\n", manquants));
     }
 }

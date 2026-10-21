@@ -1138,3 +1138,53 @@ Bon de livraison → وصل تسليم
 Bon de commande client → وصل طلبية
 Proforma → فاتورة شكلية
 aucune → لا شيء
+
+# Nouvelle présentation (docs/18-design.md) : menu, palette Ctrl+K, notifications, accueil, connexion
+TruckParts → TruckParts
+Ctrl → Ctrl
+Ctrl+B → Ctrl+B
+Ctrl+Entrée → Ctrl+Enter
+Entrée → Enter
+Mon compte → حسابي
+Rechercher une pièce, un écran, une action… → ابحث عن قطعة، شاشة أو إجراء…
+Pièce (code, réf. OE, code-barres, désignation), écran ou action… → قطعة (الرمز، المرجع الأصلي، الرمز الشريطي، التعيين)، شاشة أو إجراء…
+Recherche… → جار البحث…
+choisir → اختيار
+ouvrir → فتح
+ajouter la pièce à la vente → إضافة القطعة إلى البيع
+fermer → إغلاق
+Aucune pièce, aucun écran ne correspond. → لا توجد قطعة ولا شاشة مطابقة.
+Essayez une autre référence ou une partie de la désignation. → جرّب مرجعا آخر أو جزءا من التعيين.
+Ouvre la liste des articles avec cette recherche → يفتح قائمة القطع بهذا البحث
+Écran → شاشة
+Change les couleurs de l'écran sur ce poste → يغيّر ألوان الشاشة في هذا الجهاز
+Afficher en français → العرض بالفرنسية
+Afficher en arabe → العرض بالعربية
+Langue de l'interface pour mon compte → لغة الواجهة لحسابي
+Réduire / agrandir le menu → تصغير / تكبير القائمة
+Réduire / agrandir le menu (Ctrl+B) → تصغير / تكبير القائمة (Ctrl+B)
+Vente en comptoir (F2) → البيع في الشباك (F2)
+Rien à afficher pour l'instant → لا شيء للعرض حاليا
+Sauvegarde automatique du jour effectuée. → تمت النسخة الاحتياطية التلقائية لليوم.
+Oui → نعم
+Non → لا
+Actions rapides → إجراءات سريعة
+Encaisser un client → قبض من زبون
+Recevoir une livraison → استلام سلعة
+Total : → المجموع :
+Pas encore de vente sur ces 14 jours. → لا توجد مبيعات خلال هذه الأيام الـ 14.
+Chercher une pièce, un écran, une action → البحث عن قطعة، شاشة أو إجراء
+Code, référence OE ou d'équivalence, code-barres, désignation… → الرمز، المرجع الأصلي أو المعادل، الرمز الشريطي، التعيين…
+Nom, code, téléphone, NIF ou immatriculation… → الاسم، الرمز، الهاتف، رقم التعريف الجبائي أو رقم التسجيل…
+Nom, code, téléphone ou NIF… → الاسم، الرمز، الهاتف أو رقم التعريف الجبائي…
+Scannez ou tapez un code, une référence OE, une désignation… puis Entrée → امسح أو اكتب رمزا، مرجعا أصليا، تعيينا… ثم Enter
+La vente est vide : scannez un code-barres ou tapez une référence ci-dessus, puis Entrée. → البيع فارغ: امسح رمزا شريطيا أو اكتب مرجعا في الأعلى ثم Enter.
+Aucun client ne correspond. → لا يوجد زبون مطابق.
+DA · solde actuel : → دج · الرصيد الحالي :
+Ce que le magasin lui doit (négatif : c'est lui qui nous doit) : → ما يدين به المحل له (سالب: هو المدين لنا) :
+Connexion → تسجيل الدخول
+Entrez votre nom d'utilisateur et votre mot de passe. → أدخل اسم المستخدم وكلمة المرور.
+La gestion du magasin de pièces poids lourds : comptoir, stock, clients, achats et caisse. → تسيير محل قطع غيار الوزن الثقيل: الشباك، المخزون، الزبائن، المشتريات والصندوق.
+Recherche par référence OE et équivalences → البحث بالمرجع الأصلي والمعادلات
+Factures A4 à votre modèle, en français et en arabe → فواتير A4 حسب نموذجك، بالفرنسية والعربية
+Sauvegarde automatique chaque jour → نسخة احتياطية تلقائية كل يوم

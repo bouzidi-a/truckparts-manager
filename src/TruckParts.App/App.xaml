@@ -1,28 +1,16 @@
 <Application x:Class="TruckParts.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:infra="clr-namespace:TruckParts.App.Infrastructure"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <!-- L'entrée 0 est remplacée par ThemeService (Clair / Sombre). -->
                 <ResourceDictionary Source="Themes/Clair.xaml"/>
+                <ResourceDictionary Source="Themes/Convertisseurs.xaml"/>
                 <ResourceDictionary Source="Themes/Styles.xaml"/>
                 <ResourceDictionary Source="Views/ModeleVues.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-
-            <infra:BooleenVersVisibilite x:Key="SiVrai"/>
-            <infra:BooleenVersVisibilite x:Key="SiFaux" Inverse="True"/>
-            <infra:VideVersMasque x:Key="SiRempli"/>
-            <infra:VideVersMasque x:Key="SiVide" Inverse="True"/>
-            <infra:Inverseur x:Key="Inverse"/>
-            <infra:CheminVersImage x:Key="Image"/>
-            <infra:DateUtcVersLocale x:Key="DateLocale"/>
-            <infra:TailleFichier x:Key="Taille"/>
-            <infra:NombreFrancais x:Key="Nombre"/>
-            <infra:NombreDecimal x:Key="Decimal"/>
-            <infra:ModeEmplacements x:Key="ModeEmplacements"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

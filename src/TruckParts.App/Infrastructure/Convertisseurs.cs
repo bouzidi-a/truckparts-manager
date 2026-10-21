@@ -105,8 +105,11 @@ public sealed class NombreFrancais : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
         if (value is not decimal d) return "";
-        return parameter as string == "2" ? d.ToString("#,0.00", Format) : d.ToString("#,0.###", Format);
+        return Ecrire(d, parameter as string == "2");
     }
+
+    /// <summary>« 4 200,00 » (deux décimales) ou « 12,5 ».</summary>
+    public static string Ecrire(decimal d, bool deuxDecimales = false) => d.ToString(deuxDecimales ? "#,0.00" : "#,0.###", Format);
 
     public object? ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
     {

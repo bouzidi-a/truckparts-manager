@@ -15,6 +15,9 @@ public static class ClesParametres
     /// <summary>Préférence d'affichage propre à chaque poste (clair / sombre).</summary>
     public static string Theme(string poste) => $"ui.theme.{poste}";
 
+    /// <summary>Menu de gauche réduit aux icônes sur ce poste (« oui » / « non »).</summary>
+    public static string MenuReduit(string poste) => $"ui.menu-reduit.{poste}";
+
     /// <summary>Imprimantes A4 et ticket propres à chaque poste (chaque PC a les siennes).</summary>
     public static string Imprimantes(string poste) => $"poste.imprimantes.{poste}";
 

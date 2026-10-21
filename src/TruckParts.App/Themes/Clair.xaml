@@ -1,25 +1,53 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="B.Fond" Color="#F5F6F8"/>
+    <!-- Thème clair. Les mêmes clés existent dans Sombre.xaml (docs/18-design.md). -->
+
+    <!-- Fonds et surfaces -->
+    <SolidColorBrush x:Key="B.Fond" Color="#F3F5F9"/>
     <SolidColorBrush x:Key="B.Surface" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="B.SurfaceAlt" Color="#EEF0F3"/>
+    <SolidColorBrush x:Key="B.SurfaceAlt" Color="#F6F8FB"/>
     <SolidColorBrush x:Key="B.Champ" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="B.Bordure" Color="#D5D9E0"/>
-    <SolidColorBrush x:Key="B.BordureForte" Color="#B8BEC8"/>
-    <SolidColorBrush x:Key="B.Texte" Color="#1C1F24"/>
-    <SolidColorBrush x:Key="B.TexteSecondaire" Color="#5A6270"/>
-    <SolidColorBrush x:Key="B.TexteDiscret" Color="#8A919C"/>
-    <SolidColorBrush x:Key="B.Accent" Color="#185FA5"/>
-    <SolidColorBrush x:Key="B.AccentSurvol" Color="#134D87"/>
+    <SolidColorBrush x:Key="B.Bordure" Color="#E2E7EE"/>
+    <SolidColorBrush x:Key="B.BordureForte" Color="#C9D1DC"/>
+    <SolidColorBrush x:Key="B.Survol" Color="#EEF2F7"/>
+    <SolidColorBrush x:Key="B.Presse" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="B.Selection" Color="#E3ECFF"/>
+    <SolidColorBrush x:Key="B.Superposition" Color="#730B1220"/>
+
+    <!-- Textes -->
+    <SolidColorBrush x:Key="B.Texte" Color="#0F172A"/>
+    <SolidColorBrush x:Key="B.TexteSecondaire" Color="#526075"/>
+    <SolidColorBrush x:Key="B.TexteDiscret" Color="#8A95A6"/>
+
+    <!-- Couleur de la marque -->
+    <SolidColorBrush x:Key="B.Accent" Color="#2357E5"/>
+    <SolidColorBrush x:Key="B.AccentSurvol" Color="#1C47C2"/>
+    <SolidColorBrush x:Key="B.AccentPresse" Color="#173A9E"/>
     <SolidColorBrush x:Key="B.SurAccent" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="B.AccentDoux" Color="#E6F1FB"/>
-    <SolidColorBrush x:Key="B.AccentTexte" Color="#0C447C"/>
-    <SolidColorBrush x:Key="B.Danger" Color="#A32D2D"/>
-    <SolidColorBrush x:Key="B.DangerDoux" Color="#FCEBEB"/>
-    <SolidColorBrush x:Key="B.Succes" Color="#3B6D11"/>
-    <SolidColorBrush x:Key="B.SuccesDoux" Color="#EAF3DE"/>
-    <SolidColorBrush x:Key="B.Avertissement" Color="#854F0B"/>
-    <SolidColorBrush x:Key="B.AvertissementDoux" Color="#FAEEDA"/>
-    <SolidColorBrush x:Key="B.Survol" Color="#E4E8ED"/>
-    <SolidColorBrush x:Key="B.Selection" Color="#D6E4F3"/>
+    <SolidColorBrush x:Key="B.AccentDoux" Color="#EBF1FF"/>
+    <SolidColorBrush x:Key="B.AccentTexte" Color="#1C3FA8"/>
+    <SolidColorBrush x:Key="B.Halo" Color="#402357E5"/>
+
+    <!-- États -->
+    <SolidColorBrush x:Key="B.Danger" Color="#C62D2D"/>
+    <SolidColorBrush x:Key="B.DangerDoux" Color="#FDF0F0"/>
+    <SolidColorBrush x:Key="B.DangerBordure" Color="#F5C9C9"/>
+    <SolidColorBrush x:Key="B.Succes" Color="#18794A"/>
+    <SolidColorBrush x:Key="B.SuccesDoux" Color="#ECF8F1"/>
+    <SolidColorBrush x:Key="B.SuccesBordure" Color="#BFE5CF"/>
+    <SolidColorBrush x:Key="B.Avertissement" Color="#9A5A06"/>
+    <SolidColorBrush x:Key="B.AvertissementDoux" Color="#FFF6E5"/>
+    <SolidColorBrush x:Key="B.AvertissementBordure" Color="#F6DDA8"/>
+    <SolidColorBrush x:Key="B.InfoBordure" Color="#C9D8FB"/>
+
+    <!-- Menu de gauche (foncé dans les deux thèmes) -->
+    <SolidColorBrush x:Key="B.Menu" Color="#0E1726"/>
+    <SolidColorBrush x:Key="B.MenuBordure" Color="#1B2638"/>
+    <SolidColorBrush x:Key="B.MenuTexte" Color="#C7D0DD"/>
+    <SolidColorBrush x:Key="B.MenuTexteDiscret" Color="#6D7B90"/>
+    <SolidColorBrush x:Key="B.MenuSurvol" Color="#18243A"/>
+    <SolidColorBrush x:Key="B.MenuActif" Color="#1F3157"/>
+    <SolidColorBrush x:Key="B.MenuAccent" Color="#6E9BFF"/>
+
+    <Color x:Key="C.Ombre">#0F172A</Color>
 </ResourceDictionary>

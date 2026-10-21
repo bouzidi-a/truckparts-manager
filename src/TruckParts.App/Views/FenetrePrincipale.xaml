@@ -1,6 +1,7 @@
 <Window x:Class="TruckParts.App.Views.FenetrePrincipale"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:TruckParts.App.Infrastructure"
         Title="TruckParts Manager" Width="1280" Height="800" MinWidth="1024" MinHeight="640"
         WindowState="Maximized" WindowStartupLocation="CenterScreen"
         Style="{StaticResource FenetreStyle}">
@@ -11,29 +12,24 @@
         <KeyBinding Key="F5" Command="{Binding OuvrirParCodeCommand}" CommandParameter="fournisseurs"/>
         <KeyBinding Key="W" Modifiers="Control" Command="{Binding FermerOngletActifCommand}"/>
         <KeyBinding Key="F4" Modifiers="Control" Command="{Binding FermerOngletActifCommand}"/>
+        <KeyBinding Key="B" Modifiers="Control" Command="{Binding BasculerMenuReduitCommand}"/>
     </Window.InputBindings>
 
     <Window.Resources>
-        <Style x:Key="BoutonIcone" TargetType="Button" BasedOn="{StaticResource BoutonDiscret}">
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontFamily" Value="{StaticResource Police.Icones}"/>
-            <Setter Property="FontSize" Value="15"/>
-        </Style>
-
+        <!-- Menu de gauche (fond foncé) -->
         <Style x:Key="EnTeteSection" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border Background="Transparent" Padding="10,12,10,4">
+                        <Border Background="Transparent" Padding="12,16,10,6">
                             <DockPanel>
                                 <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Text="&#xE70D;" FontSize="9"
                                            FontFamily="{StaticResource Police.Icones}" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource B.TexteDiscret}"/>
+                                           Foreground="{DynamicResource B.MenuTexteDiscret}"/>
                                 <TextBlock Text="{TemplateBinding Content}" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource B.TexteDiscret}"/>
+                                           Foreground="{DynamicResource B.MenuTexteDiscret}"/>
                             </DockPanel>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -46,6 +42,42 @@
             </Setter>
         </Style>
 
+        <Style x:Key="BoutonMenu" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource B.MenuTexte}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Cadre" Background="{TemplateBinding Background}" CornerRadius="7" Padding="10,0" MinHeight="36">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource B.MenuSurvol}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource B.MenuSurvol}"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="EntreeMenuUtilisateur" TargetType="Button" BasedOn="{StaticResource BoutonDiscret}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+
+        <!-- Onglets ouverts : des pastilles au-dessus de l'écran -->
         <Style x:Key="Onglets" TargetType="TabControl">
             <!-- Sans cela, le style Windows par défaut impose un texte noir (illisible en thème sombre). -->
             <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
@@ -59,12 +91,12 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            <Border Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
+                            <Border BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
                                 <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                                    <TabPanel IsItemsHost="True" Margin="6,6,6,0"/>
+                                    <TabPanel IsItemsHost="True" Margin="16,8,16,7"/>
                                 </ScrollViewer>
                             </Border>
-                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                            <ContentPresenter x:Name="Contenu" Grid.Row="1" ContentSource="SelectedContent"/>
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>
@@ -73,22 +105,100 @@
 
         <Style x:Key="Onglet" TargetType="TabItem">
             <Setter Property="Foreground" Value="{DynamicResource B.TexteSecondaire}"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Fond" Background="Transparent" BorderBrush="Transparent" BorderThickness="1,1,1,0"
-                                CornerRadius="5,5,0,0" Padding="12,5,4,5" Margin="0,0,2,-1">
+                        <Border x:Name="Fond" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
+                                CornerRadius="8" Padding="11,5,5,5" Margin="0,0,6,0" Cursor="Hand">
                             <ContentPresenter ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Survol}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Surface}"/>
+                                <Setter TargetName="Fond" Property="BorderBrush" Value="{DynamicResource B.Bordure}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Champ de recherche de la barre du haut : il ouvre la palette -->
+        <Style x:Key="BarreRecherche" TargetType="Button">
+            <Setter Property="Cursor" Value="IBeam"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Background" Value="{DynamicResource B.SurfaceAlt}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource B.Bordure}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Cadre" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Height="36" Padding="12,0,8,0">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource B.BordureForte}"/>
+                    <Setter Property="Background" Value="{DynamicResource B.Champ}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Champ de la palette : sans cadre, le texte d'aide en gris -->
+        <Style x:Key="ChampPalette" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource B.Texte}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource B.Accent}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="MinHeight" Value="44"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid Background="Transparent">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" Focusable="False" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="IndiceChamp" Text="{TemplateBinding infra:Interface.Indice}" Margin="{TemplateBinding Padding}" Padding="2,0,0,0"
+                                       VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource B.TexteDiscret}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="IndiceChamp" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Lignes de la palette -->
+        <Style x:Key="LignePalette" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Fond" Background="Transparent" CornerRadius="8" Padding="10,8" Margin="0,1">
+                            <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Survol}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.Fond}"/>
-                                <Setter TargetName="Fond" Property="BorderBrush" Value="{DynamicResource B.Bordure}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
-                                <Setter Property="Panel.ZIndex" Value="1"/>
+                                <Setter TargetName="Fond" Property="Background" Value="{DynamicResource B.AccentDoux}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -98,168 +208,449 @@
     </Window.Resources>
 
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="54"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="28"/>
-        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Barre du haut -->
-        <Border Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
-            <Grid Margin="14,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="216"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="32" Height="32" CornerRadius="5" Background="{DynamicResource B.Accent}">
-                        <TextBlock Text="&#xE804;" Style="{StaticResource Icone}" HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource B.SurAccent}"/>
-                    </Border>
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="TruckParts Manager" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding NomSociete}" FontSize="11" Foreground="{DynamicResource B.TexteSecondaire}"
-                                   TextTrimming="CharacterEllipsis" MaxWidth="160"/>
+        <!-- ===== Menu de gauche ===== -->
+        <Border Background="{DynamicResource B.Menu}" BorderBrush="{DynamicResource B.MenuBordure}" BorderThickness="0,0,1,0">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="252"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding MenuReduit}" Value="True">
+                            <Setter Property="Width" Value="68"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <DockPanel>
+                <!-- Marque -->
+                <Grid DockPanel.Dock="Top" Height="64" Margin="15,0,12,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3B6EF6" Offset="0"/>
+                                    <GradientStop Color="#1E40C0" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="&#xE804;" Style="{StaticResource Icone}" FontSize="18" HorizontalAlignment="Center" Foreground="#FFFFFF"/>
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding MenuReduit, Converter={StaticResource SiFaux}}">
+                            <TextBlock Text="TruckParts" FontFamily="{StaticResource Police.Titres}" FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                            <TextBlock Text="{Binding NomSociete}" FontSize="11" Foreground="{DynamicResource B.MenuTexteDiscret}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="170"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
-
-                <Grid Grid.Column="1" MaxWidth="560" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="12,0">
-                    <TextBox x:Name="ChampRecherche" Text="{Binding TexteRecherche, UpdateSourceTrigger=PropertyChanged}"
-                             Padding="32,5,8,5" ToolTip="Recherche globale (Ctrl+K)">
-                        <TextBox.InputBindings>
-                            <KeyBinding Key="Return" Command="{Binding RechercherCommand}"/>
-                        </TextBox.InputBindings>
-                    </TextBox>
-                    <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="13" Margin="11,0,0,0"
-                               Foreground="{DynamicResource B.TexteDiscret}" IsHitTestVisible="False"/>
-                    <TextBlock Text="Rechercher une pièce par référence OE, code, code-barres…   Ctrl+K" Margin="33,0,0,0"
-                               VerticalAlignment="Center" Foreground="{DynamicResource B.TexteDiscret}" IsHitTestVisible="False"
-                               Visibility="{Binding TexteRecherche, Converter={StaticResource SiVide}}"/>
                 </Grid>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Command="{Binding BasculerThemeCommand}" ToolTip="Thème clair / sombre">
-                        <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource BoutonIcone}">
-                                <Setter Property="Content" Value="&#xE708;"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ThemeSombre}" Value="True">
-                                        <Setter Property="Content" Value="&#xE706;"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
-                    <Button Style="{StaticResource BoutonIcone}" Content="{Binding LibelleLangue}" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="14"
-                            ToolTip="Français / العربية" Command="{Binding ChangerLangueCommand}"/>
-                    <Border Width="1" Height="26" Margin="8,0" Background="{DynamicResource B.Bordure}"/>
-                    <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource B.AccentDoux}">
-                        <TextBlock Text="{Binding Initiales}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" Foreground="{DynamicResource B.AccentTexte}"/>
-                    </Border>
-                    <StackPanel Margin="8,0,6,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding Utilisateur}" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding Role}" FontSize="11" Foreground="{DynamicResource B.TexteSecondaire}"/>
-                    </StackPanel>
-                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE72E;" ToolTip="Changer mon mot de passe"
-                            Command="{Binding ChangerMotDePasseCommand}"/>
-                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE7E8;" ToolTip="Se déconnecter"
-                            Command="{Binding DeconnecterCommand}"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+                <!-- Utilisateur (menu : mot de passe, thème, langue, déconnexion) -->
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource B.MenuBordure}" BorderThickness="0,1,0,0" Padding="10">
+                    <Grid>
+                        <ToggleButton x:Name="BoutonUtilisateur" Cursor="Hand" FocusVisualStyle="{x:Null}" ToolTip="Mon compte">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Cadre" Background="Transparent" CornerRadius="8" Padding="6">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource B.MenuSurvol}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Cadre" Property="Background" Value="{DynamicResource B.MenuActif}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                            <DockPanel>
+                                <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource B.MenuActif}">
+                                    <TextBlock Text="{Binding Initiales}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" Foreground="{DynamicResource B.MenuAccent}"/>
+                                </Border>
+                                <TextBlock DockPanel.Dock="Right" Text="&#xE70E;" FontFamily="{StaticResource Police.Icones}" FontSize="10"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource B.MenuTexteDiscret}"
+                                           Visibility="{Binding MenuReduit, Converter={StaticResource SiFaux}}"/>
+                                <StackPanel Margin="10,0,6,0" VerticalAlignment="Center" Visibility="{Binding MenuReduit, Converter={StaticResource SiFaux}}">
+                                    <TextBlock Text="{Binding Utilisateur}" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Role}" FontSize="11" Foreground="{DynamicResource B.MenuTexteDiscret}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </ToggleButton>
+                        <Popup IsOpen="{Binding IsChecked, ElementName=BoutonUtilisateur}" StaysOpen="False" AllowsTransparency="True"
+                               PlacementTarget="{Binding ElementName=BoutonUtilisateur}" Placement="Top" VerticalOffset="2" HorizontalOffset="-8"
+                               Closed="MenuUtilisateur_Closed">
+                            <Grid Margin="8" Width="240">
+                                <Border CornerRadius="10" Background="{DynamicResource B.Surface}" Effect="{StaticResource Ombre}"/>
+                                <Border Style="{StaticResource CadreSurgissant}" CornerRadius="10" Padding="6">
+                                    <StackPanel>
+                                        <StackPanel Margin="10,8,10,10">
+                                            <TextBlock Text="{Binding Utilisateur}" FontWeight="SemiBold"/>
+                                            <TextBlock Style="{StaticResource Secondaire}" FontSize="12">
+                                                <Run Text="{Binding Role, Mode=OneWay}"/> · <Run Text="{Binding Poste, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Separator/>
+                                        <Button Style="{StaticResource EntreeMenuUtilisateur}" Command="{Binding ChangerMotDePasseCommand}" Click="EntreeMenuUtilisateur_Click">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE72E;" Style="{StaticResource Icone}" FontSize="14" Width="26"/>
+                                                <TextBlock Text="Changer mon mot de passe" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource EntreeMenuUtilisateur}" Command="{Binding BasculerThemeCommand}" Click="EntreeMenuUtilisateur_Click">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE793;" Style="{StaticResource Icone}" FontSize="14" Width="26"/>
+                                                <TextBlock Text="Thème clair / sombre" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource EntreeMenuUtilisateur}" Command="{Binding ChangerLangueCommand}" Click="EntreeMenuUtilisateur_Click">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE8C1;" Style="{StaticResource Icone}" FontSize="14" Width="26"/>
+                                                <TextBlock Text="Français / العربية" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Separator/>
+                                        <Button Style="{StaticResource EntreeMenuUtilisateur}" Command="{Binding DeconnecterCommand}" Click="EntreeMenuUtilisateur_Click"
+                                                Foreground="{DynamicResource B.Danger}">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE7E8;" Style="{StaticResource Icone}" FontSize="14" Width="26"/>
+                                                <TextBlock Text="Se déconnecter" VerticalAlignment="Center"/>
+                                            </DockPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Popup>
+                    </Grid>
+                </Border>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="244"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Menu de gauche -->
-            <Border Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,1,0">
+                <!-- Modules -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Sections}" Margin="8,6,8,12">
+                    <ItemsControl ItemsSource="{Binding Sections}" Margin="10,0,10,12">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel>
-                                    <ToggleButton Style="{StaticResource EnTeteSection}" Content="{Binding Titre}"
+                                    <ToggleButton x:Name="EnTete" Style="{StaticResource EnTeteSection}" Content="{Binding Titre}"
                                                   IsChecked="{Binding EstOuverte}"
                                                   Visibility="{Binding Titre, Converter={StaticResource SiRempli}}"/>
-                                    <ItemsControl ItemsSource="{Binding Modules}"
+                                    <Border x:Name="Trait" Height="1" Margin="8,10" Background="{DynamicResource B.MenuBordure}" Visibility="Collapsed"/>
+                                    <ItemsControl x:Name="Modules" ItemsSource="{Binding Modules}"
                                                   Visibility="{Binding EstOuverte, Converter={StaticResource SiVrai}}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Button Style="{StaticResource BoutonNavigation}" CommandParameter="{Binding}"
-                                                        Command="{Binding DataContext.OuvrirCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        ToolTip="{Binding Description}">
+                                                <Button x:Name="Bouton" Style="{StaticResource BoutonMenu}" CommandParameter="{Binding}"
+                                                        Command="{Binding DataContext.OuvrirCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                    <Button.ToolTip>
+                                                        <StackPanel MaxWidth="300">
+                                                            <TextBlock Text="{Binding Titre}" FontWeight="SemiBold"/>
+                                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Secondaire}" Margin="0,2,0,0"/>
+                                                        </StackPanel>
+                                                    </Button.ToolTip>
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="26"/>
+                                                            <ColumnDefinition Width="28"/>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Text="{Binding Glyphe}" Style="{StaticResource Icone}" FontSize="14"/>
+                                                        <Border x:Name="Barre" Width="3" Height="18" CornerRadius="2" Margin="-10,0,0,0" HorizontalAlignment="Left"
+                                                                Background="{DynamicResource B.MenuAccent}" Visibility="Collapsed"/>
+                                                        <TextBlock x:Name="Glyphe" Text="{Binding Glyphe}" Style="{StaticResource Icone}" FontSize="15"/>
                                                         <TextBlock x:Name="Libelle" Grid.Column="1" Text="{Binding Titre}"
                                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                        <Border Grid.Column="2" Style="{StaticResource Pastille}"
+                                                        <Border x:Name="Badge" Grid.Column="2" CornerRadius="5" Padding="6,1" Background="{DynamicResource B.MenuSurvol}"
+                                                                BorderBrush="{DynamicResource B.MenuBordure}" BorderThickness="1"
                                                                 Visibility="{Binding Badge, Converter={StaticResource SiRempli}}">
-                                                            <TextBlock Text="{Binding Badge}"/>
+                                                            <TextBlock Text="{Binding Badge}" FontSize="10" Foreground="{DynamicResource B.MenuTexteDiscret}"/>
                                                         </Border>
                                                     </Grid>
                                                 </Button>
                                                 <DataTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding Disponible}" Value="False">
-                                                        <Setter TargetName="Libelle" Property="Foreground" Value="{DynamicResource B.TexteSecondaire}"/>
+                                                        <Setter TargetName="Libelle" Property="Opacity" Value="0.55"/>
+                                                        <Setter TargetName="Glyphe" Property="Opacity" Value="0.55"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Value="True">
+                                                        <DataTrigger.Binding>
+                                                            <MultiBinding Converter="{StaticResource Egal}">
+                                                                <Binding Path="Code"/>
+                                                                <Binding Path="DataContext.CodeActif" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                                                            </MultiBinding>
+                                                        </DataTrigger.Binding>
+                                                        <Setter TargetName="Bouton" Property="Background" Value="{DynamicResource B.MenuActif}"/>
+                                                        <Setter TargetName="Bouton" Property="Foreground" Value="#FFFFFF"/>
+                                                        <Setter TargetName="Barre" Property="Visibility" Value="Visible"/>
+                                                        <Setter TargetName="Glyphe" Property="Foreground" Value="{DynamicResource B.MenuAccent}"/>
+                                                        <Setter TargetName="Libelle" Property="FontWeight" Value="SemiBold"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DataContext.MenuReduit, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                        <Setter TargetName="Libelle" Property="Visibility" Value="Collapsed"/>
+                                                        <Setter TargetName="Badge" Property="Visibility" Value="Collapsed"/>
                                                     </DataTrigger>
                                                 </DataTemplate.Triggers>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <!-- Menu réduit : toutes les icônes, des traits entre les parties. -->
+                                    <DataTrigger Binding="{Binding DataContext.MenuReduit, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                        <Setter TargetName="EnTete" Property="Visibility" Value="Collapsed"/>
+                                        <Setter TargetName="Trait" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="Modules" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ===== Zone de travail ===== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="28"/>
+            </Grid.RowDefinitions>
+
+            <!-- Barre du haut -->
+            <Border Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1">
+                <Grid Margin="12,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE700;" ToolTip="Réduire / agrandir le menu (Ctrl+B)"
+                            Command="{Binding BasculerMenuReduitCommand}" VerticalAlignment="Center"/>
+
+                    <Button Grid.Column="1" Style="{StaticResource BarreRecherche}" MaxWidth="600" HorizontalAlignment="Stretch" Margin="12,0"
+                            Command="{Binding AfficherPaletteCommand}" ToolTip="Recherche globale (Ctrl+K)">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Border Style="{StaticResource Touche}"><TextBlock Text="Ctrl"/></Border>
+                                <Border Style="{StaticResource Touche}" Margin="4,0,0,0"><TextBlock Text="K"/></Border>
+                            </StackPanel>
+                            <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="14" Foreground="{DynamicResource B.TexteDiscret}"/>
+                            <TextBlock Text="Rechercher une pièce, un écran, une action…" Margin="10,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource B.TexteDiscret}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Button>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource BoutonPrincipal}" Margin="0,0,10,0" Padding="12,6"
+                                Command="{Binding OuvrirParCodeCommand}" CommandParameter="vente-comptoir"
+                                Visibility="{Binding PeutVendre, Converter={StaticResource SiVrai}}" ToolTip="Vente en comptoir (F2)">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BF;" Style="{StaticResource Icone}" FontSize="14"/>
+                                <TextBlock Text="Nouvelle vente" Margin="8,0,8,0" VerticalAlignment="Center"/>
+                                <Border CornerRadius="4" Padding="5,0" Background="#33FFFFFF" VerticalAlignment="Center">
+                                    <TextBlock Text="F2" FontSize="11"/>
+                                </Border>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding BasculerThemeCommand}" ToolTip="Thème clair / sombre">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource BoutonIcone}">
+                                    <Setter Property="Content" Value="&#xE708;"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ThemeSombre}" Value="True">
+                                            <Setter Property="Content" Value="&#xE706;"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Style="{StaticResource BoutonIcone}" Content="{Binding LibelleLangue}" FontFamily="{StaticResource Police.Texte}"
+                                FontWeight="SemiBold" FontSize="14" ToolTip="Français / العربية" Command="{Binding ChangerLangueCommand}"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Onglets ouverts -->
-            <TabControl Grid.Column="1" Style="{StaticResource Onglets}" ItemContainerStyle="{StaticResource Onglet}"
-                        ItemsSource="{Binding Onglets}" SelectedItem="{Binding OngletActif}">
+            <TabControl x:Name="OngletsOuverts" Grid.Row="1" Style="{StaticResource Onglets}" ItemContainerStyle="{StaticResource Onglet}"
+                        ItemsSource="{Binding Onglets}" SelectedItem="{Binding OngletActif}" SelectionChanged="Onglets_SelectionChanged">
                 <TabControl.ItemTemplate>
                     <DataTemplate>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding Glyphe}" Style="{StaticResource Icone}" FontSize="12" Margin="0,0,7,0"/>
                             <TextBlock Text="{Binding Titre}" VerticalAlignment="Center"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource B.Accent}" Margin="7,0,0,0" VerticalAlignment="Center"
+                                     Visibility="{Binding Occupe, Converter={StaticResource SiVrai}}"/>
                             <Button Content="&#xE711;" FontFamily="{StaticResource Police.Icones}" FontSize="9"
-                                    Style="{StaticResource BoutonDiscret}" Padding="5,3" MinHeight="0" Margin="8,0,0,0"
+                                    Style="{StaticResource BoutonIcone}" Width="22" Height="22" Margin="6,0,0,0"
                                     ToolTip="Fermer (Ctrl+W)" CommandParameter="{Binding}"
                                     Command="{Binding DataContext.FermerOngletCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                     Visibility="{Binding PeutFermer, Converter={StaticResource SiVrai}}"/>
+                            <Border Width="6" Visibility="{Binding PeutFermer, Converter={StaticResource SiFaux}}"/>
                         </StackPanel>
                     </DataTemplate>
                 </TabControl.ItemTemplate>
             </TabControl>
+
+            <!-- Barre d'état -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,1,0,0">
+                <DockPanel Margin="16,0" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource B.TexteDiscret}">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock><Run Text="Poste :"/> <Run Text="{Binding Poste, Mode=OneWay}"/></TextBlock>
+                        <TextBlock Text="  ·  "/>
+                        <TextBlock Text="{Binding Version}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource B.Succes}" Margin="0,0,6,0"/>
+                        <TextBlock Text="Base de données : OK"/>
+                        <TextBlock Text="  ·  "/>
+                        <TextBlock><Run Text="Dernière sauvegarde :"/> <Run Text="{Binding DerniereSauvegarde, Mode=OneWay}"/></TextBlock>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </Grid>
 
-        <!-- Barre d'état -->
-        <Border Grid.Row="2" Background="{DynamicResource B.SurfaceAlt}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,1,0,0">
-            <DockPanel Margin="12,0" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource B.TexteSecondaire}">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock><Run Text="Poste :"/> <Run Text="{Binding Poste, Mode=OneWay}"/></TextBlock>
-                    <TextBlock Text="  ·  "/>
-                    <TextBlock Text="{Binding Version}"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="7" Height="7" Fill="{DynamicResource B.Succes}" Margin="0,0,6,0"/>
-                    <TextBlock Text="Base de données : OK"/>
-                    <TextBlock Text="  ·  "/>
-                    <TextBlock><Run Text="Dernière sauvegarde :"/> <Run Text="{Binding DerniereSauvegarde, Mode=OneWay}"/></TextBlock>
-                    <TextBlock Text="  ·  " Visibility="{Binding MessageStatut, Converter={StaticResource SiRempli}}"/>
-                    <TextBlock Text="{Binding MessageStatut}" Foreground="{DynamicResource B.AccentTexte}"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
+        <!-- ===== Notifications (coin bas de la fenêtre) ===== -->
+        <ItemsControl Grid.ColumnSpan="2" ItemsSource="{Binding Notifications}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                      Margin="0,0,20,40" Width="380">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,8,0,0" RenderTransformOrigin="0.5,1">
+                        <Grid.RenderTransform>
+                            <TranslateTransform x:Name="Glisse" Y="14"/>
+                        </Grid.RenderTransform>
+                        <Grid.Triggers>
+                            <EventTrigger RoutedEvent="Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.22">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut"/>
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Grid.Triggers>
+                        <Border CornerRadius="10" Background="{DynamicResource B.Surface}" Effect="{StaticResource Ombre}"/>
+                        <Border CornerRadius="10" Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="1" Padding="12,11">
+                            <DockPanel>
+                                <Border x:Name="Puce" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource B.SuccesDoux}" VerticalAlignment="Top">
+                                    <TextBlock x:Name="Symbole" Text="&#xE73E;" Style="{StaticResource Icone}" FontSize="12" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource B.Succes}"/>
+                                </Border>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE711;" FontSize="9" Width="24" Height="24"
+                                        VerticalAlignment="Top" ToolTip="Fermer" CommandParameter="{Binding}"
+                                        Command="{Binding DataContext.FermerNotificationCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                <TextBlock Text="{Binding Texte}" TextWrapping="Wrap" Margin="11,4,8,0" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding EstErreur}" Value="True">
+                            <Setter TargetName="Puce" Property="Background" Value="{DynamicResource B.DangerDoux}"/>
+                            <Setter TargetName="Symbole" Property="Foreground" Value="{DynamicResource B.Danger}"/>
+                            <Setter TargetName="Symbole" Property="Text" Value="&#xE7BA;"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- ===== Palette (Ctrl+K) ===== -->
+        <Grid Grid.ColumnSpan="2" DataContext="{Binding Palette}" Visibility="{Binding Ouverte, Converter={StaticResource SiVrai}}">
+            <Rectangle Fill="{DynamicResource B.Superposition}" MouseLeftButtonDown="FondPalette_MouseLeftButtonDown"/>
+            <Grid Width="700" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,84,0,0">
+                <Border CornerRadius="14" Background="{DynamicResource B.Surface}" Effect="{StaticResource Ombre}"/>
+                <Border CornerRadius="14" Background="{DynamicResource B.Surface}" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="1">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1" Padding="18,8">
+                            <DockPanel>
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="17" Foreground="{DynamicResource B.Accent}"/>
+                                <TextBlock DockPanel.Dock="Right" Text="Recherche…" VerticalAlignment="Center" FontSize="11"
+                                           Foreground="{DynamicResource B.TexteDiscret}" Visibility="{Binding EnRecherche, Converter={StaticResource SiVrai}}"/>
+                                <TextBox x:Name="ChampPalette" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ChampPalette}"
+                                         infra:Interface.Indice="Pièce (code, réf. OE, code-barres, désignation), écran ou action…"
+                                         PreviewKeyDown="ChampPalette_PreviewKeyDown"/>
+                            </DockPanel>
+                        </Border>
+                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource B.SurfaceAlt}" CornerRadius="0,0,14,14"
+                                BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,1,0,0" Padding="16,9">
+                            <StackPanel Orientation="Horizontal" TextElement.FontSize="11" TextElement.Foreground="{DynamicResource B.TexteSecondaire}">
+                                <Border Style="{StaticResource Touche}"><TextBlock Text="↑↓"/></Border>
+                                <TextBlock Text="choisir" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource Touche}"><TextBlock Text="Entrée"/></Border>
+                                <TextBlock Text="ouvrir" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding PeutVendre, Converter={StaticResource SiVrai}}">
+                                    <Border Style="{StaticResource Touche}"><TextBlock Text="Ctrl+Entrée"/></Border>
+                                    <TextBlock Text="ajouter la pièce à la vente" Margin="6,0,16,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <Border Style="{StaticResource Touche}"><TextBlock Text="Échap"/></Border>
+                                <TextBlock Text="fermer" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Grid>
+                            <StackPanel Margin="0,34" HorizontalAlignment="Center" Visibility="{Binding AucunResultat, Converter={StaticResource SiVrai}}">
+                                <TextBlock Text="&#xE721;" Style="{StaticResource Icone}" FontSize="22" HorizontalAlignment="Center" Foreground="{DynamicResource B.TexteDiscret}"/>
+                                <TextBlock Text="Aucune pièce, aucun écran ne correspond." Margin="0,8,0,2" HorizontalAlignment="Center" FontWeight="SemiBold"/>
+                                <TextBlock Text="Essayez une autre référence ou une partie de la désignation." Style="{StaticResource Secondaire}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <ListBox x:Name="ListePalette" ItemsSource="{Binding Entrees}" SelectedItem="{Binding Selection}" MaxHeight="440"
+                                     BorderThickness="0" Background="Transparent" Padding="8" ItemContainerStyle="{StaticResource LignePalette}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" infra:Interface.TexteVide=""
+                                     PreviewMouseLeftButtonUp="ListePalette_PreviewMouseLeftButtonUp">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border x:Name="Puce" Style="{StaticResource PuceIcone}" Width="32" Height="32" Background="{DynamicResource B.SurfaceAlt}"
+                                                    TextElement.Foreground="{DynamicResource B.TexteSecondaire}">
+                                                <TextBlock Text="{Binding Glyphe}" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Titre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource B.TexteSecondaire}" TextTrimming="CharacterEllipsis"
+                                                           Visibility="{Binding Detail, Converter={StaticResource SiRempli}}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border x:Name="Stock" CornerRadius="9" Padding="8,1" Margin="0,0,10,0" Background="{DynamicResource B.SuccesDoux}"
+                                                        Visibility="{Binding Stock, Converter={StaticResource SiRempli}}">
+                                                    <TextBlock x:Name="TexteStock" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource B.Succes}">
+                                                        <Run Text="Stock"/> <Run Text="{Binding Stock, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </Border>
+                                                <TextBlock Text="{Binding Droite}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                           Visibility="{Binding Droite, Converter={StaticResource SiRempli}}"/>
+                                                <TextBlock Text="{Binding GenreLibelle}" FontSize="11" Foreground="{DynamicResource B.TexteDiscret}" VerticalAlignment="Center"
+                                                           MinWidth="44" TextAlignment="Right"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Genre}" Value="Piece">
+                                                <Setter TargetName="Puce" Property="Background" Value="{DynamicResource B.AccentDoux}"/>
+                                                <Setter TargetName="Puce" Property="TextElement.Foreground" Value="{DynamicResource B.Accent}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding EtatStock}" Value="bas">
+                                                <Setter TargetName="Stock" Property="Background" Value="{DynamicResource B.AvertissementDoux}"/>
+                                                <Setter TargetName="TexteStock" Property="Foreground" Value="{DynamicResource B.Avertissement}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding EtatStock}" Value="rupture">
+                                                <Setter TargetName="Stock" Property="Background" Value="{DynamicResource B.DangerDoux}"/>
+                                                <Setter TargetName="TexteStock" Property="Foreground" Value="{DynamicResource B.Danger}"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

@@ -16,6 +16,9 @@ public abstract partial class ModuleViewModel : ObservableObject
     [ObservableProperty] private bool _messageEstErreur;
     [ObservableProperty] private bool _occupe;
 
+    /// <summary>Vrai dans un onglet de la fenêtre principale : un succès s'y affiche en notification, pas en bandeau.</summary>
+    [ObservableProperty] private bool _messageEnNotification;
+
     public void Initialiser(ModuleDefinition definition)
     {
         Code = definition.Code;

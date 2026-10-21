@@ -1,23 +1,59 @@
 <UserControl x:Class="TruckParts.App.Views.TableauDeBordView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,24" MaxWidth="1100" HorizontalAlignment="Left">
-            <TextBlock Text="{Binding Bonjour}" Style="{StaticResource Titre}" FontSize="22"/>
-            <TextBlock Text="{Binding NomSociete}" Style="{StaticResource Secondaire}" FontSize="14"/>
+    <UserControl.Resources>
+        <!-- Action rapide : une tuile avec une icône, un titre et sa touche -->
+        <Style x:Key="TuileAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,12,12"/>
+            <Setter Property="Width" Value="208"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource B.Bordure}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+        <Style x:Key="CarteChiffre" TargetType="Border" BasedOn="{StaticResource Carte}">
+            <Setter Property="Width" Value="268"/>
+            <Setter Property="Margin" Value="0,0,14,14"/>
+            <Setter Property="Padding" Value="18,16"/>
+        </Style>
+    </UserControl.Resources>
 
-            <Border Style="{StaticResource BandeauAvertissement}" Margin="0,16,0,0"
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="32,26,32,32" MaxWidth="1240" HorizontalAlignment="Left">
+            <!-- En-tête -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
+                    <Button Margin="0,0,8,0" Command="{Binding OuvrirModuleCommand}" CommandParameter="rapports"
+                            Visibility="{Binding PeutVoirRapports, Converter={StaticResource SiVrai}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D2;" Style="{StaticResource Icone}" FontSize="13"/>
+                            <TextBlock Text="Rapports" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource BoutonIcone}" Content="&#xE72C;" ToolTip="Actualiser" Command="{Binding ActualiserCommand}"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding DateDuJour}" Style="{StaticResource Secondaire}" FontSize="13"/>
+                    <TextBlock Text="{Binding Bonjour}" Style="{StaticResource Titre}" FontSize="26" Margin="0,2,0,2"/>
+                    <TextBlock Text="{Binding NomSociete}" Style="{StaticResource Secondaire}" FontSize="14"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border Style="{StaticResource BandeauAvertissement}" Margin="0,18,0,0"
                     Visibility="{Binding AlerteCopie, Converter={StaticResource SiRempli}}">
                 <DockPanel>
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icone}" FontSize="15" Margin="0,0,10,0"/>
                     <Button DockPanel.Dock="Right" Content="Voir les sauvegardes" Margin="12,0,0,0" Command="{Binding OuvrirSauvegardeCommand}"
                             Visibility="{Binding PeutGererSauvegardes, Converter={StaticResource SiVrai}}"/>
                     <TextBlock Text="{Binding AlerteCopie}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </DockPanel>
             </Border>
 
-            <Border Style="{StaticResource BandeauAvertissement}" Margin="0,16,0,0"
+            <Border Style="{StaticResource BandeauAvertissement}" Margin="0,12,0,0"
                     Visibility="{Binding SocieteIncomplete, Converter={StaticResource SiVrai}}">
                 <DockPanel>
+                    <TextBlock Text="&#xE946;" Style="{StaticResource Icone}" FontSize="15" Margin="0,0,10,0"/>
                     <Button DockPanel.Dock="Right" Content="Compléter" Margin="12,0,0,0" Command="{Binding OuvrirSocieteCommand}"
                             Visibility="{Binding PeutRenseignerSociete, Converter={StaticResource SiVrai}}"/>
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
@@ -27,22 +63,62 @@
                 </DockPanel>
             </Border>
 
+            <!-- Actions rapides -->
+            <TextBlock Text="Actions rapides" Style="{StaticResource SousTitre}" Margin="0,24,0,10"/>
+            <WrapPanel>
+                <Button Style="{StaticResource TuileAction}" Command="{Binding OuvrirModuleCommand}" CommandParameter="vente-comptoir"
+                        Visibility="{Binding PeutVendre, Converter={StaticResource SiVrai}}">
+                    <DockPanel>
+                        <Border Style="{StaticResource PuceIcone}" Background="{DynamicResource B.Accent}" TextElement.Foreground="{DynamicResource B.SurAccent}">
+                            <TextBlock Text="&#xE7BF;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Touche}"><TextBlock Text="F2"/></Border>
+                        <TextBlock Text="Nouvelle vente" Margin="12,0,6,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource TuileAction}" Command="{Binding OuvrirModuleCommand}" CommandParameter="articles">
+                    <DockPanel>
+                        <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE7B8;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Touche}"><TextBlock Text="F3"/></Border>
+                        <TextBlock Text="Articles" Margin="12,0,6,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource TuileAction}" Command="{Binding OuvrirModuleCommand}" CommandParameter="clients">
+                    <DockPanel>
+                        <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE77B;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Touche}"><TextBlock Text="F4"/></Border>
+                        <TextBlock Text="Clients" Margin="12,0,6,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource TuileAction}" Command="{Binding OuvrirModuleCommand}" CommandParameter="reglements"
+                        Visibility="{Binding PeutVendre, Converter={StaticResource SiVrai}}">
+                    <DockPanel>
+                        <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE8C7;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <TextBlock Text="Encaisser un client" Margin="12,0,6,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Button>
+                <Button Style="{StaticResource TuileAction}" Command="{Binding OuvrirModuleCommand}" CommandParameter="receptions"
+                        Visibility="{Binding PeutAcheter, Converter={StaticResource SiVrai}}">
+                    <DockPanel>
+                        <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE896;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <TextBlock Text="Recevoir une livraison" Margin="12,0,6,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </DockPanel>
+                </Button>
+            </WrapPanel>
+
             <!-- Chiffres du magasin -->
-            <DockPanel Margin="0,16,0,8" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Rapports" Margin="0,0,8,0" Command="{Binding OuvrirModuleCommand}" CommandParameter="rapports"
-                            Visibility="{Binding PeutVoirRapports, Converter={StaticResource SiVrai}}"/>
-                    <Button Content="Actualiser" Style="{StaticResource BoutonDiscret}" Command="{Binding ActualiserCommand}"/>
-                </StackPanel>
-                <TextBlock Text="Le magasin aujourd'hui" Style="{StaticResource SousTitre}" Margin="0" VerticalAlignment="Center"/>
-            </DockPanel>
+            <TextBlock Text="Le magasin aujourd'hui" Style="{StaticResource SousTitre}" Margin="0,14,0,10"
+                       Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}"/>
             <WrapPanel Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
-                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                <Border Style="{StaticResource CarteChiffre}">
                     <StackPanel>
-                        <TextBlock Text="Aujourd'hui" Style="{StaticResource Secondaire}"/>
-                        <TextBlock FontSize="22" FontWeight="SemiBold">
+                        <DockPanel>
+                            <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE8C7;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                            <TextBlock Text="Aujourd'hui" Style="{StaticResource Secondaire}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Chiffre}" Margin="0,14,0,2">
                             <Run Text="{Binding Chiffres.CaJour, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA" FontSize="13"/>
+                            <Run Text="DA" FontSize="14" Foreground="{DynamicResource B.TexteSecondaire}"/>
                         </TextBlock>
                         <TextBlock Style="{StaticResource Secondaire}">
                             <Run Text="{Binding Chiffres.VentesJour, Mode=OneWay}"/>
@@ -51,12 +127,17 @@
                         </TextBlock>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                <Border Style="{StaticResource CarteChiffre}">
                     <StackPanel>
-                        <TextBlock Text="Ce mois-ci" Style="{StaticResource Secondaire}"/>
-                        <TextBlock FontSize="22" FontWeight="SemiBold">
+                        <DockPanel>
+                            <Border Style="{StaticResource PuceIcone}" Background="{DynamicResource B.SuccesDoux}" TextElement.Foreground="{DynamicResource B.Succes}">
+                                <TextBlock Text="&#xE787;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Ce mois-ci" Style="{StaticResource Secondaire}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Chiffre}" Margin="0,14,0,2">
                             <Run Text="{Binding Chiffres.CaMois, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA" FontSize="13"/>
+                            <Run Text="DA" FontSize="14" Foreground="{DynamicResource B.TexteSecondaire}"/>
                         </TextBlock>
                         <TextBlock Style="{StaticResource Secondaire}">
                             <Run Text="{Binding Chiffres.VentesMois, Mode=OneWay}"/>
@@ -69,12 +150,19 @@
                         </TextBlock>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                <Border Style="{StaticResource CarteChiffre}">
                     <StackPanel>
-                        <TextBlock Text="Stock" Style="{StaticResource Secondaire}"/>
-                        <TextBlock FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource B.Danger}">
+                        <DockPanel>
+                            <Border Style="{StaticResource PuceIcone}" Background="{DynamicResource B.DangerDoux}" TextElement.Foreground="{DynamicResource B.Danger}">
+                                <TextBlock Text="&#xE7B8;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Button DockPanel.Dock="Right" Content="Réapprovisionner" Style="{StaticResource BoutonDiscret}" Padding="8,2" MinHeight="0"
+                                    Foreground="{DynamicResource B.Accent}" Command="{Binding OuvrirModuleCommand}" CommandParameter="reapprovisionnement"/>
+                            <TextBlock Text="Stock" Style="{StaticResource Secondaire}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Chiffre}" Margin="0,14,0,2" Foreground="{DynamicResource B.Danger}">
                             <Run Text="{Binding Chiffres.Ruptures, Mode=OneWay}"/>
-                            <Run Text="en rupture" FontSize="13"/>
+                            <Run Text="en rupture" FontSize="14"/>
                         </TextBlock>
                         <TextBlock Style="{StaticResource Secondaire}">
                             <Run Text="{Binding Chiffres.SousMinimum, Mode=OneWay}"/>
@@ -85,18 +173,21 @@
                             <Run Text="{Binding Chiffres.ValeurStock, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <Run Text="DA"/>
                         </TextBlock>
-                        <Button Content="Réapprovisionner" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Left" Padding="0,4"
-                                Command="{Binding OuvrirModuleCommand}" CommandParameter="reapprovisionnement"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
+                <Border Style="{StaticResource CarteChiffre}">
                     <StackPanel>
-                        <TextBlock Text="Clients et fournisseurs" Style="{StaticResource Secondaire}"/>
-                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                        <DockPanel>
+                            <Border Style="{StaticResource PuceIcone}" Background="{DynamicResource B.AvertissementDoux}" TextElement.Foreground="{DynamicResource B.Avertissement}">
+                                <TextBlock Text="&#xE716;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Clients et fournisseurs" Style="{StaticResource Secondaire}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,14,0,0">
                             <Run Text="On nous doit :"/>
                             <Run Text="{Binding Chiffres.Creances, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                         </TextBlock>
-                        <TextBlock FontSize="16" FontWeight="SemiBold">
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,2,0,2">
                             <Run Text="On doit :"/>
                             <Run Text="{Binding Chiffres.Dettes, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                         </TextBlock>
@@ -106,130 +197,134 @@
                         </TextBlock>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource Carte}" Width="250" Margin="0,0,12,12">
-                    <StackPanel>
-                        <TextBlock Text="Chèques des 7 prochains jours" Style="{StaticResource Secondaire}"/>
-                        <TextBlock FontSize="16" FontWeight="SemiBold">
-                            <Run Text="À encaisser :"/>
-                            <Run Text="{Binding Chiffres.ChequesClientsSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                        </TextBlock>
-                        <TextBlock Style="{StaticResource Secondaire}">
-                            <Run Text="{Binding Chiffres.NombreChequesClients, Mode=OneWay}"/>
-                            <Run Text="chèque(s) de clients"/>
-                        </TextBlock>
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0">
-                            <Run Text="À payer :"/>
-                            <Run Text="{Binding Chiffres.ChequesFournisseursSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
             </WrapPanel>
-            <Border Style="{StaticResource Carte}" HorizontalAlignment="Left" Margin="0,0,0,4" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
-                <StackPanel>
-                    <TextBlock Text="Chiffre d'affaires des 14 derniers jours" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <ItemsControl ItemsSource="{Binding Barres}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="56" ToolTip="{Binding Montant}">
-                                    <Grid Height="92">
-                                        <Border Width="30" Height="{Binding Hauteur}" VerticalAlignment="Bottom" CornerRadius="3,3,0,0" Background="{DynamicResource B.Accent}"/>
-                                    </Grid>
-                                    <TextBlock Text="{Binding Jour}" HorizontalAlignment="Center" FontSize="11" Style="{StaticResource Secondaire}"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
 
-            <WrapPanel Margin="0,16,0,0">
-                <Border Style="{StaticResource Carte}" Width="320" Margin="0,0,16,16">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="&#xE74E;" Style="{StaticResource Icone}" Foreground="{DynamicResource B.Accent}"/>
-                            <TextBlock Text="Sauvegardes" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                        </StackPanel>
-                        <TextBlock Text="Dernière sauvegarde" Style="{StaticResource Secondaire}"/>
-                        <TextBlock Text="{Binding DerniereSauvegarde}" FontSize="16" FontWeight="SemiBold" Margin="0,2,0,8"/>
-                        <TextBlock Style="{StaticResource Secondaire}">
-                            <Run Text="{Binding NombreSauvegardes, Mode=OneWay}"/>
-                            <Run Text="sauvegarde(s) disponible(s). Une sauvegarde est faite automatiquement chaque jour."/>
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
+            <!-- Graphique et colonne de droite -->
+            <Grid Margin="0,2,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="560"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                <Border Style="{StaticResource Carte}" Width="320" Margin="0,0,16,16">
+                <Border Style="{StaticResource Carte}" VerticalAlignment="Top" Margin="0,0,14,14" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="&#xE765;" Style="{StaticResource Icone}" Foreground="{DynamicResource B.Accent}"/>
-                            <TextBlock Text="Raccourcis clavier" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                        </StackPanel>
+                        <DockPanel Margin="0,0,0,14">
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Secondaire}">
+                                <Run Text="Total :"/> <Run Text="{Binding TotalPeriode, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource B.Texte}"/> <Run Text="DA"/>
+                            </TextBlock>
+                            <TextBlock Text="Chiffre d'affaires des 14 derniers jours" FontWeight="SemiBold" FontSize="14"/>
+                        </DockPanel>
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="70"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="F2" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Column="1" Text="Vente en comptoir" Style="{StaticResource Secondaire}"/>
-                            <TextBlock Grid.Row="1" Text="F3" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="Articles" Style="{StaticResource Secondaire}"/>
-                            <TextBlock Grid.Row="2" Text="F4" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="Clients" Style="{StaticResource Secondaire}"/>
-                            <TextBlock Grid.Row="3" Text="F5" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="Fournisseurs" Style="{StaticResource Secondaire}"/>
-                            <TextBlock Grid.Row="4" Text="Ctrl+K" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="Recherche" Style="{StaticResource Secondaire}"/>
-                            <TextBlock Grid.Row="5" Text="Ctrl+W" FontWeight="SemiBold"/>
-                            <TextBlock Grid.Row="5" Grid.Column="1" Text="Fermer l'onglet" Style="{StaticResource Secondaire}"/>
+                        <TextBlock Text="Pas encore de vente sur ces 14 jours." Style="{StaticResource Secondaire}" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Margin="0,0,0,24" Visibility="{Binding AucuneVente, Converter={StaticResource SiVrai}}"/>
+                        <ItemsControl ItemsSource="{Binding Barres}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel ToolTip="{Binding Montant}" Background="Transparent">
+                                        <Grid Height="124">
+                                            <Border x:Name="Barre" MaxWidth="28" Margin="4,0" Height="{Binding Hauteur}" VerticalAlignment="Bottom"
+                                                    CornerRadius="5,5,2,2" Background="{DynamicResource B.Selection}"/>
+                                        </Grid>
+                                        <TextBlock x:Name="Jour" Text="{Binding Jour}" HorizontalAlignment="Center" FontSize="11" Margin="0,6,0,0"
+                                                   Foreground="{DynamicResource B.TexteDiscret}"/>
+                                    </StackPanel>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Aujourdhui}" Value="True">
+                                            <Setter TargetName="Barre" Property="Background" Value="{DynamicResource B.Accent}"/>
+                                            <Setter TargetName="Jour" Property="Foreground" Value="{DynamicResource B.Accent}"/>
+                                            <Setter TargetName="Jour" Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         </Grid>
                     </StackPanel>
                 </Border>
-            </WrapPanel>
 
-            <Border Style="{StaticResource Carte}" MaxWidth="656" HorizontalAlignment="Left">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <TextBlock Text="&#xE9D5;" Style="{StaticResource Icone}" Foreground="{DynamicResource B.Accent}"/>
-                        <TextBlock Text="Avancement de l'application" FontWeight="SemiBold" Margin="8,0,0,0"/>
-                    </StackPanel>
-                    <ItemsControl ItemsSource="{Binding Etapes}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="54"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Numero, StringFormat='Étape {0}'}" Style="{StaticResource Secondaire}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Titre}" TextWrapping="Wrap"/>
-                                    <Border x:Name="Statut" Grid.Column="2" Style="{StaticResource Pastille}" Margin="12,0,0,0">
-                                        <TextBlock x:Name="TexteStatut" Text="{Binding Statut}"/>
-                                    </Border>
-                                </Grid>
-                                <DataTemplate.Triggers>
-                                    <DataTrigger Binding="{Binding Terminee}" Value="True">
-                                        <Setter TargetName="Statut" Property="Background" Value="{DynamicResource B.SuccesDoux}"/>
-                                        <Setter TargetName="TexteStatut" Property="Foreground" Value="{DynamicResource B.Succes}"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding EnCours}" Value="True">
-                                        <Setter TargetName="Statut" Property="Background" Value="{DynamicResource B.AccentDoux}"/>
-                                        <Setter TargetName="TexteStatut" Property="Foreground" Value="{DynamicResource B.AccentTexte}"/>
-                                    </DataTrigger>
-                                </DataTemplate.Triggers>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                <StackPanel Grid.Column="1" Width="320">
+                    <Border Style="{StaticResource Carte}" Margin="0,0,0,14" Visibility="{Binding Chiffres, Converter={StaticResource SiRempli}}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE8C7;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <TextBlock Text="Chèques des 7 prochains jours" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold"
+                                           Text="{Binding Chiffres.ChequesClientsSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                <TextBlock Text="À encaisser :" Style="{StaticResource Secondaire}"/>
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Secondaire}" FontSize="12" Margin="0,0,0,6">
+                                <Run Text="{Binding Chiffres.NombreChequesClients, Mode=OneWay}"/>
+                                <Run Text="chèque(s) de clients"/>
+                            </TextBlock>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold"
+                                           Text="{Binding Chiffres.ChequesFournisseursSemaine, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                <TextBlock Text="À payer :" Style="{StaticResource Secondaire}"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Carte}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Border Style="{StaticResource PuceIcone}" Background="{DynamicResource B.SuccesDoux}" TextElement.Foreground="{DynamicResource B.Succes}">
+                                    <TextBlock Text="&#xE74E;" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BoutonIcone}" Content="&#xE76C;" Width="28" Height="28" FontSize="11"
+                                        ToolTip="Voir les sauvegardes" Command="{Binding OuvrirSauvegardeCommand}"
+                                        Visibility="{Binding PeutGererSauvegardes, Converter={StaticResource SiVrai}}"/>
+                                <TextBlock Text="Sauvegardes" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock Text="Dernière sauvegarde" Style="{StaticResource Secondaire}" FontSize="12"/>
+                            <TextBlock Text="{Binding DerniereSauvegarde}" FontSize="15" FontWeight="SemiBold" Margin="0,2,0,8"/>
+                            <TextBlock Style="{StaticResource Secondaire}" FontSize="12">
+                                <Run Text="{Binding NombreSauvegardes, Mode=OneWay}"/>
+                                <Run Text="sauvegarde(s) disponible(s). Une sauvegarde est faite automatiquement chaque jour."/>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Carte}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,12">
+                                <Border Style="{StaticResource PuceIcone}"><TextBlock Text="&#xE765;" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <TextBlock Text="Raccourcis clavier" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="74"/>
+                                    <ColumnDefinition/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="28"/><RowDefinition Height="28"/><RowDefinition Height="28"/><RowDefinition Height="28"/>
+                                    <RowDefinition Height="28"/><RowDefinition Height="28"/><RowDefinition Height="28"/>
+                                </Grid.RowDefinitions>
+                                <Border Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="Ctrl+K"/></Border>
+                                <TextBlock Grid.Column="1" Text="Chercher une pièce, un écran, une action" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="1" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="F2"/></Border>
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Vente en comptoir" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="2" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="F3"/></Border>
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Articles" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="3" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="F4"/></Border>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Clients" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="4" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="F5"/></Border>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="Fournisseurs" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="5" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="Ctrl+W"/></Border>
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="Fermer l'onglet" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                                <Border Grid.Row="6" Style="{StaticResource Touche}" HorizontalAlignment="Left"><TextBlock Text="Ctrl+B"/></Border>
+                                <TextBlock Grid.Row="6" Grid.Column="1" Text="Réduire / agrandir le menu" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -9,14 +9,8 @@ using TruckParts.Services.Securite;
 
 namespace TruckParts.App.ViewModels;
 
-public sealed record EtapeProjet(string Numero, string Titre, string Statut)
-{
-    public bool Terminee => Statut == "Terminée";
-    public bool EnCours => Statut == "Prochaine";
-}
-
-/// <summary>Une barre du graphique des 14 derniers jours.</summary>
-public sealed record BarreJour(string Jour, string Montant, double Hauteur);
+/// <summary>Une barre du graphique des 14 derniers jours ; celle du jour est mise en avant.</summary>
+public sealed record BarreJour(string Jour, string Montant, double Hauteur, bool Aujourdhui = false);
 
 public sealed partial class TableauDeBordViewModel(
     SessionUtilisateur session,
@@ -43,19 +37,15 @@ public sealed partial class TableauDeBordViewModel(
     public bool PeutVoirRapports => session.Peut(Permissions.RapportsConsulter);
     public bool PeutVoirMarge => session.Peut(Permissions.PrixAchatVoir);
 
-    public IReadOnlyList<EtapeProjet> Etapes { get; } =
-    [
-        new("0", "Décisions et installation", "Terminée"),
-        new("1", "Fondations : connexion, utilisateurs, paramètres, sauvegarde", "Terminée"),
-        new("2", "Articles et stock, rayons, recherche par références", "Terminée"),
-        new("3", "Clients et fournisseurs", "Terminée"),
-        new("4", "Vente en comptoir et documents de vente", "Terminée"),
-        new("4b", "Éditeur de factures complet", "Terminée"),
-        new("5", "Achats", "Terminée"),
-        new("6", "Rapports, inventaire, tableau de bord", "Terminée"),
-        new("7", "Documents « plus tard », plusieurs postes, mise en service", "Terminée"),
-        new("+", "Options : catalogues fournisseurs, copie hors du magasin", "Terminée"),
-    ];
+    public bool PeutVendre => session.Peut(Permissions.VentesVendre);
+    public bool PeutAcheter => session.Peut(Permissions.AchatsGerer);
+
+    /// <summary>« mardi 21 octobre 2026 » (en arabe : « الثلاثاء 21 أكتوبر 2026 »).</summary>
+    public string DateDuJour => DateTime.Now.ToString("dddd d MMMM yyyy",
+        System.Globalization.CultureInfo.GetCultureInfo(Infrastructure.Traduction.EstArabe ? "ar-DZ" : "fr-FR"));
+
+    [ObservableProperty] private string _totalPeriode = "";
+    [ObservableProperty] private bool _aucuneVente;
 
     public override async Task ChargerAsync()
     {
@@ -67,12 +57,15 @@ public sealed partial class TableauDeBordViewModel(
 
         var fichiers = sauvegardes.Lister(await sauvegardes.LireConfigAsync());
         NombreSauvegardes = fichiers.Count;
-        DerniereSauvegarde = fichiers.FirstOrDefault()?.Date.ToString("dd/MM/yyyy à HH:mm") ?? "aucune pour l'instant";
+        DerniereSauvegarde = fichiers.FirstOrDefault()?.Date.ToString("dd/MM/yyyy à HH:mm") ?? Infrastructure.Traduction.T("aucune pour l'instant");
         AlerteCopie = copieExterne.Alerte();
 
         Chiffres = await rapports.TableauDeBordAsync();
         var max = Math.Max(Chiffres.DerniersJours.Max(j => j.Ca), 1);
-        Barres = Chiffres.DerniersJours.Select(j => new BarreJour(j.Jour.ToString("dd/MM"), $"{j.Ca:#,0} DA", Math.Max((double)(j.Ca / max) * 90, j.Ca > 0 ? 3 : 1))).ToList();
+        Barres = Chiffres.DerniersJours.Select(j => new BarreJour(j.Jour.ToString("dd/MM"), $"{Infrastructure.NombreFrancais.Ecrire(j.Ca)} DA",
+            Math.Max((double)(j.Ca / max) * 120, j.Ca > 0 ? 4 : 2), j.Jour.Date == DateTime.Today)).ToList();
+        TotalPeriode = Infrastructure.NombreFrancais.Ecrire(Chiffres.DerniersJours.Sum(j => j.Ca), true);
+        AucuneVente = Chiffres.DerniersJours.All(j => j.Ca == 0);
     }
 
     [RelayCommand]

@@ -51,7 +51,7 @@
                     </TextBlock>
                     <StackPanel>
                         <TextBlock Text="{Binding Fournisseur.Nom}" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Style="{StaticResource Secondaire}" Text="Ce que le magasin lui doit (négatif : c'est lui qui nous doit) →"/>
+                        <TextBlock Style="{StaticResource Secondaire}" Text="Ce que le magasin lui doit (négatif : c'est lui qui nous doit) :"/>
                         <TextBlock Style="{StaticResource Secondaire}">
                             <Run Text="Retours pas encore remboursés :"/>
                             <Run Text="{Binding RetoursARembourser, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>

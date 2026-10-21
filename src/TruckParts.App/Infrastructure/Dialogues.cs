@@ -1,9 +1,15 @@
 using System.IO;
+using System.Media;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace TruckParts.App.Infrastructure;
 
-/// <summary>Boîtes de message en français, rattachées à la fenêtre active.</summary>
+/// <summary>
+/// Boîtes de message rattachées à la fenêtre active, aux couleurs de l'application (thème clair ou sombre, arabe de
+/// droite à gauche) : une icône, le message et les boutons (Entrée = bouton principal, Échap = annuler).
+/// </summary>
 public static class Dialogues
 {
     private const string TitreApplication = "TruckParts Manager";
@@ -38,10 +44,84 @@ public static class Dialogues
     private static MessageBoxResult Afficher(string message, MessageBoxButton boutons, MessageBoxImage image)
     {
         message = Traduction.T(message);
-        var options = Traduction.EstArabe ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : MessageBoxOptions.None;
-        return Proprietaire is { } fenetre
-            ? MessageBox.Show(fenetre, message, TitreApplication, boutons, image, MessageBoxResult.None, options)
-            : MessageBox.Show(message, TitreApplication, boutons, image, MessageBoxResult.None, options);
+        if (Application.Current?.TryFindResource("FenetreStyle") is not Style style)
+            return MessageBox.Show(message, TitreApplication, boutons, image);
+
+        var proprietaire = Proprietaire;
+        var resultat = boutons == MessageBoxButton.YesNo ? MessageBoxResult.No : MessageBoxResult.OK;
+        var fenetre = new Window
+        {
+            Title = TitreApplication,
+            Style = style,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            ResizeMode = ResizeMode.NoResize,
+            MinWidth = 420,
+            MaxWidth = 600,
+            ShowInTaskbar = proprietaire is null,
+            Owner = proprietaire,
+            WindowStartupLocation = proprietaire is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+        };
+        fenetre.SetResourceReference(Control.BackgroundProperty, "B.Surface");
+
+        var (glyphe, fond, couleur) = image switch
+        {
+            MessageBoxImage.Error => ("\uEA39", "B.DangerDoux", "B.Danger"),
+            MessageBoxImage.Question => ("\uE9CE", "B.AccentDoux", "B.Accent"),
+            MessageBoxImage.Warning => ("\uE7BA", "B.AvertissementDoux", "B.Avertissement"),
+            _ => ("\uE946", "B.AccentDoux", "B.Accent"),
+        };
+        var icone = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(20), VerticalAlignment = VerticalAlignment.Top };
+        icone.SetResourceReference(Border.BackgroundProperty, fond);
+        var symbole = new TextBlock
+        {
+            Text = glyphe,
+            FontSize = 18,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        symbole.SetResourceReference(TextBlock.FontFamilyProperty, "Police.Icones");
+        symbole.SetResourceReference(TextBlock.ForegroundProperty, couleur);
+        icone.Child = symbole;
+        var texte = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 21, Margin = new Thickness(16, 8, 0, 0) };
+        var haut = new DockPanel { Margin = new Thickness(24, 22, 28, 22) };
+        haut.Children.Add(icone);
+        haut.Children.Add(texte);
+
+        var pied = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        Button Bouton(string libelle, MessageBoxResult valeur, bool principal, bool annule)
+        {
+            var b = new Button { Content = Traduction.T(libelle), MinWidth = 96, Margin = new Thickness(8, 0, 0, 0), IsDefault = principal, IsCancel = annule };
+            if (principal) b.SetResourceReference(FrameworkElement.StyleProperty, "BoutonPrincipal");
+            b.Click += (_, _) =>
+            {
+                resultat = valeur;
+                fenetre.Close();
+            };
+            pied.Children.Add(b);
+            return b;
+        }
+        Button focus;
+        if (boutons == MessageBoxButton.YesNo)
+        {
+            Bouton("Non", MessageBoxResult.No, false, true);
+            focus = Bouton("Oui", MessageBoxResult.Yes, true, false);
+        }
+        else focus = Bouton("OK", MessageBoxResult.OK, true, true);
+        var barre = new Border { Padding = new Thickness(20, 12, 20, 12), BorderThickness = new Thickness(0, 1, 0, 0), Child = pied };
+        barre.SetResourceReference(Border.BackgroundProperty, "B.SurfaceAlt");
+        barre.SetResourceReference(Border.BorderBrushProperty, "B.Bordure");
+
+        var contenu = new DockPanel();
+        DockPanel.SetDock(barre, Dock.Bottom);
+        contenu.Children.Add(barre);
+        contenu.Children.Add(haut);
+        fenetre.Content = contenu;
+        fenetre.Loaded += (_, _) => focus.Focus();
+
+        if (image == MessageBoxImage.Error) SystemSounds.Hand.Play();
+        else if (image == MessageBoxImage.Warning) SystemSounds.Exclamation.Play();
+        fenetre.ShowDialog();
+        return resultat;
     }
 }
 
