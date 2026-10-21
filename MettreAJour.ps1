@@ -1,7 +1,7 @@
 ﻿# TruckParts Manager — mise à jour et lancement en un double-clic.
 #
 # 1. Récupère la dernière version : depuis GitHub si le PC y accède, sinon depuis un fichier
-#    « .bundle » envoyé par Claude (placé dans ce dossier ou dans Téléchargements).
+#    « .bundle » envoyé par votre assistant (placé dans ce dossier ou dans Téléchargements).
 # 2. Compile l'application et la lance.
 # 3. Crée (une fois) un raccourci « TruckParts Manager » sur le Bureau.
 #
@@ -59,7 +59,7 @@ function Diagnostic-Github {
     if ($env:HTTPS_PROXY) { Attention "Variable HTTPS_PROXY = $($env:HTTPS_PROXY)" }
     Info 'Si https://github.com s''ouvre dans le navigateur mais pas ici : antivirus / pare-feu qui bloque git.exe.'
     Info 'If https://github.com opens in the browser but not here: an antivirus / firewall is blocking git.exe.'
-    Info 'Solutions : partage de connexion du téléphone, VPN, ou fichier .bundle envoyé par Claude.'
+    Info 'Solutions : partage de connexion du téléphone, VPN, ou fichier .bundle envoyé par votre assistant.'
 }
 
 function Creer-Raccourci {
@@ -136,8 +136,8 @@ if (-not $misAJour) {
         Sort-Object LastWriteTime -Descending
     if (-not $bundles) {
         Attention 'Aucun fichier .bundle trouvé (dossier du projet, Téléchargements, Bureau).'
-        Info 'Demandez à Claude « envoie-moi le fichier de mise à jour », enregistrez-le dans Téléchargements et relancez.'
-        Info 'Ask Claude for the update file, save it in Downloads, then run this again.'
+        Info 'Demandez à votre assistant « envoie-moi le fichier de mise à jour », enregistrez-le dans Téléchargements et relancez.'
+        Info 'Ask your assistant for the update file, save it in Downloads, then run this again.'
         Diagnostic-Github
     }
     foreach ($b in $bundles) {
@@ -161,7 +161,7 @@ else { Info "Version actuelle (inchangée) : $version" }
 Titre 'Compilation / Build'
 & dotnet build $Projet -c Release --nologo -v quiet
 if ($LASTEXITCODE -ne 0) {
-    Erreur 'La compilation a échoué. Envoyez une capture de cette fenêtre à Claude. / Build failed: send a screenshot to Claude.'
+    Erreur 'La compilation a échoué. Envoyez une capture de cette fenêtre à votre assistant. / Build failed: send a screenshot to your assistant.'
     Pause-Fin
     exit 1
 }
