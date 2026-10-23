@@ -39,10 +39,11 @@
 | Ctrl+K | Global search (articles, clients, documents) |
 | Ctrl+S | Save |
 | Esc | Close dialog / cancel line |
-| Enter | Add searched article to sale |
+| Enter | Choose the searched article; Enter again adds it to the sale |
 | +/− | Change quantity of selected line |
 
-Every grid: arrows to move, Enter to open, Del to remove line (with confirmation).
+Every grid: arrows to move, Del to remove line (with confirmation). In the article list Enter only **chooses** the
+article (shown in the « Article choisi » panel); Ctrl+O or a double-click opens its card, Ctrl+Enter adds it to the sale.
 
 ## Visual rules
 

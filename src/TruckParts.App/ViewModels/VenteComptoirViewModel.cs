@@ -153,6 +153,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private int? _origineId;
     private int? _rectifieId;
     private bool _saisieChargee;
+    // Quantité tapée avant le code (« 3*F1 ») : gardée jusqu'à la confirmation de l'article choisi.
+    private decimal _quantiteChoisie = 1;
     private readonly TaskCompletionSource _pret = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, SessionUtilisateur session)
@@ -264,10 +266,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     partial void OnClientChanged(ClientResume? value) => OnPropertyChanged(nameof(ClientInfo));
 
-    partial void OnRechercheChanged(string value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) ResultatsVisibles = false;
-    }
+    // Un nouveau texte efface le choix en cours : Entrée ne peut pas ajouter l'article d'une recherche précédente.
+    partial void OnRechercheChanged(string value) => ResultatsVisibles = false;
 
     partial void OnTypeVenteChanged(Choix<TypeDocument> value) => PaiementVisible = false;
 
@@ -299,13 +299,16 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     // ---------- Articles ----------
 
-    /// <summary>Entrée dans la recherche : un seul résultat (ou une correspondance exacte, ex. un scan) → ajouté directement.</summary>
+    /// <summary>
+    /// Entrée dans la recherche : la première fois, les articles trouvés s'affichent et le plus proche est choisi
+    /// (correspondance exacte d'abord, ex. un scan) ; la deuxième fois, l'article choisi est ajouté.
+    /// </summary>
     [RelayCommand]
     private Task ValiderRecherche() => ExecuterAsync(async () =>
     {
         if (ResultatsVisibles && ResultatSelection is { } choisi)
         {
-            await AjouterArticleAsync(choisi.Id);
+            await AjouterArticleAsync(choisi.Id, _quantiteChoisie);
             return;
         }
         if (string.IsNullOrWhiteSpace(Recherche)) return;
@@ -325,16 +328,13 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
             Erreur($"Aucun article ne correspond à « {texte} ».");
             return;
         }
-        var exact = resultats.Count == 1 || Normalisation.Reference(resultats[0].Code) == Normalisation.Reference(texte)
-            || resultats[0].CodeBarres == texte || resultats[0].RefOE is { } oe && Normalisation.Reference(oe) == Normalisation.Reference(texte);
-        if (exact)
-        {
-            await AjouterArticleAsync(resultats[0].Id, quantite);
-            return;
-        }
+        var cle = Normalisation.Reference(texte);
+        var exact = resultats.FirstOrDefault(r => Normalisation.Reference(r.Code) == cle || r.CodeBarres == texte
+            || r.RefOE is { } oe && Normalisation.Reference(oe) == cle);
         ResultatsArticles.Clear();
         foreach (var r in resultats) ResultatsArticles.Add(r);
-        ResultatSelection = ResultatsArticles[0];
+        ResultatSelection = exact ?? ResultatsArticles[0];
+        _quantiteChoisie = quantite;
         ResultatsVisibles = true;
         Message = null;
     });
@@ -343,8 +343,16 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private Task AjouterResultat(ArticleResultat? article) => ExecuterAsync(async () =>
     {
         article ??= ResultatSelection;
-        if (article is not null) await AjouterArticleAsync(article.Id);
+        if (article is not null) await AjouterArticleAsync(article.Id, _quantiteChoisie);
     });
+
+    /// <summary>↑ ↓ dans la recherche : change l'article choisi sans quitter la case.</summary>
+    public void ChoisirResultat(int sens)
+    {
+        if (!ResultatsVisibles || ResultatsArticles.Count == 0) return;
+        var i = ResultatSelection is null ? -1 : ResultatsArticles.IndexOf(ResultatSelection);
+        ResultatSelection = ResultatsArticles[Math.Clamp(i + sens, 0, ResultatsArticles.Count - 1)];
+    }
 
     [RelayCommand]
     private void FermerResultats()
@@ -369,6 +377,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         LigneSelection = Lignes.First(l => l.ArticleId == articleId);
         Recherche = "";
         ResultatsVisibles = false;
+        _quantiteChoisie = 1;
         if (LigneSelection.StockApres < 0 && !EstOffre)
             Erreur($"Attention : stock insuffisant pour {proposee.Code} (en stock : {proposee.Stock:0.###}).");
         else Message = null;

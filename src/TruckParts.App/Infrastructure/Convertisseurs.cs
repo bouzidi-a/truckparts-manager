@@ -100,7 +100,8 @@ public sealed class TailleFichier : IValueConverter
 /// </summary>
 public sealed class NombreFrancais : IValueConverter
 {
-    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = " " };
+    // Espace insécable entre les milliers (« 4 200,00 ») : l'écran arabe (de droite à gauche) garde le nombre d'un seul tenant.
+    private static readonly NumberFormatInfo Format = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "\u00A0" };
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {

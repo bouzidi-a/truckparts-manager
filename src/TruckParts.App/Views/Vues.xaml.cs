@@ -91,17 +91,19 @@ public partial class ArticlesView : UserControl
         {
             if (e.NewValue is true) Dispatcher.BeginInvoke(() => ChampRecherche.Focus(), System.Windows.Threading.DispatcherPriority.Input);
         };
+        // ↑ ↓ dans la recherche changent l'article choisi sans quitter la case.
         ChampRecherche.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Down) return;
-            Grille.Focus();
+            if (e.Key is not (Key.Down or Key.Up) || DataContext is not ArticlesViewModel vm) return;
+            vm.ChoisirVoisin(e.Key == Key.Down ? 1 : -1);
+            if (vm.Selection is { } choisi) Grille.ScrollIntoView(choisi);
             e.Handled = true;
         };
-        // La grille utilise Entrée pour passer à la ligne suivante : on l'intercepte pour ouvrir la fiche.
+        // Dans la liste, Entrée choisit l'article (sans ouvrir la fiche) ; Ctrl+O ou un double-clic ouvre la fiche.
         Grille.PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Return || DataContext is not ArticlesViewModel vm) return;
-            vm.OuvrirCommand.Execute(null);
+            if (Keyboard.Modifiers == ModifierKeys.Control) vm.VendreCommand.Execute(null);
             e.Handled = true;
         };
     }
@@ -195,8 +197,9 @@ public partial class ImportTiersView : UserControl
 }
 
 /// <summary>
-/// Vente au comptoir : le curseur revient toujours dans la recherche d'articles ; F4 → client, ↓ → résultats ou lignes,
-/// Entrée dans les résultats → ajoute, Suppr dans les lignes → retire, F9 ouvre l'encaissement avec le curseur sur « Espèces ».
+/// Vente au comptoir : le curseur revient toujours dans la recherche d'articles ; F4 → client, ↑ ↓ → choisir dans les
+/// résultats (ou ↓ → lignes), un clic choisit, Entrée ajoute l'article choisi, Suppr dans les lignes → retire, F9 ouvre
+/// l'encaissement avec le curseur sur « Espèces ».
 /// </summary>
 public partial class VenteComptoirView : UserControl
 {
@@ -229,11 +232,17 @@ public partial class VenteComptoirView : UserControl
             ChampClient.Focus();
             e.Handled = true; // sinon F4 ouvrirait l'écran Clients
         };
+        // Les résultats ouverts : ↑ ↓ changent l'article choisi sans quitter la case (Entrée l'ajoute) ; sinon ↓ → les lignes.
         ChampArticle.PreviewKeyDown += (_, e) =>
         {
-            if (e.Key != Key.Down || _vm is null) return;
-            if (_vm.ResultatsVisibles) GrilleResultats.Focus();
-            else GrilleLignes.Focus();
+            if (_vm is null || e.Key is not (Key.Down or Key.Up)) return;
+            if (_vm.ResultatsVisibles)
+            {
+                _vm.ChoisirResultat(e.Key == Key.Down ? 1 : -1);
+                if (_vm.ResultatSelection is { } choisi) GrilleResultats.ScrollIntoView(choisi);
+            }
+            else if (e.Key == Key.Down) GrilleLignes.Focus();
+            else return;
             e.Handled = true;
         };
         GrilleResultats.PreviewKeyDown += (_, e) =>

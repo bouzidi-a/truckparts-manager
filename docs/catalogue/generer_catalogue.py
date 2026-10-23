@@ -311,13 +311,16 @@ fonction("Recherche d'articles", "Article search", "Menu › Articles &amp; Stoc
          "Les mots de la désignation peuvent être dans n'importe quel ordre, sans accents. Les correspondances exactes "
          "viennent en premier. Filtres : famille (avec ses sous-familles), marque et modèle de camion, en stock seulement, "
          "articles désactivés. Le résultat montre le stock (rouge à 0, orange sous le minimum), l'<b>emplacement</b> et le "
-         "prix. Entrée (ou un scan) ouvre le premier résultat ; flèche bas → la liste.",
+         "prix. Entrée (ou un scan) choisit le premier article, ↑ ↓ changent le choix ; le panneau « Article choisi » montre "
+         "stock, prix et emplacement. Ctrl+O ou un double-clic ouvre la fiche, Ctrl+Entrée l'ajoute à la vente.",
          "One box searches the <b>code</b>, the <b>description</b>, <b>all references</b> (OE maker numbers, equivalents, "
          "suppliers, old ones) and the <b>barcode</b>. Numbers are compared without spaces, dots, dashes or slashes: "
          "“51.05501-7174” = “51 05501 7174” = “51055017174”, and part of the number is enough. Words of the description "
          "can be in any order, accents ignored. Exact matches come first. Filters: family (with its sub-families), truck "
          "brand and model, in stock only, deactivated articles. The result shows the stock (red at 0, orange under the "
-         "minimum), the <b>location</b> and the price. Enter (or a scan) opens the first result; down arrow → the list.")
+         "minimum), the <b>location</b> and the price. Enter (or a scan) chooses the first article, ↑ ↓ change the choice; "
+         "the “Article choisi” panel shows stock, price and location. Ctrl+O or a double-click opens the card, Ctrl+Enter "
+         "adds it to the sale.")
 fonction("Fiche article — Général", "Article card — General", "Articles › Nouvel article, ou double-clic / or double-click",
          "Code interne (vide = attribué automatiquement, ART-000001…), désignation, famille / sous-famille, marque de la "
          "pièce, état (<b>Neuf</b>, <b>Échange standard</b>, <b>Occasion</b>), unité (U, JEU, L, KG…), code-barres, "
@@ -499,15 +502,16 @@ fonction("Vente en comptoir", "Counter sale", "Menu › Ventes › Vente en comp
          "L'écran principal du magasin, fait pour le clavier. <b>1. Client</b> : « Client comptoir » par défaut ; F4 cherche "
          "un autre client (nom, téléphone, immatriculation) ; son solde et son plafond s'affichent ; on peut choisir un de ses "
          "camions et ne voir que les pièces compatibles. <b>2. Recherche</b> : taper ou scanner un code, une référence ou un "
-         "code-barres puis Entrée ajoute la ligne ; « 3*F1 » ajoute 3 pièces ; plusieurs résultats → liste (↑ ↓, Entrée). "
+         "code-barres puis Entrée : la pièce la plus proche est choisie, Entrée encore l'ajoute ; ↑ ↓ ou un clic changent "
+         "le choix ; « 3*F1 » ajoute 3 pièces. "
          "<b>3. Lignes</b> : quantité, prix et remise modifiables ; prix du niveau du client ; ligne rouge si le prix est sous "
          "le coût ; stock restant ; case « ancienne rendue » pour la consigne ; Suppr retire la ligne. <b>4. Totaux</b> : "
          "total, remise, consignes, <b>Net à payer</b>. <b>5. Document</b> : ticket, bon de livraison (chiffré ou non), "
          "facture, devis ou proforma.",
          "The store's main screen, made for the keyboard. <b>1. Customer</b>: “Client comptoir” by default; F4 searches another "
          "customer (name, phone, registration); their balance and credit limit are shown; you can pick one of their trucks "
-         "and see only fitting parts. <b>2. Search</b>: type or scan a code, a reference or a barcode then Enter adds the line; "
-         "“3*F1” adds 3 pieces; several results → list (↑ ↓, Enter). <b>3. Lines</b>: quantity, price and discount can be "
+         "and see only fitting parts. <b>2. Search</b>: type or scan a code, a reference or a barcode then Enter: the closest "
+         "part is chosen, Enter again adds it; ↑ ↓ or a click change the choice; “3*F1” adds 3 pieces. <b>3. Lines</b>: quantity, price and discount can be "
          "changed; customer's price level; red line if price is under cost; remaining stock; “old part returned” box for the "
          "core deposit; Delete removes the line. <b>4. Totals</b>: total, discount, deposits, <b>Net to pay</b>. "
          "<b>5. Document</b>: receipt (ticket), delivery note (with or without prices), invoice, quote or proforma.")

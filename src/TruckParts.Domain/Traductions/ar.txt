@@ -967,7 +967,6 @@ DA — par → دج — من طرف
 Remise → التخفيض
 Net à payer → الصافي للدفع
 En attente (F8) → في الانتظار (F8)
-Plusieurs articles correspondent : ↑ ↓ pour choisir, Entrée pour ajouter, Échap pour fermer. → عدة قطع مطابقة: ↑ ↓ للاختيار، Entrée للإضافة، Échap للغلق.
 Encaissement — → القبض —
 Tout en espèces → الكل نقدا
 Tout par chèque → الكل بصك
@@ -1188,3 +1187,12 @@ La gestion du magasin de pièces poids lourds : comptoir, stock, clients, achats
 Recherche par référence OE et équivalences → البحث بالمرجع الأصلي والمعادلات
 Factures A4 à votre modèle, en français et en arabe → فواتير A4 حسب نموذجك، بالفرنسية والعربية
 Sauvegarde automatique chaque jour → نسخة احتياطية تلقائية كل يوم
+# Choisir puis confirmer (articles, vente en comptoir)
+Article choisi → القطعة المختارة
+Ajouter à la vente → إضافة إلى البيع
+Ajouter l'article choisi → إضافة القطعة المختارة
+Modifier la fiche → تعديل البطاقة
+Ctrl+O → Ctrl+O
+Double-clic sur une ligne : ouvrir la fiche. → نقر مزدوج على سطر: فتح البطاقة.
+Aucun article ne correspond : essayez une autre référence ou une partie de la désignation. → لا توجد قطعة مطابقة: جرّب مرجعا آخر أو جزءا من التعيين.
+Choisissez l'article (↑ ↓ ou un clic), puis Entrée pour l'ajouter. Échap pour fermer. → اختر القطعة (↑ ↓ أو نقرة)، ثم Enter لإضافتها. Esc للغلق.

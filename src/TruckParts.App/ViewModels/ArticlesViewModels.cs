@@ -35,6 +35,8 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
     private readonly DispatcherTimer _minuterie = new() { Interval = TimeSpan.FromMilliseconds(300) };
     private int _numeroRecherche;
     private bool _chargement;
+    private readonly bool _peutVendre;
+    private int? _aChoisir;
 
     public ArticlesViewModel(ArticleService articles, ReferentielService referentiels, SessionUtilisateur session, IServiceProvider services)
     {
@@ -43,6 +45,7 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
         _services = services;
         PeutCreer = session.Peut(Permissions.ArticlesGerer);
         PeutImporter = session.Peut(Permissions.ArticlesImporter);
+        _peutVendre = session.Peut(Permissions.VentesVendre);
         _minuterie.Tick += async (_, _) =>
         {
             _minuterie.Stop();
@@ -123,14 +126,45 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
         return ExecuterAsync(RechercherAsync);
     }
 
-    /// <summary>Entrée dans la case de recherche (ou fin d'un scan) : recherche tout de suite puis ouvre le premier résultat.</summary>
+    /// <summary>
+    /// Entrée dans la case de recherche (ou fin d'un scan) : recherche tout de suite et choisit le premier article, sans
+    /// ouvrir sa fiche (Ctrl+O, un double-clic ou « Modifier la fiche » l'ouvrent).
+    /// </summary>
     [RelayCommand]
     private Task ValiderRecherche() => ExecuterAsync(async () =>
     {
         _minuterie.Stop();
         await RechercherAsync();
-        if (Resultats.Count > 0) Ouvrir(Resultats[0]);
+        Selection ??= Resultats.FirstOrDefault();
     });
+
+    /// <summary>Article suivant (+1) ou précédent (−1) de la liste.</summary>
+    public void ChoisirVoisin(int sens)
+    {
+        if (Resultats.Count == 0) return;
+        var i = Selection is null ? -1 : Resultats.IndexOf(Selection);
+        Selection = Resultats[Math.Clamp(i + sens, 0, Resultats.Count - 1)];
+    }
+
+    /// <summary>Montre un article dans la liste et le choisit (ex. depuis la palette Ctrl+K).</summary>
+    public void Choisir(int articleId, string code)
+    {
+        _aChoisir = articleId;
+        Texte = code;
+        _minuterie.Stop();
+        _ = ExecuterAsync(RechercherAsync);
+    }
+
+    public bool PeutVendre => _peutVendre;
+
+    /// <summary>Ajoute l'article choisi à la vente en comptoir (Ctrl+Entrée).</summary>
+    [RelayCommand]
+    private void Vendre()
+    {
+        if (Selection is null || !_peutVendre) return;
+        WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
+        WeakReferenceMessenger.Default.Send(new AjouterArticleVenteMessage(Selection.Id));
+    }
 
     [RelayCommand]
     private void EffacerFiltres()
@@ -194,7 +228,9 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
 
         Resultats.Clear();
         foreach (var r in resultats) Resultats.Add(r);
-        Selection = Resultats.FirstOrDefault();
+        var demande = _aChoisir is { } id ? Resultats.FirstOrDefault(r => r.Id == id) : null;
+        if (demande is not null) _aChoisir = null;
+        Selection = demande ?? Resultats.FirstOrDefault();
         Resume = resultats.Count switch
         {
             0 => "Aucun article trouvé.",

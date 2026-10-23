@@ -15,9 +15,9 @@
     <SolidColorBrush x:Key="B.Superposition" Color="#99000000"/>
 
     <!-- Textes -->
-    <SolidColorBrush x:Key="B.Texte" Color="#E7EBF1"/>
-    <SolidColorBrush x:Key="B.TexteSecondaire" Color="#A2ADBD"/>
-    <SolidColorBrush x:Key="B.TexteDiscret" Color="#6D7A8D"/>
+    <SolidColorBrush x:Key="B.Texte" Color="#F2F5F9"/>
+    <SolidColorBrush x:Key="B.TexteSecondaire" Color="#BAC4D2"/>
+    <SolidColorBrush x:Key="B.TexteDiscret" Color="#8A96A9"/>
 
     <!-- Couleur de la marque -->
     <SolidColorBrush x:Key="B.Accent" Color="#4A7CF5"/>
@@ -43,8 +43,8 @@
     <!-- Menu de gauche -->
     <SolidColorBrush x:Key="B.Menu" Color="#0A0F15"/>
     <SolidColorBrush x:Key="B.MenuBordure" Color="#18202B"/>
-    <SolidColorBrush x:Key="B.MenuTexte" Color="#C2CBD8"/>
-    <SolidColorBrush x:Key="B.MenuTexteDiscret" Color="#65728A"/>
+    <SolidColorBrush x:Key="B.MenuTexte" Color="#DCE3ED"/>
+    <SolidColorBrush x:Key="B.MenuTexteDiscret" Color="#8693A8"/>
     <SolidColorBrush x:Key="B.MenuSurvol" Color="#141C28"/>
     <SolidColorBrush x:Key="B.MenuActif" Color="#1A2A4A"/>
     <SolidColorBrush x:Key="B.MenuAccent" Color="#7AA3FF"/>

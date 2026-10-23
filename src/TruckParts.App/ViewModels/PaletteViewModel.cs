@@ -33,7 +33,8 @@ public sealed record EntreePalette(
 
 /// <summary>
 /// Palette de commandes (Ctrl+K) : on tape une référence, un code, un code-barres ou un mot, et on trouve la pièce
-/// (avec son stock et son prix), l'écran ou l'action. Entrée ouvre, Ctrl+Entrée ajoute la pièce à la vente en comptoir.
+/// (avec son stock et son prix), l'écran ou l'action. Entrée ouvre l'écran ou l'action, et pour une pièce la montre choisie
+/// dans la liste des articles (sans ouvrir sa fiche) ; Ctrl+Entrée ajoute la pièce à la vente en comptoir.
 /// </summary>
 public sealed partial class PaletteViewModel(
     ArticleService articles,

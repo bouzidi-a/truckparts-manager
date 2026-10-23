@@ -17,8 +17,13 @@ Guide: [docs/18-design.md](docs/18-design.md).
   Search fields show an icon and a grey hint. The editable list (expense category) now shows what is typed.
 - **Main window**: dark left menu with the open screen highlighted, reducible to icons (Ctrl+B, kept per PC), user
   menu (password, theme, language, log out), tabs as chips with a fade on change, « Nouvelle vente (F2) » button.
-- **Palette Ctrl+K**: find a part (stock and price shown), a screen or an action from anywhere; Enter opens,
-  Ctrl+Enter adds the part to the counter sale.
+- **Palette Ctrl+K**: find a part (stock and price shown), a screen or an action from anywhere; Enter shows the part
+  chosen in the article list, Ctrl+Enter adds it to the counter sale.
+- **Choose, then confirm**: in Articles, Enter only chooses the article (« Article choisi » panel with stock, price,
+  location); Ctrl+O / double-click opens the card, Ctrl+Enter adds it to the sale. In the counter sale, Enter (or a
+  click) chooses the part and Enter again adds it, even for a single exact match.
+- **Clearer, bolder text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers, chosen row
+  highlighted with an accent bar. Numbers keep their thousands space in Arabic (« 4 200,00 », no longer « 200,00 4 »).
 - **Notifications** in the corner for success messages; **dialogs** in the app's colours instead of Windows message
   boxes (dark theme and Arabic included).
 - **Dashboard** redesigned (quick actions, figure cards, chart with today highlighted and the period total); the

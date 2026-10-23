@@ -27,6 +27,16 @@ keyboard at the counter. Everything below works in light and dark themes and in 
   delivery — shown according to the user's rights), figure cards with coloured icons, the 14-day chart with today in
   the accent colour and the period total, cheques, backups and keyboard shortcuts.
 - **Login window**: brand panel on the left, form on the right.
+- **Choose, then confirm** (no window opens by surprise):
+  - **Articles**: Enter (or a scan) chooses the first article and ↑ ↓ change the choice, without leaving the search
+    box; the « Article choisi » panel shows its stock, price, location and references. **Ctrl+O**, a double-click or
+    « Modifier la fiche » opens the card; **Ctrl+Enter** or « Ajouter à la vente » adds it to the counter sale.
+  - **Counter sale**: Enter shows the matching parts with the closest one chosen (exact code, OE reference or barcode
+    first), ↑ ↓ or a click change it, **Enter again adds it** (« 3*F1 » keeps the quantity until then). A new text
+    clears the choice, so Enter never adds a part from an older search.
+  - **Palette**: Enter on a part shows it chosen in the article list (no card); Ctrl+Enter adds it to the sale.
+- **Text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers; the chosen table row has an
+  accent bar and bold text. Numbers use a non-breaking thousands space (« 4 200,00 »), so they stay whole in Arabic.
 - **Fields and tables**: search fields show an icon and a grey hint; tables have no vertical lines, a hover colour
   and a message in the middle when they are empty (e.g. "La vente est vide : scannez un code-barres…").
 

@@ -117,7 +117,8 @@ One screen, keyboard-first:
 
 1. **Client** (default "Client comptoir"; F4 to pick). Shows solde & plafond in the header.
    Optional: pick one of the client's trucks → search filters to compatible parts.
-2. **Search box** always focused. Type / scan → Enter adds the line.
+2. **Search box** always focused. Type / scan → Enter shows the matching parts with the closest one chosen (exact
+   match first) → Enter again adds it. ↑ ↓ or a click change the choice; nothing is added by a single click.
 3. **Lines grid**: code, désignation, ref OE, qté, prix unitaire (from client price level),
    remise %, total, stock left. Edit qty/price/remise inline (price below cost → warning).
 4. **Totals**: total, remise, consignes, **Net à payer** (in DA; the store doesn't charge TVA —

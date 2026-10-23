@@ -51,7 +51,7 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
 
         PeutVendre = _session.Peut(Permissions.VentesVendre);
         Palette = new PaletteViewModel(services.GetRequiredService<ArticleService>(), EntreesPalette,
-            a => ArticlesViewModel.OuvrirFiche(_services, a.Id, a.Code),
+            ChoisirArticle,
             PeutVendre ? a => VendreArticle(a.Id) : null,
             texte => { TexteRecherche = texte; Rechercher(); });
 
@@ -222,6 +222,13 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
         if (OngletActif is { PeutFermer: true })
             actions.Add(new(GenreEntree.Action, "\uE711", Traduction.T("Fermer l'onglet"), OngletActif.Titre, FermerOngletActif, Droite: "Ctrl+W"));
         return [.. ecrans, .. actions];
+    }
+
+    /// <summary>Montre la pièce choisie dans la liste des articles, sans ouvrir sa fiche.</summary>
+    private void ChoisirArticle(ArticleResultat article)
+    {
+        OuvrirParCode("articles");
+        if (OngletActif is ArticlesViewModel articles) articles.Choisir(article.Id, article.Code);
     }
 
     /// <summary>Ajoute une pièce à la vente en comptoir (l'ouvre au besoin).</summary>
