@@ -389,6 +389,44 @@ public class RechercheTests
     }
 
     [Fact]
+    public async Task Chaque_mot_cherche_aussi_la_famille_la_marque_le_camion_et_l_emplacement()
+    {
+        using var t = await CatalogueAsync();
+        var bosch = (await t.Referentiels.CreerMarqueFabricantAsync("Bosch")).Valeur;
+        var disque = (await t.Articles.RechercherAsync(new FiltreArticles("disque"))).Single();
+        var fiche = (await t.Articles.LireAsync(disque.Id))!;
+        fiche.MarqueFabricantId = bosch;
+        Assert.True((await t.Articles.EnregistrerAsync(fiche)).Ok);
+
+        async Task<string[]> Codes(string texte) =>
+            (await t.Articles.RechercherAsync(new FiltreArticles(texte))).Select(r => r.Code).Order().ToArray();
+
+        Assert.Equal(["FH-001", "FH-002"], await Codes("filtration"));      // famille parente : sous-familles comprises
+        Assert.Equal(["7420541"], await Codes("bosch"));                    // marque du fabricant
+        Assert.Equal(["7420541"], await Codes("embrayage BOSCH"));          // mots mélangés
+        Assert.Equal(["FH-002"], await Codes("tgx"));                       // camion compatible
+        Assert.Equal(["FH-001"], await Codes("filtre premium"));
+        Assert.Equal(["FH-001"], await Codes("A3"));                        // emplacement A-03-2-05
+        Assert.Equal(["FH-001"], await Codes("a-03-2"));
+        Assert.Equal(["FH-001"], await Codes("huile a03"));
+        Assert.Empty(await Codes("A4"));
+    }
+
+    [Theory]
+    [InlineData("A-19-2-05", "A19", true)]
+    [InlineData("A-19-2-05", "a-19", true)]
+    [InlineData("A-19-2-05", "A-19-2", true)]
+    [InlineData("A-03-1", "A3", true)]
+    [InlineData("A-13-1", "A3", false)]
+    [InlineData("A-19-2-05", "B19", false)]
+    [InlineData("CPT-01-3", "CPT1", true)]
+    [InlineData("REC", "rec", true)]
+    [InlineData("A-19", "FILTRE", false)]
+    [InlineData("A-19", "A", false)]
+    public void Un_emplacement_se_tape_avec_ou_sans_tirets_ni_zeros(string code, string saisie, bool attendu) =>
+        Assert.Equal(attendu, ArticleService.EmplacementCorrespond(code, saisie));
+
+    [Fact]
     public async Task Recherche_rapide_sur_un_gros_catalogue()
     {
         using var t = new BaseDeTest();

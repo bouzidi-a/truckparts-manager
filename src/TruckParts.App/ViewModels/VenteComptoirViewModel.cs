@@ -155,6 +155,9 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private bool _saisieChargee;
     // Quantité tapée avant le code (« 3*F1 ») : gardée jusqu'à la confirmation de l'article choisi.
     private decimal _quantiteChoisie = 1;
+    // Recherche pendant la frappe : lancée après une courte pause, une réponse dépassée est ignorée.
+    private readonly DispatcherTimer _minuterieRecherche = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private int _numeroRecherche;
     private readonly TaskCompletionSource _pret = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, SessionUtilisateur session)
@@ -165,6 +168,11 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         _caisse = caisse;
         PeutVendreSousCout = session.Peut(Permissions.VendreSousCout);
         _typeVente = TypesVente[0];
+        _minuterieRecherche.Tick += async (_, _) =>
+        {
+            _minuterieRecherche.Stop();
+            await ExecuterAsync(() => ChercherAsync(false));
+        };
         SelecteurClient = new SelecteurClient(clients);
         SelecteurClient.Choisi += c => _ = ExecuterAsync(() => DefinirClientAsync(c));
         Lignes.CollectionChanged += (_, e) =>
@@ -266,8 +274,14 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     partial void OnClientChanged(ClientResume? value) => OnPropertyChanged(nameof(ClientInfo));
 
-    // Un nouveau texte efface le choix en cours : Entrée ne peut pas ajouter l'article d'une recherche précédente.
-    partial void OnRechercheChanged(string value) => ResultatsVisibles = false;
+    // Un nouveau texte efface le choix en cours (Entrée ne peut pas ajouter l'article d'une recherche précédente) et relance
+    // la recherche pendant la frappe.
+    partial void OnRechercheChanged(string value)
+    {
+        ResultatsVisibles = false;
+        _minuterieRecherche.Stop();
+        if (value.Trim().Length >= 2) _minuterieRecherche.Start();
+    }
 
     partial void OnTypeVenteChanged(Choix<TypeDocument> value) => PaiementVisible = false;
 
@@ -300,8 +314,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     // ---------- Articles ----------
 
     /// <summary>
-    /// Entrée dans la recherche : la première fois, les articles trouvés s'affichent et le plus proche est choisi
-    /// (correspondance exacte d'abord, ex. un scan) ; la deuxième fois, l'article choisi est ajouté.
+    /// Entrée dans la recherche : si les articles trouvés sont affichés (pendant la frappe ou après un premier Entrée),
+    /// l'article choisi est ajouté ; sinon la recherche part tout de suite et le plus proche est choisi.
     /// </summary>
     [RelayCommand]
     private Task ValiderRecherche() => ExecuterAsync(async () =>
@@ -311,8 +325,20 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
             await AjouterArticleAsync(choisi.Id, _quantiteChoisie);
             return;
         }
+        _minuterieRecherche.Stop();
+        await ChercherAsync(true);
+    });
+
+    /// <summary>
+    /// Cherche le texte tapé et affiche les articles, le plus proche choisi (correspondance exacte d'abord, ex. un scan).
+    /// « Aucun article » n'est signalé qu'après Entrée, pas pendant la frappe.
+    /// </summary>
+    private async Task ChercherAsync(bool apresEntree)
+    {
         if (string.IsNullOrWhiteSpace(Recherche)) return;
-        var texte = Recherche.Trim();
+        var tape = Recherche;
+        var numero = ++_numeroRecherche;
+        var texte = tape.Trim();
         // « 3*F1 » : quantité avant le code.
         var quantite = 1m;
         var etoile = texte.IndexOf('*');
@@ -323,9 +349,10 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         }
         var resultats = await _articles.RechercherAsync(new FiltreArticles(texte,
             ModeleVehiculeId: CompatiblesSeulement ? Vehicule?.ModeleVehiculeId : null, Maximum: 50));
+        if (numero != _numeroRecherche || Recherche != tape) return; // le texte a changé entre-temps
         if (resultats.Count == 0)
         {
-            Erreur($"Aucun article ne correspond à « {texte} ».");
+            if (apresEntree) Erreur($"Aucun article ne correspond à « {texte} ».");
             return;
         }
         var cle = Normalisation.Reference(texte);
@@ -337,7 +364,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         _quantiteChoisie = quantite;
         ResultatsVisibles = true;
         Message = null;
-    });
+    }
 
     [RelayCommand]
     private Task AjouterResultat(ArticleResultat? article) => ExecuterAsync(async () =>

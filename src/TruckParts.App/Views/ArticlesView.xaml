@@ -33,12 +33,12 @@
             <StackPanel>
                 <TextBlock Text="Articles" Style="{StaticResource Titre}"/>
                 <TextBlock Style="{StaticResource Secondaire}"
-                           Text="Tapez un code, une référence OE ou d'équivalence (avec ou sans points, tirets, espaces), un code-barres ou des mots de la désignation."/>
+                           Text="Tapez une référence OE ou d'équivalence (avec ou sans points, tirets, espaces), un code, un code-barres, des mots de la désignation, une famille, une marque, un camion ou un emplacement (A19). Les mots se combinent : « plaquette man a19 »."/>
             </StackPanel>
         </DockPanel>
 
         <!-- Recherche -->
-        <TextBox x:Name="ChampRecherche" Grid.Row="1" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Icone="&#xE721;" infra:Interface.Indice="Code, référence OE ou d'équivalence, code-barres, désignation…"
+        <TextBox x:Name="ChampRecherche" Grid.Row="1" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Icone="&#xE721;" infra:Interface.Indice="Réf. OE, code, désignation, famille, marque, camion, emplacement (A19)…"
                  FontSize="18" Padding="10,8" FontFamily="Consolas">
             <TextBox.InputBindings>
                 <KeyBinding Key="Return" Command="{Binding ValiderRechercheCommand}"/>
@@ -77,10 +77,10 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Code" Width="120" Binding="{Binding Code}" FontWeight="SemiBold"/>
-                <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
-                <DataGridTextColumn Header="Marque" Width="110" Binding="{Binding Marque}"/>
-                <DataGridTextColumn Header="Réf. OE" Width="140" Binding="{Binding RefOE}" FontFamily="Consolas"/>
+                <DataGridTextColumn Header="Réf. OE" Width="140" Binding="{Binding RefOE}" FontFamily="Consolas" FontWeight="Bold"/>
+                <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}"/>
+                <DataGridTextColumn Header="Désignation" Width="2*" MinWidth="240" Binding="{Binding Designation}"/>
+                <DataGridTextColumn Header="Marque" Width="100" Binding="{Binding Marque}"/>
                 <DataGridTemplateColumn Header="Stock" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -96,7 +96,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Emplacement" Width="120" Binding="{Binding Emplacement}" FontFamily="Consolas" FontWeight="SemiBold"/>
+                <DataGridTextColumn Header="Emplacement" Width="110" Binding="{Binding Emplacement}" FontFamily="Consolas" FontWeight="SemiBold"/>
                 <DataGridTemplateColumn Header="Prix détail" Width="110">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
@@ -104,8 +104,8 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="État" Width="120" Binding="{Binding EtatLibelle}"/>
-                <DataGridTextColumn Header="Famille" Width="*" Binding="{Binding Famille}"/>
+                <DataGridTextColumn Header="État" Width="90" Binding="{Binding EtatLibelle}"/>
+                <DataGridTextColumn Header="Famille" Width="*" MinWidth="100" Binding="{Binding Famille}"/>
             </DataGrid.Columns>
         </DataGrid>
 
@@ -115,8 +115,13 @@
             <StackPanel>
                 <TextBlock Text="Article choisi" Style="{StaticResource Etiquette}" Margin="0,0,0,6"/>
                 <TextBlock Text="{Binding Designation}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding Code}" FontFamily="Consolas" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0"
-                           Foreground="{DynamicResource B.AccentTexte}"/>
+                <TextBlock FontFamily="Consolas" FontSize="15" FontWeight="Bold" Margin="0,6,0,0" Foreground="{DynamicResource B.AccentTexte}"
+                           Visibility="{Binding RefOE, Converter={StaticResource SiRempli}}">
+                    <Run Text="OE"/> <Run Text="{Binding RefOE, Mode=OneWay}"/>
+                </TextBlock>
+                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" Margin="0,2,0,0">
+                    <Run Text="Code du magasin :"/> <Run Text="{Binding Code, Mode=OneWay}" FontFamily="Consolas"/>
+                </TextBlock>
                 <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -157,8 +162,8 @@
                     </Grid.RowDefinitions>
                     <TextBlock Text="Emplacement" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
                     <TextBlock Grid.Column="1" Text="{Binding Emplacement, TargetNullValue='—'}" FontFamily="Consolas" FontWeight="SemiBold" Margin="0,3"/>
-                    <TextBlock Grid.Row="1" Text="Réf. OE" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding RefOE, TargetNullValue='—'}" FontFamily="Consolas" Margin="0,3" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Row="1" Text="Code-barres" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CodeBarres, TargetNullValue='—'}" FontFamily="Consolas" Margin="0,3" TextWrapping="Wrap"/>
                     <TextBlock Grid.Row="2" Text="Marque" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
                     <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Marque, TargetNullValue='—'}" Margin="0,3"/>
                     <TextBlock Grid.Row="3" Text="Famille" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>

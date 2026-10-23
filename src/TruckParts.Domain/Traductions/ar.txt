@@ -1196,3 +1196,7 @@ Ctrl+O → Ctrl+O
 Double-clic sur une ligne : ouvrir la fiche. → نقر مزدوج على سطر: فتح البطاقة.
 Aucun article ne correspond : essayez une autre référence ou une partie de la désignation. → لا توجد قطعة مطابقة: جرّب مرجعا آخر أو جزءا من التعيين.
 Choisissez l'article (↑ ↓ ou un clic), puis Entrée pour l'ajouter. Échap pour fermer. → اختر القطعة (↑ ↓ أو نقرة)، ثم Enter لإضافتها. Esc للغلق.
+Code du magasin : → رمز المحل :
+Tapez une référence OE ou d'équivalence (avec ou sans points, tirets, espaces), un code, un code-barres, des mots de la désignation, une famille, une marque, un camion ou un emplacement (A19). Les mots se combinent : « plaquette man a19 ». → اكتب مرجعا أصليا OE أو معادلا (بالنقاط والشرطات والفراغات أو بدونها)، رمزا، رمزا شريطيا، كلمات من التعيين، عائلة، علامة، شاحنة أو موقعا (A19). الكلمات تُجمع: « plaquette man a19 ».
+Réf. OE, code, désignation, famille, marque, camion, emplacement (A19)… → المرجع الأصلي، الرمز، التعيين، العائلة، العلامة، الشاحنة، الموقع (A19)…
+Scannez ou tapez une réf. OE, un code, une désignation, une marque, un emplacement… puis Entrée → امسح أو اكتب مرجعا أصليا، رمزا، تعيينا، علامة، موقعا… ثم Enter

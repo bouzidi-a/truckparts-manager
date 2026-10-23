@@ -31,9 +31,14 @@ keyboard at the counter. Everything below works in light and dark themes and in 
   - **Articles**: Enter (or a scan) chooses the first article and ↑ ↓ change the choice, without leaving the search
     box; the « Article choisi » panel shows its stock, price, location and references. **Ctrl+O**, a double-click or
     « Modifier la fiche » opens the card; **Ctrl+Enter** or « Ajouter à la vente » adds it to the counter sale.
-  - **Counter sale**: Enter shows the matching parts with the closest one chosen (exact code, OE reference or barcode
-    first), ↑ ↓ or a click change it, **Enter again adds it** (« 3*F1 » keeps the quantity until then). A new text
+  - **Counter sale**: the matching parts appear **while typing** (after a short pause) with the closest one chosen
+    (exact code, OE reference or barcode first); ↑ ↓ or a click change it; **Enter adds the chosen part**. After a fast
+    scan, the first Enter shows the part and the second adds it. « 3*F1 » keeps the quantity until then. A new text
     clears the choice, so Enter never adds a part from an older search.
+  - **Search words** also find the family, the brand, a compatible truck and the location (« A19 », « A-19 », « A3 »
+    for `A-03`), combined in any order (« plaquette man a19 »).
+  - **OE reference first**: in the article list, the counter sale and the palette, the OE reference comes before the
+    store code (the code stays the store's own unique number for each article).
   - **Palette**: Enter on a part shows it chosen in the article list (no card); Ctrl+Enter adds it to the sale.
 - **Text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers; the chosen table row has an
   accent bar and bold text. Numbers use a non-breaking thousands space (« 4 200,00 »), so they stay whole in Arabic.

@@ -22,6 +22,10 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Choose, then confirm**: in Articles, Enter only chooses the article (« Article choisi » panel with stock, price,
   location); Ctrl+O / double-click opens the card, Ctrl+Enter adds it to the sale. In the counter sale, Enter (or a
   click) chooses the part and Enter again adds it, even for a single exact match.
+- **Search, everywhere articles are searched**: each word can match the designation, code, references, barcode,
+  **family**, **brand**, a **compatible truck** or the **location** (« A19 », « A-19 », « A3 » for A-03), in any order
+  (« plaquette man a19 »). The counter sale now searches **while typing**; Enter adds the chosen part.
+- **OE reference first** in the article list, the counter sale and the palette; the store code comes after it.
 - **Clearer, bolder text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers, chosen row
   highlighted with an accent bar. Numbers keep their thousands space in Arabic (« 4 200,00 », no longer « 200,00 4 »).
 - **Notifications** in the corner for success messages; **dialogs** in the app's colours instead of Windows message

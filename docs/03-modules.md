@@ -57,12 +57,17 @@ Tableau de bord
 | Fournisseurs | Which suppliers sell it, their reference, their last price, delay |
 
 **Search rules (the most important feature of the app)**
-- One box. Searches code, désignation, **all references**, barcode.
+- One box, searching **as you type**. Searches code, désignation, **all references**, barcode, and also the
+  **family**, the **brand**, the **compatible trucks** and the **location**. Several words combine in any order, each
+  word matching any of these (« plaquette man a19 »).
+- Locations are typed with or without dashes or leading zeros: « A19 », « A-19 » → `A-19-…`; « A3 » → `A-03-…`.
+  A location word needs a digit (or the exact code, e.g. « REC »).
 - Normalise: remove spaces, `.`, `-`, `/`, uppercase. `51.05501-7174` = `51055017174`.
 - Partial match anywhere in the number.
 - Filters: famille, marque camion, modèle, en stock only.
-- Result grid shows: code, désignation, marque, OE ref, **stock** (red if 0), emplacement, prix.
-- Scanning a barcode adds directly to the current sale.
+- Result grid shows: **OE ref first**, then the store code, désignation, marque, **stock** (red if 0), emplacement, prix.
+- At the counter, the matching parts appear while typing with the closest one chosen; Enter adds it (after a scan,
+  the first Enter shows the part, the second adds it).
 
 **Other screens**
 - **Mouvements de stock**: every in/out with reason (vente, achat, ajustement, retour, inventaire, casse).
@@ -117,8 +122,9 @@ One screen, keyboard-first:
 
 1. **Client** (default "Client comptoir"; F4 to pick). Shows solde & plafond in the header.
    Optional: pick one of the client's trucks → search filters to compatible parts.
-2. **Search box** always focused. Type / scan → Enter shows the matching parts with the closest one chosen (exact
-   match first) → Enter again adds it. ↑ ↓ or a click change the choice; nothing is added by a single click.
+2. **Search box** always focused. While typing, the matching parts appear with the closest one chosen (exact
+   match first); Enter adds the chosen part. If nothing is shown yet (fast scan + Enter), the first Enter shows the
+   parts and the second adds. ↑ ↓ or a click change the choice; nothing is added by a single click.
 3. **Lines grid**: code, désignation, ref OE, qté, prix unitaire (from client price level),
    remise %, total, stock left. Edit qty/price/remise inline (price below cost → warning).
 4. **Totals**: total, remise, consignes, **Net à payer** (in DA; the store doesn't charge TVA —

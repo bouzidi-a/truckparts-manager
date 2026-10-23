@@ -83,8 +83,10 @@ public sealed class ArticleService(
 
     /// <summary>
     /// Recherche dans le code, la désignation, toutes les références (y compris celles des fournisseurs) et le code-barres.
-    /// Les numéros sont comparés sans espaces ni séparateurs, n'importe où dans le numéro ;
-    /// les mots de la désignation peuvent être dans n'importe quel ordre, sans tenir compte des accents.
+    /// Les numéros sont comparés sans espaces ni séparateurs, n'importe où dans le numéro.
+    /// Plusieurs mots, dans n'importe quel ordre et sans tenir compte des accents : chaque mot doit se retrouver dans la
+    /// désignation, le code, une référence, le code-barres, la famille, la marque, un camion compatible ou l'emplacement
+    /// (« plaquette man a19 »). Un emplacement se tape avec ou sans tirets ni zéros : « A19 », « A-19 », « A3 » pour A-03.
     /// Les correspondances exactes passent en premier.
     /// </summary>
     public async Task<IReadOnlyList<ArticleResultat>> RechercherAsync(FiltreArticles filtre)
@@ -104,8 +106,25 @@ public sealed class ArticleService(
         var mots = Normalisation.Texte(filtre.Texte).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (mots.Length > 0)
         {
+            var listes = await ListesRechercheAsync(db);
             var parDesignation = db.Articles.AsQueryable();
-            foreach (var mot in mots) parDesignation = parDesignation.Where(a => a.DesignationRecherche.Contains(mot));
+            foreach (var mot in mots)
+            {
+                var motRef = Normalisation.Reference(mot);
+                var numero = motRef.Length >= 2;
+                var familles = listes.Familles.Where(f => f.Nom.Contains(mot)).SelectMany(f => f.Ids).Distinct().ToList();
+                var marques = listes.Marques.Where(m => m.Nom.Contains(mot)).Select(m => m.Id).ToList();
+                var modeles = listes.Modeles.Where(m => m.Nom.Contains(mot)).Select(m => m.Id).ToList();
+                var emplacements = listes.Emplacements.Where(e => EmplacementCorrespond(e.Nom, mot)).Select(e => e.Id).ToList();
+                parDesignation = parDesignation.Where(a => a.DesignationRecherche.Contains(mot)
+                    || (numero && (a.CodeNormalise.Contains(motRef)
+                        || (a.CodeBarres != null && a.CodeBarres.Contains(motRef))
+                        || a.References.Any(r => r.NumeroNormalise.Contains(motRef))))
+                    || (a.FamilleId != null && familles.Contains(a.FamilleId.Value))
+                    || (a.MarqueFabricantId != null && marques.Contains(a.MarqueFabricantId.Value))
+                    || a.Compatibilites.Any(c => modeles.Contains(c.ModeleVehiculeId))
+                    || a.Emplacements.Any(e => emplacements.Contains(e.EmplacementId)));
+            }
             var idsDesignation = parDesignation.Select(a => a.Id);
 
             if (reference.Length > 0)
@@ -147,6 +166,73 @@ public sealed class ArticleService(
                 x.Article.Emplacements.Where(e => e.Principal).Select(e => e.Emplacement.Code).FirstOrDefault(),
                 x.Article.PrixDetail, x.Article.Etat, x.Article.Actif))
             .ToListAsync();
+    }
+
+    private sealed record NomRecherche(int Id, string Nom);
+    private sealed record FamilleRecherche(string Nom, int[] Ids);
+    private sealed record ListesRecherche(
+        IReadOnlyList<FamilleRecherche> Familles, IReadOnlyList<NomRecherche> Marques,
+        IReadOnlyList<NomRecherche> Modeles, IReadOnlyList<NomRecherche> Emplacements);
+
+    /// <summary>
+    /// Familles (avec leurs sous-familles), marques, modèles de camions (« RENAULT PREMIUM ») et emplacements, aux noms
+    /// normalisés : de petites listes lues en mémoire pour savoir à quoi correspond chaque mot tapé.
+    /// </summary>
+    private static async Task<ListesRecherche> ListesRechercheAsync(TruckPartsDbContext db)
+    {
+        var familles = await db.Familles.AsNoTracking().Select(f => new { f.Id, f.Nom, f.ParentId }).ToListAsync();
+        var marques = await db.MarquesFabricants.AsNoTracking().Select(m => new { m.Id, m.Nom }).ToListAsync();
+        var modeles = await db.ModelesVehicules.AsNoTracking().Select(m => new { m.Id, m.Nom, Marque = m.MarqueVehicule.Nom }).ToListAsync();
+        var emplacements = await db.Emplacements.AsNoTracking().Select(e => new { e.Id, e.Code }).ToListAsync();
+        return new ListesRecherche(
+            familles.Select(f => new FamilleRecherche(Normalisation.Texte(f.Nom),
+                [f.Id, .. familles.Where(sf => sf.ParentId == f.Id).Select(sf => sf.Id)])).ToList(),
+            marques.Select(m => new NomRecherche(m.Id, Normalisation.Texte(m.Nom))).ToList(),
+            modeles.Select(m => new NomRecherche(m.Id, Normalisation.Texte($"{m.Marque} {m.Nom}"))).ToList(),
+            emplacements.Select(e => new NomRecherche(e.Id, e.Code)).ToList());
+    }
+
+    /// <summary>
+    /// Un mot désigne-t-il cet emplacement ? Il faut un chiffre (« A19 », « CPT1 ») ou le code exact (« REC »). Les morceaux
+    /// sont comparés un à un, les nombres sans leurs zéros : « A19 » et « A-19 » → A-19-2-05, « A3 » → A-03-1.
+    /// </summary>
+    public static bool EmplacementCorrespond(string code, string mot)
+    {
+        var cle = Normalisation.Reference(mot);
+        if (cle.Length == 0) return false;
+        var codeNormalise = Normalisation.Reference(code);
+        if (codeNormalise == cle) return true;
+        if (!cle.Any(char.IsAsciiDigit)) return false;
+        if (codeNormalise.StartsWith(cle, StringComparison.Ordinal)) return true;
+        var morceauxCode = Morceaux(code);
+        var morceauxMot = Morceaux(mot);
+        if (morceauxMot.Count == 0 || morceauxMot.Count > morceauxCode.Count) return false;
+        for (var i = 0; i < morceauxMot.Count; i++)
+        {
+            var (c, m) = (morceauxCode[i], morceauxMot[i]);
+            var egal = int.TryParse(c, out var nc) && int.TryParse(m, out var nm) ? nc == nm : c == m;
+            if (!egal) return false;
+        }
+        return true;
+    }
+
+    /// <summary>« A-19-2-05 » → A, 19, 2, 05 ; « A19 » → A, 19 (lettres et chiffres séparés).</summary>
+    private static List<string> Morceaux(string texte)
+    {
+        var morceaux = new List<string>();
+        var courant = new System.Text.StringBuilder();
+        foreach (var c in Normalisation.SansAccents(texte).ToUpperInvariant())
+        {
+            var lettreOuChiffre = char.IsAsciiLetterOrDigit(c);
+            if (courant.Length > 0 && (!lettreOuChiffre || char.IsAsciiDigit(c) != char.IsAsciiDigit(courant[^1])))
+            {
+                morceaux.Add(courant.ToString());
+                courant.Clear();
+            }
+            if (lettreOuChiffre) courant.Append(c);
+        }
+        if (courant.Length > 0) morceaux.Add(courant.ToString());
+        return morceaux;
     }
 
     public async Task<ArticleFiche?> LireAsync(int id)

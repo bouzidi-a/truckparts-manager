@@ -140,8 +140,9 @@ public sealed partial class PaletteViewModel(
 
     private EntreePalette Piece(ArticleResultat a)
     {
-        var details = new List<string> { a.Code };
-        if (!string.IsNullOrWhiteSpace(a.RefOE)) details.Add($"{Traduction.T("Réf. OE")} {a.RefOE}");
+        var details = new List<string>();
+        if (!string.IsNullOrWhiteSpace(a.RefOE)) details.Add($"OE {a.RefOE}");
+        details.Add(a.Code);
         if (!string.IsNullOrWhiteSpace(a.Marque)) details.Add(a.Marque);
         if (!string.IsNullOrWhiteSpace(a.Emplacement)) details.Add($"{Traduction.T("Empl.")} {a.Emplacement}");
         var etat = a.EnRupture ? "rupture" : a.SousMinimum ? "bas" : "ok";

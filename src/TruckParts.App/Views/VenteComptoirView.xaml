@@ -99,7 +99,7 @@
         <!-- Recherche d'article -->
         <DockPanel Grid.Row="2" Margin="0,0,0,8">
             <TextBlock DockPanel.Dock="Right" Text="{Binding Origine}" Style="{StaticResource Secondaire}" VerticalAlignment="Center" Margin="12,0,0,0"/>
-            <TextBox x:Name="ChampArticle" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Icone="&#xE8EC;" infra:Interface.Indice="Scannez ou tapez un code, une référence OE, une désignation… puis Entrée" FontSize="18" Padding="10,8" FontFamily="Consolas"
+            <TextBox x:Name="ChampArticle" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Icone="&#xE8EC;" infra:Interface.Indice="Scannez ou tapez une réf. OE, un code, une désignation, une marque, un emplacement… puis Entrée" FontSize="18" Padding="10,8" FontFamily="Consolas"
                      ToolTip="Code, référence OE, code-barres ou désignation, puis Entrée. « 3*F1 » ajoute 3 pièces.">
                 <TextBox.InputBindings>
                     <KeyBinding Key="Return" Command="{Binding ValiderRechercheCommand}"/>
@@ -131,9 +131,9 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
+                <DataGridTextColumn Header="Réf. OE" Width="120" Binding="{Binding Reference, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontWeight="Bold"/>
+                <DataGridTextColumn Header="Code" Width="100" Binding="{Binding Code, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation, Mode=OneWay}" IsReadOnly="True"/>
-                <DataGridTextColumn Header="Réf. OE" Width="120" Binding="{Binding Reference, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas"/>
                 <DataGridTextColumn Header="Empl." Width="85" Binding="{Binding Emplacement, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Qté" Width="65" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
                 <DataGridTextColumn Header="Prix unit." Width="100" Binding="{Binding PrixUnitaire, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
@@ -269,10 +269,10 @@
                 </DockPanel>
                 <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Réf. OE" Width="130" Binding="{Binding RefOE}" FontFamily="Consolas" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="Code" Width="100" Binding="{Binding Code}"/>
                         <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
                         <DataGridTextColumn Header="Marque" Width="100" Binding="{Binding Marque}"/>
-                        <DataGridTextColumn Header="Réf. OE" Width="130" Binding="{Binding RefOE}" FontFamily="Consolas"/>
                         <DataGridTextColumn Header="Stock" Width="65" Binding="{Binding Stock, Converter={StaticResource Nombre}}"/>
                         <DataGridTextColumn Header="Empl." Width="90" Binding="{Binding Emplacement}"/>
                         <DataGridTextColumn Header="Prix détail" Width="100" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
