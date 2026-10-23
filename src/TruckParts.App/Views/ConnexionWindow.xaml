@@ -23,27 +23,26 @@
             </Border.Background>
             <Grid Margin="36,40">
                 <StackPanel VerticalAlignment="Top">
-                    <Border Width="48" Height="48" CornerRadius="13" HorizontalAlignment="Left" Background="#26FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1">
-                        <TextBlock Text="&#xE804;" Style="{StaticResource Icone}" FontSize="24" HorizontalAlignment="Center" Foreground="#FFFFFF"/>
-                    </Border>
+                    <Image Source="pack://application:,,,/TruckParts.App;component/Images/logo.png" Width="64" Height="64"
+                           HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="TruckParts Manager" FontFamily="{StaticResource Police.Titres}" FontSize="24" FontWeight="SemiBold"
                                Foreground="#FFFFFF" Margin="0,22,0,6"/>
                     <TextBlock Text="La gestion du magasin de pièces poids lourds : comptoir, stock, clients, achats et caisse."
                                TextWrapping="Wrap" FontSize="14" Foreground="#C7D3EA" LineHeight="21"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Bottom" TextElement.Foreground="#C7D3EA">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <DockPanel Margin="0,0,0,10">
                         <TextBlock Text="&#xE73E;" Style="{StaticResource Icone}" FontSize="12" Foreground="#8FB0FF"/>
-                        <TextBlock Text="Recherche par référence OE et équivalences" Margin="10,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Recherche par référence OE et équivalences" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,10">
                         <TextBlock Text="&#xE73E;" Style="{StaticResource Icone}" FontSize="12" Foreground="#8FB0FF"/>
-                        <TextBlock Text="Factures A4 à votre modèle, en français et en arabe" Margin="10,0,0,0"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Factures A4 à votre modèle, en français et en arabe" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                    </DockPanel>
+                    <DockPanel>
                         <TextBlock Text="&#xE73E;" Style="{StaticResource Icone}" FontSize="12" Foreground="#8FB0FF"/>
-                        <TextBlock Text="Sauvegarde automatique chaque jour" Margin="10,0,0,0"/>
-                    </StackPanel>
+                        <TextBlock Text="Sauvegarde automatique chaque jour" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                    </DockPanel>
                 </StackPanel>
             </Grid>
         </Border>

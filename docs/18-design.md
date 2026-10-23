@@ -26,7 +26,10 @@ keyboard at the counter. Everything below works in light and dark themes and in 
 - **Dashboard**: date and greeting, quick actions (new sale, articles, clients, collect from a client, receive a
   delivery — shown according to the user's rights), figure cards with coloured icons, the 14-day chart with today in
   the accent colour and the period total, cheques, backups and keyboard shortcuts.
-- **Login window**: brand panel on the left, form on the right.
+- **Login window**: brand panel on the left (with the logo), form on the right.
+- **Logo** (`src/TruckParts.App/Images/logo.png`, `app.ico` with 10 sizes from 16 to 256 px): white truck, amber gear for
+  the parts, blue tile. Regenerate with `python docs/logo/generer_logo.py`. It is the program icon and every window's
+  icon (`FenetreStyle`).
 - **Choose, then confirm** (no window opens by surprise):
   - **Articles**: Enter (or a scan) chooses the first article and ↑ ↓ change the choice, without leaving the search
     box; the « Article choisi » panel shows its stock, price, location and references. **Ctrl+O**, a double-click or

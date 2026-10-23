@@ -13,6 +13,7 @@
 
     <!-- Fenêtres -->
     <Style x:Key="FenetreStyle" TargetType="Window">
+        <Setter Property="Icon" Value="pack://application:,,,/TruckParts.App;component/Images/app.ico"/>
         <Setter Property="Background" Value="{DynamicResource B.Fond}"/>
         <Setter Property="Foreground" Value="{DynamicResource B.Texte}"/>
         <Setter Property="FontFamily" Value="{StaticResource Police.Texte}"/>

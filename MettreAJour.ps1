@@ -3,7 +3,9 @@
 # 1. Récupère la dernière version : depuis GitHub si le PC y accède, sinon depuis un fichier
 #    « .bundle » envoyé par votre assistant (placé dans ce dossier ou dans Téléchargements).
 # 2. Compile l'application et la lance.
-# 3. Crée (une fois) un raccourci « TruckParts Manager » sur le Bureau.
+# 3. Met sur le Bureau deux raccourcis : « TruckParts Manager » ouvre directement le programme (sans fenêtre noire),
+#    « Mettre à jour TruckParts » relance cette mise à jour.
+# La branche installée est retenue (-Branche option-design une fois suffit) : sans -Branche, la même est reprise.
 #
 # Compatible Windows PowerShell 5.1 (déjà installé sur Windows 10 et 11).
 # Lancement : double-clic sur MettreAJour.cmd (qui appelle ce script).
@@ -11,13 +13,18 @@
 param(
     [switch]$SansLancer,      # met à jour et compile, sans ouvrir l'application
     [switch]$Diagnostic,      # affiche seulement le test de connexion à GitHub
-    [string]$Branche = 'main'   # branche à installer (ex. -Branche etape-5-achats pour essayer une étape)
+    [string]$Branche = ''       # branche à installer (ex. -Branche option-design) ; vide = la dernière installée, sinon main
 )
 
 $Depot = 'https://github.com/bouzidi-a/truckparts-manager.git'
 $Dossier = $PSScriptRoot
 $Projet = Join-Path $Dossier 'src\TruckParts.App\TruckParts.App.csproj'
 $Exe = Join-Path $Dossier 'src\TruckParts.App\bin\Release\net10.0-windows\TruckParts.App.exe'
+$FichierBranche = Join-Path $env:LOCALAPPDATA 'TruckPartsManager\branche-installee.txt'
+if (-not $Branche) {
+    $Branche = if (Test-Path $FichierBranche) { (Get-Content $FichierBranche -Raw).Trim() } else { '' }
+    if (-not $Branche) { $Branche = 'main' }
+}
 
 function Titre($texte) { Write-Host ''; Write-Host "== $texte ==" -ForegroundColor Cyan }
 function Ok($texte) { Write-Host "  [OK] $texte" -ForegroundColor Green }
@@ -62,22 +69,28 @@ function Diagnostic-Github {
     Info 'Solutions : partage de connexion du téléphone, VPN, ou fichier .bundle envoyé par votre assistant.'
 }
 
-function Creer-Raccourci {
+function Creer-Raccourcis {
     $bureau = [Environment]::GetFolderPath('Desktop')
-    if (-not $bureau) { return }
-    $lien = Join-Path $bureau 'TruckParts Manager.lnk'
-    if (Test-Path $lien) { return }
+    if (-not $bureau -or -not (Test-Path $Exe)) { return }
     try {
         $shell = New-Object -ComObject WScript.Shell
-        $raccourci = $shell.CreateShortcut($lien)
-        $raccourci.TargetPath = Join-Path $Dossier 'MettreAJour.cmd'
-        $raccourci.WorkingDirectory = $Dossier
-        $raccourci.Description = 'Met à jour puis lance TruckParts Manager'
-        if (Test-Path $Exe) { $raccourci.IconLocation = "$Exe,0" }
-        $raccourci.Save()
-        Ok "Raccourci créé sur le Bureau : « TruckParts Manager ». / Desktop shortcut created."
+        # Le programme lui-même : il s'ouvre directement, avec son logo (refait à chaque fois pour corriger un ancien raccourci).
+        $programme = $shell.CreateShortcut((Join-Path $bureau 'TruckParts Manager.lnk'))
+        $programme.TargetPath = $Exe
+        $programme.WorkingDirectory = Split-Path $Exe
+        $programme.Description = 'TruckParts Manager'
+        $programme.IconLocation = "$Exe,0"
+        $programme.Save()
+        # La mise à jour, à part.
+        $miseAJour = $shell.CreateShortcut((Join-Path $bureau 'Mettre à jour TruckParts.lnk'))
+        $miseAJour.TargetPath = Join-Path $Dossier 'MettreAJour.cmd'
+        $miseAJour.WorkingDirectory = $Dossier
+        $miseAJour.Description = 'Met à jour puis lance TruckParts Manager'
+        $miseAJour.IconLocation = "$env:SystemRoot\System32\shell32.dll,238"
+        $miseAJour.Save()
+        Ok 'Raccourcis du Bureau : « TruckParts Manager » et « Mettre à jour TruckParts ». / Desktop shortcuts ready.'
     } catch {
-        Attention "Raccourci non créé : $($_.Exception.Message)"
+        Attention "Raccourcis non créés : $($_.Exception.Message)"
     }
 }
 
@@ -167,7 +180,12 @@ if ($LASTEXITCODE -ne 0) {
 }
 Ok 'Application compilée.'
 
-Creer-Raccourci
+# Branche retenue pour la prochaine mise à jour sans -Branche.
+New-Item -ItemType Directory -Force -Path (Split-Path $FichierBranche) | Out-Null
+Set-Content -Path $FichierBranche -Value $Branche -Encoding ASCII
+Info "Branche installée : $Branche (reprise à la prochaine mise à jour)."
+
+Creer-Raccourcis
 
 if ($SansLancer) { Pause-Fin; exit 0 }
 Titre 'Lancement / Starting'

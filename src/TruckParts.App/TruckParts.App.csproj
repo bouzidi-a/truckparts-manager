@@ -22,6 +22,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- Icône du programme (barre des tâches, raccourci du Bureau) : docs/logo/generer_logo.py -->
+    <ApplicationIcon>Images\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\logo.png" />
+    <Resource Include="Images\app.ico" />
+  </ItemGroup>
 
 </Project>

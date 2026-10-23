@@ -26,6 +26,11 @@ Guide: [docs/18-design.md](docs/18-design.md).
   **family**, **brand**, a **compatible truck** or the **location** (« A19 », « A-19 », « A3 » for A-03), in any order
   (« plaquette man a19 »). The counter sale now searches **while typing**; Enter adds the chosen part.
 - **OE reference first** in the article list, the counter sale and the palette; the store code comes after it.
+- **Logo**: a white truck with an amber gear on a blue tile, used as the program icon (taskbar, title bars, desktop
+  shortcut), in the left menu and on the login window (`docs/logo/generer_logo.py` regenerates it).
+- **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
+  has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
+  to `main` (which had silently reinstalled the old stage 4b version).
 - **Clearer, bolder text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers, chosen row
   highlighted with an accent bar. Numbers keep their thousands space in Arabic (« 4 200,00 », no longer « 200,00 4 »).
 - **Notifications** in the corner for success messages; **dialogs** in the app's colours instead of Windows message

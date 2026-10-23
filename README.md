@@ -19,7 +19,10 @@ dotnet run --project src/TruckParts.App
 
 **Update and start in one double-click:** `MettreAJour.cmd` gets the latest version (from GitHub, or from an
 update file `*.bundle` saved in the project folder, Downloads or Desktop when GitHub is blocked), builds and starts
-the app, and creates a desktop shortcut « TruckParts Manager ». `MettreAJour.cmd -Diagnostic` checks the GitHub connection.
+the app, and puts two desktop shortcuts: « TruckParts Manager » opens the app directly (no console window) and
+« Mettre à jour TruckParts » runs the update again. The installed branch is remembered: `MettreAJour.cmd -Branche
+option-design` once, then the update shortcut keeps that branch (default `main`). `MettreAJour.cmd -Diagnostic` checks
+the GitHub connection.
 
 On first launch the app asks for the store name and creates the administrator account.
 Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](docs/12-architecture.md).

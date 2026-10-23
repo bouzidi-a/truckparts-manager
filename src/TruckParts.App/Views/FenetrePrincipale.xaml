@@ -230,15 +230,8 @@
                 <!-- Marque -->
                 <Grid DockPanel.Dock="Top" Height="64" Margin="15,0,12,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="36" Height="36" CornerRadius="10">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#3B6EF6" Offset="0"/>
-                                    <GradientStop Color="#1E40C0" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="&#xE804;" Style="{StaticResource Icone}" FontSize="18" HorizontalAlignment="Center" Foreground="#FFFFFF"/>
-                        </Border>
+                        <Image Source="pack://application:,,,/TruckParts.App;component/Images/logo.png" Width="38" Height="38"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding MenuReduit, Converter={StaticResource SiFaux}}">
                             <TextBlock Text="TruckParts" FontFamily="{StaticResource Police.Titres}" FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
