@@ -1200,3 +1200,14 @@ Code du magasin : → رمز المحل :
 Tapez une référence OE ou d'équivalence (avec ou sans points, tirets, espaces), un code, un code-barres, des mots de la désignation, une famille, une marque, un camion ou un emplacement (A19). Les mots se combinent : « plaquette man a19 ». → اكتب مرجعا أصليا OE أو معادلا (بالنقاط والشرطات والفراغات أو بدونها)، رمزا، رمزا شريطيا، كلمات من التعيين، عائلة، علامة، شاحنة أو موقعا (A19). الكلمات تُجمع: « plaquette man a19 ».
 Réf. OE, code, désignation, famille, marque, camion, emplacement (A19)… → المرجع الأصلي، الرمز، التعيين، العائلة، العلامة، الشاحنة، الموقع (A19)…
 Scannez ou tapez une réf. OE, un code, une désignation, une marque, un emplacement… puis Entrée → امسح أو اكتب مرجعا أصليا، رمزا، تعيينا، علامة، موقعا… ثم Enter
+# Fiche article, onglet Stock : réglages et correction manuelle séparés
+Réglages du stock et emplacements → إعدادات المخزون والمواقع
+Emplacements et seuils : enregistrés avec le bouton « Enregistrer » en haut, sans motif. Ils ne changent pas la quantité en stock. → المواقع والحدود: تُحفظ بزر « حفظ » في الأعلى، بدون سبب. لا تغيّر الكمية في المخزون.
+Correction manuelle du stock → تصحيح يدوي للمخزون
+Seulement pour changer la quantité en stock : après un comptage, une casse ou une erreur. Chaque correction demande un motif et va dans les mouvements et le journal d'audit. → فقط لتغيير الكمية في المخزون: بعد جرد أو كسر أو خطأ. كل تصحيح يتطلب سببا ويُسجَّل في الحركات وسجل المراقبة.
+Corriger le stock… → تصحيح المخزون…
+Stock actuel → المخزون الحالي
+Écart : → الفرق :
+Rien à corriger : la nouvelle quantité est égale au stock actuel. → لا شيء للتصحيح: الكمية الجديدة تساوي المخزون الحالي.
+Motif (obligatoire) → السبب (إجباري)
+Ex. comptage du 27/10 : 5 trouvées, pièce cassée… → مثال: جرد 27/10: وُجدت 5، قطعة مكسورة…

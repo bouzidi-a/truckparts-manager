@@ -31,6 +31,10 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
   has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
   to `main` (which had silently reinstalled the old stage 4b version).
+- **Article card, Stock tab**: « Réglages du stock et emplacements » (saved with « Enregistrer », no reason needed) is
+  separated from « Correction manuelle du stock », opened only with « Corriger le stock… ». The correction starts from
+  the current stock, shows the gap (« Écart : −7 »), stays disabled until the quantity changes and a reason is typed,
+  and shows its errors inside its own card; editing a location or saving clears an old correction error.
 - **Clearer, bolder text**: Segoe UI 14, darker colours, bold titles, labels, buttons and table headers, chosen row
   highlighted with an accent bar. Numbers keep their thousands space in Arabic (« 4 200,00 », no longer « 200,00 4 »).
 - **Notifications** in the corner for success messages; **dialogs** in the app's colours instead of Windows message

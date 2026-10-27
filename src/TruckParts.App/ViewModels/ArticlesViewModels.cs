@@ -327,9 +327,19 @@ public sealed partial class FicheArticleViewModel(
     [ObservableProperty] private decimal _stockInitial;
     [ObservableProperty] private string? _emplacementPrincipal;
     [ObservableProperty] private string? _emplacementsSecondaires;
-    [ObservableProperty] private decimal _nouvelleQuantite;
-    [ObservableProperty] private Choix<TypeMouvement>? _typeAjustement;
-    [ObservableProperty] private string? _motifAjustement;
+
+    // Correction manuelle du stock : une opération à part (bouton « Corriger le stock… »), jamais mêlée à
+    // « Enregistrer » ; ses erreurs restent dans sa carte.
+    [ObservableProperty] private bool _correctionOuverte;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Ecart), nameof(EcartVisible))] [NotifyCanExecuteChangedFor(nameof(AjusterCommand))]
+    private decimal _nouvelleQuantite;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(AjusterCommand))] private Choix<TypeMouvement>? _typeAjustement;
+    [ObservableProperty] [NotifyCanExecuteChangedFor(nameof(AjusterCommand))] private string? _motifAjustement;
+    [ObservableProperty] private string? _erreurAjustement;
+
+    /// <summary>« +5 » ou « −2 » : ce que la correction changera.</summary>
+    public string Ecart => NouvelleQuantite - StockQte is var e and not 0 ? $"{(e > 0 ? "+" : "−")}{Math.Abs(e):0.###}" : "";
+    public bool EcartVisible => NouvelleQuantite != StockQte;
 
     // Saisie des lignes
     [ObservableProperty] private ModeleResume? _modeleAAjouter;
@@ -412,7 +422,7 @@ public sealed partial class FicheArticleViewModel(
         StockQte = f.StockQte;
         StockMin = f.StockMin;
         StockMax = f.StockMax;
-        NouvelleQuantite = f.StockQte;
+        RemettreCorrection();
         EmplacementPrincipal = f.EmplacementPrincipal;
         EmplacementsSecondaires = string.Join(", ", f.EmplacementsSecondaires);
         Dates = $"Créé le {DateUtcVersLocale.Formater(f.CreeLeUtc!.Value)} · modifié le {DateUtcVersLocale.Formater(f.ModifieLeUtc!.Value)}";
@@ -474,6 +484,7 @@ public sealed partial class FicheArticleViewModel(
             Composants = Composants.Select(c => new ComposantSaisie(c.Id, c.Quantite)).ToList(),
         };
 
+        ErreurAjustement = null;
         var resultat = await articles.EnregistrerAsync(fiche);
         if (!resultat.Ok)
         {
@@ -551,14 +562,60 @@ public sealed partial class FicheArticleViewModel(
         if (ligne is not null) ArticlesViewModel.OuvrirFiche(services, ligne.Id, ligne.Code);
     }
 
+    // Un réglage changé (emplacement, minimum…) efface une ancienne erreur de correction : elle ne le concernait pas.
+    partial void OnEmplacementPrincipalChanged(string? value) => ErreurAjustement = null;
+    partial void OnEmplacementsSecondairesChanged(string? value) => ErreurAjustement = null;
+    partial void OnStockMinChanged(decimal value) => ErreurAjustement = null;
+    partial void OnStockMaxChanged(decimal value) => ErreurAjustement = null;
+    partial void OnNouvelleQuantiteChanged(decimal value) => ErreurAjustement = null;
+    partial void OnMotifAjustementChanged(string? value) => ErreurAjustement = null;
+    partial void OnStockQteChanged(decimal value)
+    {
+        OnPropertyChanged(nameof(Ecart));
+        OnPropertyChanged(nameof(EcartVisible));
+        AjusterCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>La correction repart du stock actuel, sans motif.</summary>
+    private void RemettreCorrection()
+    {
+        NouvelleQuantite = StockQte;
+        MotifAjustement = "";
+        TypeAjustement ??= TypesAjustement.FirstOrDefault();
+        ErreurAjustement = null;
+    }
+
     [RelayCommand]
+    private void OuvrirCorrection()
+    {
+        RemettreCorrection();
+        CorrectionOuverte = true;
+    }
+
+    [RelayCommand]
+    private void AnnulerCorrection()
+    {
+        RemettreCorrection();
+        CorrectionOuverte = false;
+    }
+
+    private bool PeutAjusterMaintenant() =>
+        TypeAjustement is not null && NouvelleQuantite != StockQte && !string.IsNullOrWhiteSpace(MotifAjustement);
+
+    [RelayCommand(CanExecute = nameof(PeutAjusterMaintenant))]
     private Task Ajuster() => ExecuterAsync(async () =>
     {
         if (_id is not { } id || TypeAjustement is null) return;
         if (!Dialogues.Confirmer($"Passer le stock de {CodeArticle} de {StockQte:0.###} à {NouvelleQuantite:0.###} ({TypeAjustement.Libelle}) ?")) return;
-        if (!Verifier(await stock.AjusterAsync(id, NouvelleQuantite, TypeAjustement.Valeur, MotifAjustement), "Stock ajusté.")) return;
-        MotifAjustement = "";
+        var r = await stock.AjusterAsync(id, NouvelleQuantite, TypeAjustement.Valeur, MotifAjustement);
+        if (!r.Ok)
+        {
+            ErreurAjustement = Traduction.T(r.Erreur ?? "L'ajustement a échoué.");
+            return;
+        }
         await RelireAsync(id);
+        CorrectionOuverte = false;
+        Succes("Stock ajusté.");
         WeakReferenceMessenger.Default.Send(new ArticleEnregistreMessage(id));
     });
 
