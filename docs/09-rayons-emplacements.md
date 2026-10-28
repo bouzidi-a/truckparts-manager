@@ -28,6 +28,13 @@ This file defines how the app models and uses storage locations.
 
 ## 2. The location code
 
+**Default for a store (since v0.14): one capital letter and three digits — `A019`.** Typing « a19 », « A-19 » or « a 019 »
+gives `A019`; a series with only a letter and numbers creates `A001…A050`. A location typed in an article card that
+doesn't exist yet is created on save. The detailed format below remains available (fill in levels in the series form)
+and older codes are kept.
+
+### Detailed format (warehouses)
+
 ```
    A  -  03  -  2  -  05
    │     │      │     └── Casier (2 digits)

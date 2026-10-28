@@ -344,7 +344,7 @@
                                 </StackPanel>
                                 <TextBlock Text="Emplacement principal (là où on prend la pièce)" Style="{StaticResource Etiquette}"/>
                                 <TextBox Text="{Binding EmplacementPrincipal, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper"
-                                         FontFamily="Consolas" FontSize="15" ToolTip="Ex. A-03-2-05, SOL-04, CPT-01-3"/>
+                                         FontFamily="Consolas" FontSize="15" ToolTip="Une lettre et un numéro : A019, B105… (un nouvel emplacement est créé tout seul)"/>
                                 <TextBlock Text="Autres emplacements (réserve…), séparés par des virgules" Style="{StaticResource Etiquette}"/>
                                 <TextBox Text="{Binding EmplacementsSecondaires, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" FontFamily="Consolas"/>
                                 <Grid>

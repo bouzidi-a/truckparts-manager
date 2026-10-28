@@ -206,7 +206,7 @@ public class ArticleTests
     }
 
     [Fact]
-    public async Task Reference_en_double_consigne_hors_echange_et_emplacement_inconnu_refuses()
+    public async Task Reference_en_double_et_consigne_hors_echange_refuses()
     {
         using var t = new BaseDeTest();
         await t.ConnecterAdminAsync();
@@ -215,9 +215,30 @@ public class ArticleTests
             Designation = "X", References = [new(TypeReference.OE, "MAN", "51.05501-7174"), new(TypeReference.OE, "MAN", "51055017174")],
         })).Ok);
         Assert.False((await t.Articles.EnregistrerAsync(new ArticleFiche { Designation = "X", MontantConsigne = 100 })).Ok);
-        var emplacement = await t.Articles.EnregistrerAsync(new ArticleFiche { Designation = "X", EmplacementPrincipal = "Z-99" });
-        Assert.False(emplacement.Ok);
-        Assert.Contains("Z-99", emplacement.Erreur);
+    }
+
+    [Fact]
+    public async Task Un_emplacement_tape_qui_n_existe_pas_est_cree()
+    {
+        using var t = new BaseDeTest();
+        await t.ConnecterAdminAsync();
+        var r = await t.Articles.EnregistrerAsync(new ArticleFiche
+        {
+            Designation = "Filtre", StockInitial = 3, EmplacementPrincipal = "a-19", EmplacementsSecondaires = ["RES-07", "Z099"],
+        });
+        Assert.True(r.Ok, r.Erreur);
+        var fiche = (await t.Articles.LireAsync(r.Valeur))!;
+        Assert.Equal("A019", fiche.EmplacementPrincipal);
+        Assert.Equal(["RES-07", "Z099"], fiche.EmplacementsSecondaires.Order());
+        Assert.Equal(3, fiche.StockQte);
+        Assert.Equal("A019", Assert.Single(await t.Articles.RechercherAsync(new FiltreArticles("filtre"))).Emplacement);
+
+        // Le même emplacement tapé une seconde fois n'est pas recréé ; un autre article peut l'utiliser.
+        Assert.True((await t.Articles.EnregistrerAsync(new ArticleFiche { Designation = "Joint", EmplacementPrincipal = "a 019" })).Ok);
+        using var db = t.Db();
+        Assert.Equal(1, db.Emplacements.Count(e => e.Code == "A019"));
+        Assert.Equal("019", db.Emplacements.Single(e => e.Code == "A019").Travee);
+        Assert.False((await t.Articles.EnregistrerAsync(new ArticleFiche { Designation = "X", EmplacementPrincipal = new string('A', 40) })).Ok);
     }
 
     [Fact]
@@ -273,17 +294,17 @@ public class ArticleTests
         await t.Emplacements.CreerSerieAsync(1, await ZoneAsync(t, "RAY"), "B", new Plage(1, 2), null, null);
         var id = (await t.Articles.EnregistrerAsync(new ArticleFiche
         {
-            Code = "T1", Designation = "Tambour", EmplacementPrincipal = "B-01", EmplacementsSecondaires = ["B-02"],
+            Code = "T1", Designation = "Tambour", EmplacementPrincipal = "B001", EmplacementsSecondaires = ["B002"],
         })).Valeur;
 
         var fiche = (await t.Articles.LireAsync(id))!;
-        fiche.EmplacementPrincipal = "B-02";
-        fiche.EmplacementsSecondaires = ["B-01"];
+        fiche.EmplacementPrincipal = "B002";
+        fiche.EmplacementsSecondaires = ["B001"];
         Assert.True((await t.Articles.EnregistrerAsync(fiche)).Ok);
 
         var relue = (await t.Articles.LireAsync(id))!;
-        Assert.Equal("B-02", relue.EmplacementPrincipal);
-        Assert.Equal(["B-01"], relue.EmplacementsSecondaires);
+        Assert.Equal("B002", relue.EmplacementPrincipal);
+        Assert.Equal(["B001"], relue.EmplacementsSecondaires);
     }
 
     internal static async Task<int> ZoneAsync(BaseDeTest t, string code) =>
@@ -410,6 +431,26 @@ public class RechercheTests
         Assert.Equal(["FH-001"], await Codes("a-03-2"));
         Assert.Equal(["FH-001"], await Codes("huile a03"));
         Assert.Empty(await Codes("A4"));
+    }
+
+    [Theory]
+    [InlineData("a19", "A019")]
+    [InlineData("A-19", "A019")]
+    [InlineData("a 019", "A019")]
+    [InlineData("B5", "B005")]
+    [InlineData("A-03-2-05", "A-03-2-05")]
+    [InlineData("REC", "REC")]
+    [InlineData("CPT-01-3", "CPT-01-3")]
+    [InlineData("A1234", "A1234")]
+    public void Un_rayon_simple_est_une_lettre_et_trois_chiffres(string saisie, string attendu) =>
+        Assert.Equal(attendu, CodesEmplacement.Simplifier(saisie));
+
+    [Fact]
+    public void Une_serie_simple_donne_A001_A002()
+    {
+        Assert.Equal(["A001", "A002", "A003"], CodesEmplacement.Generer("a", new Plage(1, 3)).Valeur!.Select(x => x.Code));
+        Assert.Equal("C120", CodesEmplacement.Generer("C", new Plage(120, 120)).Valeur![0].Code);
+        Assert.False(CodesEmplacement.Generer("A", new Plage(1, 1000)).Ok);
     }
 
     [Theory]

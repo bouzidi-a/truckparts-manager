@@ -637,7 +637,10 @@ public sealed class AchatService(
             Emplacement? destination = null;
             if (l.Emplacement is { } code)
             {
-                destination = await db.Emplacements.Include(e => e.Zone).FirstOrDefaultAsync(e => e.Code == code && e.Actif);
+                var tel = CodesEmplacement.Normaliser(code);
+                var simple = CodesEmplacement.Simplifier(code);
+                destination = await db.Emplacements.Include(e => e.Zone).Where(e => (e.Code == tel || e.Code == simple) && e.Actif)
+                    .OrderBy(e => e.Code == tel ? 0 : 1).FirstOrDefaultAsync();
                 if (destination is null && (article.Emplacements.Count == 0 || StockService.ModeDetaille(db)))
                     return $"L'emplacement {code} n'existe pas (créez-le dans Emplacements, ou laissez la case vide).";
                 if (destination is not null && article.Emplacements.Count == 0)

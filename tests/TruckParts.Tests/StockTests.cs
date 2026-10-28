@@ -256,10 +256,10 @@ public class ImportArticlesTests
         using var t = new BaseDeTest();
         await t.ConnecterAdminAsync();
         string[] entetes = ["Code", "Désignation", "Prix détail", "Stock", "Emplacement"];
-        var premier = (await t.Import.AnalyserAsync(Fichier(t, entetes, ["P-1", "Plaquette", 3000, 8, "B-01"]))).Valeur!;
+        var premier = (await t.Import.AnalyserAsync(Fichier(t, entetes, ["P-1", "Plaquette", 3000, 8, "B001"]))).Valeur!;
         Assert.True((await t.Import.ImporterAsync(premier, false)).Ok);
 
-        var second = (await t.Import.AnalyserAsync(Fichier(t, entetes, ["p-1", null, 3200, 6, "B-02"]))).Valeur!;
+        var second = (await t.Import.AnalyserAsync(Fichier(t, entetes, ["p-1", null, 3200, 6, "B002"]))).Valeur!;
         Assert.Equal(1, second.Existants);
         var ignore = await t.Import.ImporterAsync(second, mettreAJourExistants: false);
         Assert.False(ignore.Ok); // rien à faire sans mise à jour
@@ -272,7 +272,7 @@ public class ImportArticlesTests
         Assert.Equal("Plaquette", article.Designation); // cellule vide : valeur gardée
         Assert.Equal(3200, article.PrixDetail);
         Assert.Equal(6, article.Stock);
-        Assert.Equal("B-02", article.Emplacement);
+        Assert.Equal("B002", article.Emplacement);
         var mouvements = await t.Stock.ListerAsync(new FiltreMouvements(ArticleId: article.Id));
         Assert.Equal(TypeMouvement.Ajustement, mouvements[0].Type);
         Assert.Equal(-2, mouvements[0].Quantite);

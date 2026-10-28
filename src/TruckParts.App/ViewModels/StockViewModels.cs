@@ -86,8 +86,8 @@ public sealed partial class EmplacementsViewModel(
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private string _allee = "A";
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int _traveeDe = 1;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int _traveeA = 10;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _niveauDe = 1;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _niveauA = 4;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _niveauDe;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _niveauA;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _casierDe;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(Apercu))] private int? _casierA;
 

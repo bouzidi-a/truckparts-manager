@@ -19,8 +19,8 @@ public class RangementTests
         Assert.True((await t.Emplacements.CreerSerieAsync(1, await ArticleTests.ZoneAsync(t, "RAY"), "B", new Plage(1, 3), null, null)).Ok);
         var f1 = (await t.Articles.EnregistrerAsync(new ArticleFiche
         {
-            Code = "F1", Designation = "Filtre à huile", StockInitial = 10, PrixAchatDernier = 600, PrixDetail = 1_000, EmplacementPrincipal = "B-01",
-            EmplacementsSecondaires = ["B-03"],
+            Code = "F1", Designation = "Filtre à huile", StockInitial = 10, PrixAchatDernier = 600, PrixDetail = 1_000, EmplacementPrincipal = "B001",
+            EmplacementsSecondaires = ["B003"],
         })).Valeur;
         var libre = (await t.Articles.EnregistrerAsync(new ArticleFiche { Code = "L1", Designation = "Pièce sans place", StockInitial = 4, PrixAchatDernier = 10 })).Valeur;
         return (f1, libre);
@@ -37,10 +37,10 @@ public class RangementTests
     {
         using var t = new BaseDeTest();
         var (f1, libre) = await MagasinAsync(t);
-        Assert.Equal(new Dictionary<string, decimal> { ["B-01"] = 10, ["B-03"] = 0 }, await QuantitesAsync(t, f1)); // mode simple : tout au principal
+        Assert.Equal(new Dictionary<string, decimal> { ["B001"] = 10, ["B003"] = 0 }, await QuantitesAsync(t, f1)); // mode simple : tout au principal
 
         await DetailleAsync(t);
-        Assert.Equal(new Dictionary<string, decimal> { ["B-01"] = 10, ["B-03"] = 0 }, await QuantitesAsync(t, f1));
+        Assert.Equal(new Dictionary<string, decimal> { ["B001"] = 10, ["B003"] = 0 }, await QuantitesAsync(t, f1));
         Assert.Equal(new Dictionary<string, decimal> { ["REC"] = 4 }, await QuantitesAsync(t, libre));
         Assert.True((await t.Rangement.ReglagesAsync()).ModeDetaille);
     }
@@ -50,13 +50,13 @@ public class RangementTests
     {
         using var t = new BaseDeTest();
         var (f1, _) = await MagasinAsync(t);
-        Assert.False((await t.Stock.TransfererAsync(f1, "B-01", "B-03", 2)).Ok); // mode simple
+        Assert.False((await t.Stock.TransfererAsync(f1, "B001", "B003", 2)).Ok); // mode simple
         await DetailleAsync(t);
 
-        Assert.True((await t.Stock.TransfererAsync(f1, "B-01", "B-03", 7, "Réserve")).Ok);
-        Assert.False((await t.Stock.TransfererAsync(f1, "B-01", "B-03", 5)).Ok); // il n'en reste que 3
-        Assert.True((await t.Stock.TransfererAsync(f1, "B-03", "B-02", 1)).Ok);   // nouvel emplacement pour l'article
-        Assert.Equal(new Dictionary<string, decimal> { ["B-01"] = 3, ["B-02"] = 1, ["B-03"] = 6 }, await QuantitesAsync(t, f1));
+        Assert.True((await t.Stock.TransfererAsync(f1, "B001", "B003", 7, "Réserve")).Ok);
+        Assert.False((await t.Stock.TransfererAsync(f1, "B001", "B003", 5)).Ok); // il n'en reste que 3
+        Assert.True((await t.Stock.TransfererAsync(f1, "B003", "B002", 1)).Ok);   // nouvel emplacement pour l'article
+        Assert.Equal(new Dictionary<string, decimal> { ["B001"] = 3, ["B002"] = 1, ["B003"] = 6 }, await QuantitesAsync(t, f1));
         Assert.Equal(10, (await t.Articles.LireAsync(f1))!.StockQte);
 
         Assert.True((await t.Caisse.OuvrirAsync(0)).Ok);
@@ -64,7 +64,7 @@ public class RangementTests
         Assert.True((await t.Ventes.ValiderAsync(new DocumentSaisie { Type = TypeDocument.Ticket, ClientId = comptoir, Lignes = [new LigneSaisie(f1, 5)] },
             [new PaiementSaisie(ModePaiement.Especes, 5_000)])).Ok);
         // 3 au principal, puis les 2 autres dans l'ordre de passage (B-02 avant B-03).
-        Assert.Equal(new Dictionary<string, decimal> { ["B-01"] = 0, ["B-02"] = 0, ["B-03"] = 5 }, await QuantitesAsync(t, f1));
+        Assert.Equal(new Dictionary<string, decimal> { ["B001"] = 0, ["B002"] = 0, ["B003"] = 5 }, await QuantitesAsync(t, f1));
 
         await using var db = t.Db();
         var transferts = await db.MouvementsStock.Where(m => m.Type == TypeMouvement.Transfert).ToListAsync();
@@ -81,9 +81,9 @@ public class RangementTests
         var fournisseur = (await t.Fournisseurs.EnregistrerAsync(new FournisseurFiche { Nom = "Sétif Pièces" })).Valeur;
         Assert.True((await t.Achats.ValiderAsync(new AchatSaisie
         {
-            Type = TypeAchat.Reception, FournisseurId = fournisseur, Lignes = [new LigneAchatSaisie(f1, 6, 600, Emplacement: "B-03")],
+            Type = TypeAchat.Reception, FournisseurId = fournisseur, Lignes = [new LigneAchatSaisie(f1, 6, 600, Emplacement: "B003")],
         })).Ok);
-        Assert.Equal(new Dictionary<string, decimal> { ["B-01"] = 10, ["B-03"] = 6 }, await QuantitesAsync(t, f1));
+        Assert.Equal(new Dictionary<string, decimal> { ["B001"] = 10, ["B003"] = 6 }, await QuantitesAsync(t, f1));
         Assert.False((await t.Achats.ValiderAsync(new AchatSaisie
         {
             Type = TypeAchat.Reception, FournisseurId = fournisseur, Lignes = [new LigneAchatSaisie(f1, 1, 600, Emplacement: "Z-99")],
@@ -96,12 +96,12 @@ public class RangementTests
         using var t = new BaseDeTest();
         var (f1, _) = await MagasinAsync(t);
         await DetailleAsync(t);
-        Assert.True((await t.Stock.TransfererAsync(f1, "B-01", "B-03", 4)).Ok);
+        Assert.True((await t.Stock.TransfererAsync(f1, "B001", "B003", 4)).Ok);
         var fiche = (await t.Articles.LireAsync(f1))!;
         fiche.EmplacementsSecondaires = [];
-        fiche.EmplacementPrincipal = "B-02";
+        fiche.EmplacementPrincipal = "B002";
         Assert.True((await t.Articles.EnregistrerAsync(fiche)).Ok);
-        Assert.Equal(new Dictionary<string, decimal> { ["B-02"] = 10 }, await QuantitesAsync(t, f1));
+        Assert.Equal(new Dictionary<string, decimal> { ["B002"] = 10 }, await QuantitesAsync(t, f1));
     }
 
     [Fact]
@@ -112,11 +112,11 @@ public class RangementTests
         var (plan, trouves) = await t.Rangement.PlanAsync("f1");
         var b = Assert.Single(plan);
         Assert.Equal("B", b.Allee);
-        Assert.Equal(["01", "02", "03"], b.Travees.Select(c => c.Travee).ToArray());
+        Assert.Equal(["001", "002", "003"], b.Travees.Select(c => c.Travee).ToArray());
         Assert.Equal(1, b.Travees[0].Articles);
         Assert.Equal(10, b.Travees[0].Quantite);
         Assert.True(b.Travees[1].Vide);
-        Assert.Equal(["B-01", "B-03"], trouves.Order().ToArray());
+        Assert.Equal(["B001", "B003"], trouves.Order().ToArray());
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class RangementTests
         var (_, libre) = await MagasinAsync(t);
         var controles = await t.Rangement.ControlesAsync();
         Assert.Contains(controles, c => c.Type == TypeControle.SansEmplacement && c.Code == "L1");
-        Assert.Contains(controles, c => c.Type == TypeControle.EmplacementVide && c.Emplacement == "B-02");
+        Assert.Contains(controles, c => c.Type == TypeControle.EmplacementVide && c.Emplacement == "B002");
 
         await DetailleAsync(t); // L1 part en réception (REC)
         Assert.DoesNotContain(await t.Rangement.ControlesAsync(), c => c.Type == TypeControle.EnReceptionTropLongtemps);
@@ -149,7 +149,7 @@ public class RangementTests
     {
         using var t = new BaseDeTest();
         var (f1, _) = await MagasinAsync(t);
-        var f2 = (await t.Articles.EnregistrerAsync(new ArticleFiche { Code = "F2", Designation = "Courroie", StockInitial = 5, PrixDetail = 500, EmplacementPrincipal = "B-02" })).Valeur;
+        var f2 = (await t.Articles.EnregistrerAsync(new ArticleFiche { Code = "F2", Designation = "Courroie", StockInitial = 5, PrixDetail = 500, EmplacementPrincipal = "B002" })).Valeur;
         Assert.True((await t.Caisse.OuvrirAsync(0)).Ok);
         var comptoir = (await t.Clients.RechercherAsync(new FiltreClients("comptoir"))).Single().Id;
         for (var i = 0; i < 5; i++)
@@ -167,6 +167,6 @@ public class RangementTests
         Assert.True(bl.Ok, bl.Erreur);
         var bon = (await t.Rangement.BonPreparationAsync(bl.Valeur))!;
         Assert.Equal(["F1", "F2"], bon.Lignes.Select(l => (string)l[1]!).ToArray());
-        Assert.Equal("B-01", bon.Lignes[0][0]);
+        Assert.Equal("B001", bon.Lignes[0][0]);
     }
 }

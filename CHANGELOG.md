@@ -31,6 +31,11 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
   has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
   to `main` (which had silently reinstalled the old stage 4b version).
+- **Simple shelf codes for a store**: one capital letter and three digits (`A019`). « a19 », « A-19 », « a 019 » are
+  written `A019`; a series with a letter and numbers only creates A001, A002… Special zones (REC, QUA, CPT…) and older
+  detailed codes (A-03-2-05) keep working, and a code is always found as typed first.
+- **Type a new location in the article card**: a location that doesn't exist yet is created on « Enregistrer » (as the
+  Excel import already did); a deactivated one is reactivated. No detour through « Emplacements ».
 - **Article card, Stock tab**: « Réglages du stock et emplacements » (saved with « Enregistrer », no reason needed) is
   separated from « Correction manuelle du stock », opened only with « Corriger le stock… ». The correction starts from
   the current stock, shows the gap (« Écart : −7 »), stays disabled until the quantity changes and a reason is typed,

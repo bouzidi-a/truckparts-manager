@@ -319,22 +319,28 @@ public sealed class ArticleService(
         if (fiche.EstKit && await VerifierKitAsync(db, article.Id, fiche.Composants) is { } erreurKit)
             return Resultat<int>.Echec(erreurKit);
 
+        // Un emplacement tapé qui n'existe pas encore est créé (comme à l'import Excel) ; un emplacement désactivé est
+        // réactivé. Le magasin n'a pas à passer d'abord par l'écran « Emplacements ».
         var emplacements = new List<ArticleEmplacement>();
-        if (!string.IsNullOrWhiteSpace(fiche.EmplacementPrincipal))
+        var choisis = new List<Emplacement>();
+        async Task<Resultat?> AjouterEmplacementAsync(string code, bool principal)
         {
-            var principal = await EmplacementService.TrouverAsync(db, fiche.EmplacementPrincipal);
-            if (principal is null || !principal.Actif)
-                return Resultat<int>.Echec($"L'emplacement « {CodesEmplacement.Normaliser(fiche.EmplacementPrincipal)} » n'existe pas ou n'est plus actif. Créez-le dans « Emplacements ».");
-            emplacements.Add(new ArticleEmplacement { EmplacementId = principal.Id, Principal = true });
+            var emplacement = await EmplacementService.TrouverAsync(db, code, creerSiAbsent: true);
+            if (emplacement is null)
+                return Resultat.Echec($"Emplacement « {CodesEmplacement.Simplifier(code)} » trop long (30 caractères au plus).");
+            emplacement.Actif = true;
+            if (choisis.Contains(emplacement)) return null;
+            choisis.Add(emplacement);
+            emplacements.Add(emplacement.Id == 0
+                ? new ArticleEmplacement { Emplacement = emplacement, Principal = principal }
+                : new ArticleEmplacement { EmplacementId = emplacement.Id, Principal = principal });
+            return null;
         }
+        if (!string.IsNullOrWhiteSpace(fiche.EmplacementPrincipal) && await AjouterEmplacementAsync(fiche.EmplacementPrincipal, true) is { } erreurPrincipal)
+            return Resultat<int>.Echec(erreurPrincipal.Erreur!);
         foreach (var codeSecondaire in fiche.EmplacementsSecondaires.Where(c => !string.IsNullOrWhiteSpace(c)))
-        {
-            var secondaire = await EmplacementService.TrouverAsync(db, codeSecondaire);
-            if (secondaire is null || !secondaire.Actif)
-                return Resultat<int>.Echec($"L'emplacement « {CodesEmplacement.Normaliser(codeSecondaire)} » n'existe pas ou n'est plus actif.");
-            if (emplacements.All(e => e.EmplacementId != secondaire.Id))
-                emplacements.Add(new ArticleEmplacement { EmplacementId = secondaire.Id, Principal = false });
-        }
+            if (await AjouterEmplacementAsync(codeSecondaire, false) is { } erreurSecondaire)
+                return Resultat<int>.Echec(erreurSecondaire.Erreur!);
 
         var avant = estNouveau ? null : Instantane(article);
         var voirAchats = session.Peut(Permissions.PrixAchatVoir);
@@ -388,10 +394,10 @@ public sealed class ArticleService(
             if (ligne is null) article.Composants.Add(new KitComposant { ComposantId = c.ComposantId, Quantite = c.Quantite });
             else ligne.Quantite = c.Quantite;
         }
-        var retires = article.Emplacements.Where(e => emplacements.All(v => v.EmplacementId != e.EmplacementId)).ToList();
+        var retires = article.Emplacements.Where(e => emplacements.All(v => v.Emplacement is not null || v.EmplacementId != e.EmplacementId)).ToList();
         foreach (var e in emplacements)
         {
-            var ligne = article.Emplacements.FirstOrDefault(x => x.EmplacementId == e.EmplacementId);
+            var ligne = e.Emplacement is not null ? null : article.Emplacements.FirstOrDefault(x => x.EmplacementId == e.EmplacementId);
             if (ligne is null) article.Emplacements.Add(e);
             else ligne.Principal = e.Principal;
         }

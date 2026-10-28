@@ -39,7 +39,7 @@ public class TransfertTests
         Assert.True((await t.Emplacements.CreerSerieAsync(1, await ArticleTests.ZoneAsync(t, "RAY"), "B", new Plage(1, 3), null, null)).Ok);
         var f1 = (await t.Articles.EnregistrerAsync(new ArticleFiche
         {
-            Code = "F1", Designation = "Filtre à huile", StockInitial = 10, PrixAchatDernier = 600, PrixDetail = 1_000, EmplacementPrincipal = "B-01",
+            Code = "F1", Designation = "Filtre à huile", StockInitial = 10, PrixAchatDernier = 600, PrixDetail = 1_000, EmplacementPrincipal = "B001",
         })).Valeur;
         var dep2 = (await t.Emplacements.CreerDepotAsync("DEP2", "Dépôt d'El Eulma", null)).Valeur;
         var saisie = new TransfertSaisie { DepotSourceId = 1, DepotDestinationId = dep2, Transporteur = "Mourad", Lignes = [new LigneTransfertSaisie(f1, 4)] };
@@ -54,11 +54,11 @@ public class TransfertTests
         var detail = (await t.Transferts.LireAsync(bt.Valeur))!;
         Assert.Equal("BT-2026-00001", detail.Numero);
         var ligne = Assert.Single(detail.Lignes);
-        Assert.Equal(("B-01", "DEP2-REC", 4m), (ligne.EmplacementSource, ligne.EmplacementDestination, ligne.Quantite));
+        Assert.Equal(("B001", "DEP2-REC", 4m), (ligne.EmplacementSource, ligne.EmplacementDestination, ligne.Quantite));
         Assert.Equal(2_400, detail.Valeur);
 
         var quantites = (await t.Rangement.QuantitesAsync(f1)).ToDictionary(q => q.Code, q => q.Quantite);
-        Assert.Equal(6, quantites["B-01"]);
+        Assert.Equal(6, quantites["B001"]);
         Assert.Equal(4, quantites["DEP2-REC"]);
         Assert.Equal(10, (await t.Articles.LireAsync(f1))!.StockQte);
         Assert.Equal(4, Assert.Single(await t.Transferts.ArticlesDuDepotAsync(dep2, "F1")).Quantite);
@@ -66,8 +66,8 @@ public class TransfertTests
 
         // Retour vers un emplacement choisi du magasin.
         Assert.False((await t.Transferts.ValiderAsync(new TransfertSaisie { DepotSourceId = dep2, DepotDestinationId = 1, Lignes = [new LigneTransfertSaisie(f1, 1, Destination: "DEP2-REC")] })).Ok);
-        Assert.True((await t.Transferts.ValiderAsync(new TransfertSaisie { DepotSourceId = dep2, DepotDestinationId = 1, Lignes = [new LigneTransfertSaisie(f1, 1, Destination: "B-03")] })).Ok);
-        Assert.Equal(1, (await t.Rangement.QuantitesAsync(f1)).Single(q => q.Code == "B-03").Quantite);
+        Assert.True((await t.Transferts.ValiderAsync(new TransfertSaisie { DepotSourceId = dep2, DepotDestinationId = 1, Lignes = [new LigneTransfertSaisie(f1, 1, Destination: "B003")] })).Ok);
+        Assert.Equal(1, (await t.Rangement.QuantitesAsync(f1)).Single(q => q.Code == "B003").Quantite);
         Assert.Equal(2, (await t.Transferts.ListerAsync()).Count);
 
         await using (var db = t.Db())

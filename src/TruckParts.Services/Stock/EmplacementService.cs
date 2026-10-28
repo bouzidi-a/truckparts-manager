@@ -115,14 +115,15 @@ public sealed class EmplacementService(
     public async Task<Resultat<int>> CreerAsync(int depotId, int zoneId, string code, string? notes = null)
     {
         if (!session.Peut(Permissions.ArticlesGerer)) return Resultat<int>.Echec(Refus);
-        var c = CodesEmplacement.Normaliser(code);
+        var c = CodesEmplacement.Simplifier(code);
+        var tel = CodesEmplacement.Normaliser(code);
         if (c.Length == 0) return Resultat<int>.Echec("Indiquez le code de l'emplacement.");
         if (c.Length > 30) return Resultat<int>.Echec("Le code est trop long (30 caractères au plus).");
 
         await using var db = await fabrique.CreateDbContextAsync();
         var zone = await db.Zones.SingleOrDefaultAsync(z => z.Id == zoneId && z.DepotId == depotId);
         if (zone is null) return Resultat<int>.Echec("Choisissez la zone.");
-        if (await db.Emplacements.AnyAsync(e => e.Code == c))
+        if (await db.Emplacements.AnyAsync(e => e.Code == c || e.Code == tel))
             return Resultat<int>.Echec($"L'emplacement « {c} » existe déjà (les codes sont uniques dans tous les dépôts).");
 
         var emplacement = Nouveau(depotId, zoneId, c, await ProchainOrdreAsync(db, depotId) + 10);
@@ -235,10 +236,13 @@ public sealed class EmplacementService(
     /// </summary>
     internal static async Task<Emplacement?> TrouverAsync(TruckPartsDbContext db, string code, bool creerSiAbsent = false)
     {
-        var c = CodesEmplacement.Normaliser(code);
-        if (c.Length == 0) return null;
-        var trouve = db.Emplacements.Local.FirstOrDefault(e => string.Equals(e.Code, c, StringComparison.OrdinalIgnoreCase))
-            ?? await db.Emplacements.Where(e => e.Code == c).OrderBy(e => e.DepotId).FirstOrDefaultAsync();
+        // Le code exact d'abord (un ancien A-03 reste trouvé), puis sa forme simple (« a19 » → A019).
+        var tel = CodesEmplacement.Normaliser(code);
+        if (tel.Length == 0) return null;
+        var c = CodesEmplacement.Simplifier(code);
+        Emplacement? Local(string x) => db.Emplacements.Local.FirstOrDefault(e => string.Equals(e.Code, x, StringComparison.OrdinalIgnoreCase));
+        var trouve = Local(tel) ?? await db.Emplacements.Where(e => e.Code == tel).OrderBy(e => e.DepotId).FirstOrDefaultAsync()
+            ?? (c == tel ? null : Local(c) ?? await db.Emplacements.Where(e => e.Code == c).OrderBy(e => e.DepotId).FirstOrDefaultAsync());
         if (trouve is not null || !creerSiAbsent || c.Length > 30) return trouve;
 
         var depot = await db.Depots.OrderBy(d => d.Id).FirstAsync();
@@ -249,7 +253,12 @@ public sealed class EmplacementService(
             ?? zones.First();
         var parties = c.Split('-');
         var nouveau = Nouveau(depot.Id, zone.Id, c, await ProchainOrdreAsync(db, depot.Id) + 10);
-        if (zone.Type == TypeZone.Rayonnage && parties.Length >= 2)
+        if (zone.Type == TypeZone.Rayonnage && parties.Length == 1 && c.Length == 4 && char.IsAsciiLetter(c[0]))
+        {
+            nouveau.Allee = c[..1];
+            nouveau.Travee = c[1..];
+        }
+        else if (zone.Type == TypeZone.Rayonnage && parties.Length >= 2)
         {
             nouveau.Allee = parties[0];
             nouveau.Travee = parties[1];

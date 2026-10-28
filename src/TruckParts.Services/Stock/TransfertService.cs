@@ -110,8 +110,8 @@ public sealed class TransfertService(
                 de = dansDepart.OrderByDescending(l => l.Quantite).ThenByDescending(l => l.Principal).FirstOrDefault();
             else
             {
-                var code = CodesEmplacement.Normaliser(s.Source);
-                de = dansDepart.FirstOrDefault(l => string.Equals(l.Emplacement.Code, code, StringComparison.OrdinalIgnoreCase));
+                var code = CodesEmplacement.Simplifier(s.Source);
+                de = dansDepart.FirstOrDefault(l => CodesEmplacement.Correspond(l.Emplacement.Code, s.Source));
                 if (de is null) return Resultat<int>.Echec($"{article.Code} n'est pas rangé en {code} dans le dépôt {depart.Nom}.");
             }
             var disponible = dansDepart.Sum(l => l.Quantite);
@@ -128,8 +128,10 @@ public sealed class TransfertService(
                        ?? throw new InvalidOperationException($"Le dépôt {arrivee.Code} n'a pas d'emplacement de réception.");
             else
             {
-                var code = CodesEmplacement.Normaliser(s.Destination);
-                var trouve = await db.Emplacements.Include(e => e.Zone).SingleOrDefaultAsync(e => e.DepotId == arrivee.Id && e.Code == code);
+                var code = CodesEmplacement.Simplifier(s.Destination);
+                var tel = CodesEmplacement.Normaliser(s.Destination);
+                var trouve = await db.Emplacements.Include(e => e.Zone).Where(e => e.DepotId == arrivee.Id && (e.Code == tel || e.Code == code))
+                    .OrderBy(e => e.Code == tel ? 0 : 1).FirstOrDefaultAsync();
                 if (trouve is null || !trouve.Actif) return Resultat<int>.Echec($"L'emplacement {code} n'existe pas dans le dépôt {arrivee.Nom}.");
                 vers = trouve;
             }

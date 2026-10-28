@@ -1211,3 +1211,8 @@ Stock actuel → المخزون الحالي
 Rien à corriger : la nouvelle quantité est égale au stock actuel. → لا شيء للتصحيح: الكمية الجديدة تساوي المخزون الحالي.
 Motif (obligatoire) → السبب (إجباري)
 Ex. comptage du 27/10 : 5 trouvées, pièce cassée… → مثال: جرد 27/10: وُجدت 5، قطعة مكسورة…
+# Rayons simples (une lettre et trois chiffres)
+Numéros → الأرقام
+Rayons simples : une lettre et des numéros, niveaux et casiers vides (A001, A002…). Remplissez les niveaux seulement pour un rangement détaillé. → رفوف بسيطة: حرف وأرقام، اترك الطوابق والخانات فارغة (A001، A002…). املأ الطوابق فقط لترتيب مفصّل.
+Une lettre : A, B, C… → حرف واحد: A، B، C…
+Une lettre et un numéro : A019, B105… (un nouvel emplacement est créé tout seul) → حرف ورقم: A019، B105… (يُنشأ الموقع الجديد تلقائيا)

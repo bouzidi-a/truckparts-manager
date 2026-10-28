@@ -19,8 +19,8 @@ public class InventaireTests
             Code = code, Designation = "Pièce " + code, StockInitial = stock, PrixAchatDernier = pmp, PrixDetail = pmp * 2, EmplacementPrincipal = empl,
         })).Valeur;
         // Créés dans le désordre : la fiche suit l'ordre de passage des emplacements.
-        var f2 = await Article("F2", "B-02", 5, 100);
-        var f1 = await Article("F1", "B-01", 10, 600);
+        var f2 = await Article("F2", "B002", 5, 100);
+        var f1 = await Article("F1", "B001", 10, 600);
         var f3 = await Article("F3", "CPT-01", 3, 50);
         return (f1, f2, f3);
     }
@@ -112,7 +112,7 @@ public class InventaireTests
         var aveugle = (await t.Inventaires.FicheAsync(inv, avecTheorique: false))!;
         Assert.Equal("Fiche d'inventaire INV-2026-00001", aveugle.Titre);
         Assert.DoesNotContain(aveugle.Colonnes, c => c.Titre == "Stock appli.");
-        Assert.Equal(["B-01", "B-02", "CPT-01"], aveugle.Lignes.Select(l => (string)l[0]!).ToArray());
+        Assert.Equal(["B001", "B002", "CPT-01"], aveugle.Lignes.Select(l => (string)l[0]!).ToArray());
         Assert.Contains((await t.Inventaires.FicheAsync(inv, avecTheorique: true))!.Colonnes, c => c.Titre == "Stock appli.");
 
         var allees = await t.Inventaires.AlleesAsync();

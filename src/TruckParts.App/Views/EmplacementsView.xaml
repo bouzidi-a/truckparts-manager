@@ -135,7 +135,7 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Allée" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                <TextBox Text="{Binding Allee, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" ToolTip="Ex. A, B… ou RES-B"/>
+                                <TextBox Text="{Binding Allee, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" ToolTip="Une lettre : A, B, C…"/>
                             </StackPanel>
                         </Grid>
                         <Grid Margin="0,4,0,0">
@@ -153,7 +153,7 @@
                             </Grid.RowDefinitions>
                             <TextBlock Grid.Column="1" Text="de" Style="{StaticResource Etiquette}" Margin="0"/>
                             <TextBlock Grid.Column="3" Text="à" Style="{StaticResource Etiquette}" Margin="0"/>
-                            <TextBlock Grid.Row="1" Text="Travées" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Row="1" Text="Numéros" VerticalAlignment="Center"/>
                             <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding TraveeDe, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ChampNombre}"/>
                             <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding TraveeA, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ChampNombre}"/>
                             <TextBlock Grid.Row="2" Text="Niveaux" VerticalAlignment="Center"/>
@@ -163,7 +163,7 @@
                             <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding CasierDe, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" Style="{StaticResource ChampNombre}"/>
                             <TextBox Grid.Row="3" Grid.Column="3" Text="{Binding CasierA, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}" Style="{StaticResource ChampNombre}"/>
                         </Grid>
-                        <TextBlock Text="Laissez les niveaux ou les casiers vides si vous ne les utilisez pas (codes A-03 ou A-03-2)."
+                        <TextBlock Text="Rayons simples : une lettre et des numéros, niveaux et casiers vides (A001, A002…). Remplissez les niveaux seulement pour un rangement détaillé."
                                    Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         <Border Style="{StaticResource BandeauInfo}" Margin="0,8,0,0">
                             <TextBlock Text="{Binding Apercu}" TextWrapping="Wrap"/>
