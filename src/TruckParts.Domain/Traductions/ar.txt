@@ -1216,3 +1216,4 @@ Numéros → الأرقام
 Rayons simples : une lettre et des numéros, niveaux et casiers vides (A001, A002…). Remplissez les niveaux seulement pour un rangement détaillé. → رفوف بسيطة: حرف وأرقام، اترك الطوابق والخانات فارغة (A001، A002…). املأ الطوابق فقط لترتيب مفصّل.
 Une lettre : A, B, C… → حرف واحد: A، B، C…
 Une lettre et un numéro : A019, B105… (un nouvel emplacement est créé tout seul) → حرف ورقم: A019، B105… (يُنشأ الموقع الجديد تلقائيا)
+Choisissez l'article (↑ ↓ ou un clic) puis Entrée, tapez la quantité puis Entrée pour l'ajouter. Échap pour fermer. → اختر القطعة (↑ ↓ أو نقرة) ثم Enter، اكتب الكمية ثم Enter لإضافتها. Esc للغلق.

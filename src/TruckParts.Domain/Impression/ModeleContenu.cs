@@ -364,7 +364,11 @@ public sealed class ElementModele : Observable
     private string _texteReport = "Report";
     public string TexteReport { get => _texteReport; set => Set(ref _texteReport, value); }
 
-    private string _texteConsigne = "+ consigne {code} : {consigne} DA × {quantite} (remboursée au retour de l'ancienne pièce)";
+    /// <summary>Texte d'origine des modèles enregistrés avant la v0.14 : remplacé à l'impression par le texte actuel.</summary>
+    public const string AncienTexteConsigne = "+ consigne {code} : {consigne} DA × {quantite} (remboursée au retour de l'ancienne pièce)";
+    public const string TexteConsigneParDefaut = "Consigne {consigne} DA × {quantite}, rendue au retour de l'ancienne pièce";
+
+    private string _texteConsigne = TexteConsigneParDefaut;
     /// <summary>Petite ligne sous une pièce consignée ; variables de la ligne : {code}, {consigne}, {quantite}.</summary>
     public string TexteConsigne { get => _texteConsigne; set => Set(ref _texteConsigne, value); }
 

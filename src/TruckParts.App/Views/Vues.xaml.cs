@@ -213,12 +213,14 @@ public partial class VenteComptoirView : UserControl
             if (_vm is not null)
             {
                 _vm.FocusRecherche -= FocusRecherche;
+                _vm.FocusQuantite -= FocusQuantite;
                 _vm.PropertyChanged -= Vm_PropertyChanged;
             }
             _vm = DataContext as VenteComptoirViewModel;
             if (_vm is not null)
             {
                 _vm.FocusRecherche += FocusRecherche;
+                _vm.FocusQuantite += FocusQuantite;
                 _vm.PropertyChanged += Vm_PropertyChanged;
             }
         };
@@ -248,7 +250,7 @@ public partial class VenteComptoirView : UserControl
         GrilleResultats.PreviewKeyDown += (_, e) =>
         {
             if (_vm is null) return;
-            if (e.Key == Key.Return) _vm.AjouterResultatCommand.Execute(null);
+            if (e.Key == Key.Return) _vm.DemanderQuantite();
             else if (e.Key == Key.Escape) _vm.FermerResultatsCommand.Execute(null);
             else return;
             e.Handled = true;
@@ -263,6 +265,13 @@ public partial class VenteComptoirView : UserControl
 
     private void FocusRecherche(object? sender, EventArgs e) =>
         Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+
+    private void FocusQuantite(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            ChampQuantite.Focus();
+            ChampQuantite.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
 
     private void Vm_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
@@ -333,13 +342,35 @@ public partial class AchatEditeurView : UserControl
             GrilleResultats.Focus();
             e.Handled = true;
         };
+        // Entrée ou double-clic sur un article trouvé : on passe à sa quantité (rien n'est ajouté sans elle).
+        GrilleResultats.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Return || _vm is null) return;
+            _vm.DemanderQuantite();
+            e.Handled = true;
+        };
+        GrilleResultats.MouseDoubleClick += (_, _) => _vm?.DemanderQuantite();
         DataContextChanged += (_, _) =>
         {
-            if (_vm is not null) _vm.FocusRecherche -= Focaliser;
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche -= Focaliser;
+                _vm.FocusQuantite -= FocaliserQuantite;
+            }
             _vm = DataContext as AchatEditeurViewModel;
-            if (_vm is not null) _vm.FocusRecherche += Focaliser;
+            if (_vm is not null)
+            {
+                _vm.FocusRecherche += Focaliser;
+                _vm.FocusQuantite += FocaliserQuantite;
+            }
         };
     }
+
+    private void FocaliserQuantite(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
+    {
+        ChampQuantite.Focus();
+        ChampQuantite.SelectAll();
+    }, System.Windows.Threading.DispatcherPriority.Input);
 
     private void Focaliser(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
 }

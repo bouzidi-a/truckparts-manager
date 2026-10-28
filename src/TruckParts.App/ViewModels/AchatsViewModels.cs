@@ -418,6 +418,11 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
     [ObservableProperty] private string _recherche = "";
     [ObservableProperty] private bool _resultatsVisibles;
     [ObservableProperty] private ArticleResultat? _resultatSelection;
+    // Quantité de l'article choisi : demandée avant l'ajout (case « Quantité »), pré-remplie par « 10*F1 ».
+    [ObservableProperty] private decimal _quantiteChoisie = 1;
+
+    /// <summary>Demande à la vue de mettre le curseur dans la case « Quantité » de l'article choisi.</summary>
+    public event EventHandler? FocusQuantite;
     [ObservableProperty] private LigneAchatEdition? _ligneSelection;
     [ObservableProperty] private bool _termine;
 
@@ -518,12 +523,19 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
 
     // ---------- Lignes ----------
 
+    // Un nouveau texte efface le choix en cours : Entrée ne peut pas reprendre l'article d'une recherche précédente.
+    partial void OnRechercheChanged(string value) => ResultatsVisibles = false;
+
+    /// <summary>
+    /// Entrée dans la recherche : les articles trouvés s'affichent, le plus proche choisi (référence du fournisseur,
+    /// puis correspondance exacte) ; Entrée encore → la quantité ; Entrée dans la quantité → la ligne est ajoutée.
+    /// </summary>
     [RelayCommand]
     private Task ValiderRecherche() => ExecuterAsync(async () =>
     {
-        if (ResultatsVisibles && ResultatSelection is { } choisi)
+        if (ResultatsVisibles && ResultatSelection is not null)
         {
-            await AjouterArticleAsync(choisi.Id);
+            FocusQuantite?.Invoke(this, EventArgs.Empty);
             return;
         }
         if (string.IsNullOrWhiteSpace(Recherche)) return;
@@ -536,36 +548,48 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
             texte = texte[(etoile + 1)..].Trim();
         }
         // La référence du fournisseur (celle de son BL) d'abord.
-        if (Fournisseur is not null && await _achats.ArticleParReferenceFournisseurAsync(Fournisseur.Id, texte) is { } parReference)
-        {
-            await AjouterArticleAsync(parReference, quantite);
-            return;
-        }
-        var resultats = await _articles.RechercherAsync(new FiltreArticles(texte, Maximum: 50));
+        var parReference = Fournisseur is null ? null : await _achats.ArticleParReferenceFournisseurAsync(Fournisseur.Id, texte);
+        var resultats = (await _articles.RechercherAsync(new FiltreArticles(texte, Maximum: 50))).ToList();
+        if (parReference is { } id && resultats.All(r => r.Id != id)
+            && (await _articles.RechercherAsync(new FiltreArticles(InclureInactifs: true, Maximum: 50_000))).FirstOrDefault(r => r.Id == id) is { } article)
+            resultats.Insert(0, article);
         if (resultats.Count == 0)
         {
             Erreur($"Aucun article ne correspond à « {texte} ». Créez-le d'abord dans Articles.");
             return;
         }
-        var exact = resultats.Count == 1 || Normalisation.Reference(resultats[0].Code) == Normalisation.Reference(texte)
-            || resultats[0].CodeBarres == texte || resultats[0].RefOE is { } oe && Normalisation.Reference(oe) == Normalisation.Reference(texte);
-        if (exact)
-        {
-            await AjouterArticleAsync(resultats[0].Id, quantite);
-            return;
-        }
+        var cle = Normalisation.Reference(texte);
+        var choisi = resultats.FirstOrDefault(r => r.Id == parReference)
+            ?? resultats.FirstOrDefault(r => Normalisation.Reference(r.Code) == cle || r.CodeBarres == texte
+                || r.RefOE is { } oe && Normalisation.Reference(oe) == cle)
+            ?? resultats[0];
         ResultatsArticles.Clear();
         foreach (var r in resultats) ResultatsArticles.Add(r);
-        ResultatSelection = ResultatsArticles[0];
+        ResultatSelection = choisi;
+        QuantiteChoisie = quantite;
         ResultatsVisibles = true;
         Message = null;
     });
+
+    /// <summary>Entrée ou double-clic sur un article des résultats : on passe à sa quantité.</summary>
+    public void DemanderQuantite()
+    {
+        if (ResultatsVisibles && ResultatSelection is not null) FocusQuantite?.Invoke(this, EventArgs.Empty);
+    }
 
     [RelayCommand]
     private Task AjouterResultat(ArticleResultat? article) => ExecuterAsync(async () =>
     {
         article ??= ResultatSelection;
-        if (article is not null) await AjouterArticleAsync(article.Id);
+        if (article is null) return;
+        if (QuantiteChoisie <= 0)
+        {
+            Erreur("Indiquez une quantité plus grande que zéro.");
+            FocusQuantite?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        await AjouterArticleAsync(article.Id, QuantiteChoisie);
+        QuantiteChoisie = 1;
     });
 
     [RelayCommand]

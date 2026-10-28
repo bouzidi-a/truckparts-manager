@@ -153,8 +153,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private int? _origineId;
     private int? _rectifieId;
     private bool _saisieChargee;
-    // Quantité tapée avant le code (« 3*F1 ») : gardée jusqu'à la confirmation de l'article choisi.
-    private decimal _quantiteChoisie = 1;
+    // Quantité de l'article choisi : demandée avant l'ajout (case « Quantité »), pré-remplie par « 3*F1 ».
+    [ObservableProperty] private decimal _quantiteChoisie = 1;
     // Recherche pendant la frappe : lancée après une courte pause, une réponse dépassée est ignorée.
     private readonly DispatcherTimer _minuterieRecherche = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private int _numeroRecherche;
@@ -167,7 +167,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         _clients = clients;
         _caisse = caisse;
         PeutVendreSousCout = session.Peut(Permissions.VendreSousCout);
-        _typeVente = TypesVente[0];
+        _typeVente = TypeParDefaut;
         _minuterieRecherche.Tick += async (_, _) =>
         {
             _minuterieRecherche.Stop();
@@ -197,6 +197,9 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         new(TypeDocument.Proforma, Traduction.T("Proforma")),
         new(TypeDocument.CommandeClient, Traduction.T("Bon de commande client")),
     ];
+
+    /// <summary>Document proposé à chaque nouvelle vente : la facture (le ticket reste au choix).</summary>
+    private Choix<TypeDocument> TypeParDefaut => TypesVente.First(t => t.Valeur == TypeDocument.Facture);
 
     public ObservableCollection<LigneVente> Lignes { get; } = [];
     public ObservableCollection<ArticleResultat> ResultatsArticles { get; } = [];
@@ -248,6 +251,9 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     /// <summary>Demande à la vue de remettre le curseur dans la recherche d'articles.</summary>
     public event EventHandler? FocusRecherche;
+
+    /// <summary>Demande à la vue de mettre le curseur dans la case « Quantité » de l'article choisi.</summary>
+    public event EventHandler? FocusQuantite;
 
     public override async Task ChargerAsync()
     {
@@ -315,14 +321,14 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     /// <summary>
     /// Entrée dans la recherche : si les articles trouvés sont affichés (pendant la frappe ou après un premier Entrée),
-    /// l'article choisi est ajouté ; sinon la recherche part tout de suite et le plus proche est choisi.
+    /// le curseur passe à la quantité de l'article choisi ; sinon la recherche part tout de suite et le plus proche est choisi.
     /// </summary>
     [RelayCommand]
     private Task ValiderRecherche() => ExecuterAsync(async () =>
     {
-        if (ResultatsVisibles && ResultatSelection is { } choisi)
+        if (ResultatsVisibles && ResultatSelection is not null)
         {
-            await AjouterArticleAsync(choisi.Id, _quantiteChoisie);
+            FocusQuantite?.Invoke(this, EventArgs.Empty);
             return;
         }
         _minuterieRecherche.Stop();
@@ -361,7 +367,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         ResultatsArticles.Clear();
         foreach (var r in resultats) ResultatsArticles.Add(r);
         ResultatSelection = exact ?? ResultatsArticles[0];
-        _quantiteChoisie = quantite;
+        QuantiteChoisie = quantite;
         ResultatsVisibles = true;
         Message = null;
     }
@@ -370,8 +376,21 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private Task AjouterResultat(ArticleResultat? article) => ExecuterAsync(async () =>
     {
         article ??= ResultatSelection;
-        if (article is not null) await AjouterArticleAsync(article.Id, _quantiteChoisie);
+        if (article is null) return;
+        if (QuantiteChoisie <= 0)
+        {
+            Erreur("Indiquez une quantité plus grande que zéro.");
+            FocusQuantite?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        await AjouterArticleAsync(article.Id, QuantiteChoisie);
     });
+
+    /// <summary>Entrée sur un article des résultats : on passe à sa quantité.</summary>
+    public void DemanderQuantite()
+    {
+        if (ResultatsVisibles && ResultatSelection is not null) FocusQuantite?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <summary>↑ ↓ dans la recherche : change l'article choisi sans quitter la case.</summary>
     public void ChoisirResultat(int sens)
@@ -404,7 +423,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         LigneSelection = Lignes.First(l => l.ArticleId == articleId);
         Recherche = "";
         ResultatsVisibles = false;
-        _quantiteChoisie = 1;
+        QuantiteChoisie = 1;
         if (LigneSelection.StockApres < 0 && !EstOffre)
             Erreur($"Attention : stock insuffisant pour {proposee.Code} (en stock : {proposee.Stock:0.###}).");
         else Message = null;
@@ -571,7 +590,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         PaiementVisible = false;
         ResultatsVisibles = false;
         Recherche = "";
-        if (!garderType || TypeVente is null) TypeVente = TypesVente[0];
+        if (!garderType || TypeVente is null) TypeVente = TypeParDefaut;
         await DefinirClientAsync(await _clients.ComptoirAsync());
     }
 
@@ -582,7 +601,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         _brouillonId = saisie.Id;
         _origineId = saisie.OrigineId;
         _rectifieId = saisie.RectifieId;
-        TypeVente = TypesVente.FirstOrDefault(t => t.Valeur == saisie.Type) ?? TypesVente[0];
+        TypeVente = TypesVente.FirstOrDefault(t => t.Valeur == saisie.Type) ?? TypeParDefaut;
         var client = await _clients.ResumeAsync(saisie.ClientId);
         if (client is not null)
         {

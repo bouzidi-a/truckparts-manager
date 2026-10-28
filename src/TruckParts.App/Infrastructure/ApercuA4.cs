@@ -55,15 +55,21 @@ public static class ApercuA4
         DockPanel.SetDock(barre, Dock.Top);
         contenu.Children.Add(barre);
         contenu.Children.Add(lecteur);
+        // La fenêtre tient dans l'écran (portable 1366 × 768 compris) et montre la page entière.
+        var ecran = SystemParameters.WorkArea;
+        var proprietaire = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         var fenetre = new Window
         {
             Title = $"{titre} — aperçu",
-            Width = 960,
-            Height = 920,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive),
+            Width = Math.Min(960, ecran.Width - 40),
+            Height = Math.Min(920, ecran.Height - 40),
+            WindowStartupLocation = proprietaire is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+            Owner = proprietaire,
             Content = contenu,
         };
+        if (Application.Current?.TryFindResource("FenetreStyle") is Style style) fenetre.Style = style;
+        fenetre.Loaded += (_, _) => lecteur.Dispatcher.BeginInvoke(lecteur.FitToHeight, System.Windows.Threading.DispatcherPriority.Background);
+        liste.SelectionChanged += (_, _) => lecteur.Dispatcher.BeginInvoke(lecteur.FitToHeight, System.Windows.Threading.DispatcherPriority.Background);
 
         void Envoyer(string? vers, bool demander)
         {

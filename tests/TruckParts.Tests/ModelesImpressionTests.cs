@@ -96,7 +96,7 @@ public class MiseEnPageTests
         Assert.True(Contient(page, "Page 1 / 1"));
         Assert.Contains(page.Formes, f => f is FormeImage { Fichier: "logo.png" });
         // La consigne du kit d'embrayage a sa petite ligne sous la pièce.
-        Assert.True(Contient(page, "+ consigne EMB-430 : 8 000,00 DA × 1"));
+        Assert.True(Contient(page, "Consigne 8 000,00 DA × 1, rendue au retour de l'ancienne pièce"));
         // Remise sur le filtre : colonne affichée.
         Assert.True(Contient(page, "Rem. %"));
     }

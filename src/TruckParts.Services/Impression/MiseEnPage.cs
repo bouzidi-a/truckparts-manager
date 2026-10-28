@@ -308,7 +308,8 @@ public static class MiseEnPage
             var rang = rangs[i];
             if (rang.Consigne)
             {
-                var texte = Variables.Remplacer(t.TexteConsigne, c => rang.Ligne.Champs.TryGetValue(c, out var v) ? v : null, masquerLignesVides: false);
+                var modele = t.TexteConsigne == ElementModele.AncienTexteConsigne ? ElementModele.TexteConsigneParDefaut : t.TexteConsigne;
+                var texte = Variables.Remplacer(modele, c => rang.Ligne.Champs.TryGetValue(c, out var v) ? v : null, masquerLignesVides: false);
                 sousLignes.Add((y, y + t.HauteurLigne));
                 formes.Add(new FormeTexte(new ZoneMm(t.X + marge * 3, y, t.Largeur - 4 * marge, t.HauteurLigne), texte, styleSous, 0, t.Id));
             }

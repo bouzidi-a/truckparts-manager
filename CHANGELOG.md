@@ -31,6 +31,13 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
   has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
   to `main` (which had silently reinstalled the old stage 4b version).
+- **Counter sale: « Facture » is the default document** (the ticket stays in the list).
+- **Quantity asked before adding a part** (counter sale, supplier orders, receptions, supplier invoices): choose the
+  part, Enter → the « Quantité » box (1 selected, or the « 3*F1 » quantity) → type the quantity → Enter adds the line.
+  A single exact match is no longer added at once.
+- **Print preview fits the screen** (laptops included) and opens with the whole page visible.
+- **Consigne line under a part** is shorter: « Consigne 27 000,00 DA × 1, rendue au retour de l'ancienne pièce »
+  (templates still using the old text get the new one; the text can be changed in the template editor).
 - **« Enregistrer » closes the article card** and goes back to the screen it was opened from (usually the article list),
   with the saved article selected and a « Modifications enregistrées. » notification. Closing any tab now goes back to
   the screen shown before it.

@@ -114,13 +114,25 @@
                 </TextBox.InputBindings>
             </TextBox>
             <Canvas Height="0">
-                <Border Canvas.Top="2" Canvas.Left="0" Width="760" MaxHeight="340" Style="{StaticResource Carte}" Padding="6"
+                <Border Canvas.Top="2" Canvas.Left="0" Width="760" MaxHeight="400" Style="{StaticResource Carte}" Padding="6"
                         Visibility="{Binding ResultatsVisibles, Converter={StaticResource SiVrai}}">
+                    <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="6,2,2,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock Text="Quantité" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <TextBox x:Name="ChampQuantite" Width="90" Style="{StaticResource ChampNombre}" FontSize="16"
+                                     Text="{Binding QuantiteChoisie, Converter={StaticResource Nombre}, UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding AjouterResultatCommand}"/>
+                                    <KeyBinding Key="Escape" Command="{Binding FermerResultatsCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Content="Ajouter" Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" Command="{Binding AjouterResultatCommand}"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Secondaire}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                                   Text="Choisissez l'article (↑ ↓ ou un clic) puis Entrée, tapez la quantité puis Entrée pour l'ajouter. Échap pour fermer."/>
+                    </DockPanel>
                     <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}" MaxHeight="320">
-                        <DataGrid.InputBindings>
-                            <MouseBinding Gesture="LeftDoubleClick" Command="{Binding AjouterResultatCommand}"/>
-                            <KeyBinding Key="Return" Command="{Binding AjouterResultatCommand}"/>
-                        </DataGrid.InputBindings>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}" FontWeight="SemiBold"/>
                             <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
@@ -129,6 +141,7 @@
                             <DataGridTextColumn Header="Min." Width="50" Binding="{Binding StockMin, Converter={StaticResource Nombre}}"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                    </DockPanel>
                 </Border>
             </Canvas>
         </StackPanel>

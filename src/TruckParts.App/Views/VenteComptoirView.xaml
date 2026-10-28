@@ -109,10 +109,11 @@
         </DockPanel>
 
         <!-- Lignes -->
-        <DataGrid x:Name="GrilleLignes" Grid.Row="3" ItemsSource="{Binding Lignes}" infra:Interface.TexteVide="La vente est vide : scannez un code-barres ou tapez une référence ci-dessus, puis Entrée." SelectedItem="{Binding LigneSelection}"
+        <DataGrid x:Name="GrilleLignes" Grid.Row="3" ItemsSource="{Binding Lignes}" SelectedItem="{Binding LigneSelection}"
                   IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False">
             <DataGrid.Style>
                 <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                    <Setter Property="infra:Interface.TexteVide" Value="La vente est vide : scannez un code-barres ou tapez une référence ci-dessus, puis Entrée."/>
                     <Style.Triggers>
                         <!-- Les résultats de recherche couvrent la liste : le texte « vente vide » ne passe pas dessous. -->
                         <DataTrigger Binding="{Binding ResultatsVisibles}" Value="True">
@@ -256,16 +257,26 @@
                 Visibility="{Binding ResultatsVisibles, Converter={StaticResource SiVrai}}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="6,2,2,8">
-                    <Button DockPanel.Dock="Right" Style="{StaticResource BoutonPrincipal}" Command="{Binding AjouterResultatCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Ajouter l'article choisi" VerticalAlignment="Center"/>
-                            <Border CornerRadius="4" Padding="5,0" Margin="8,0,0,0" Background="#33FFFFFF" VerticalAlignment="Center">
-                                <TextBlock Text="Entrée" FontSize="11"/>
-                            </Border>
-                        </StackPanel>
-                    </Button>
-                    <TextBlock Style="{StaticResource Secondaire}" VerticalAlignment="Center"
-                               Text="Choisissez l'article (↑ ↓ ou un clic), puis Entrée pour l'ajouter. Échap pour fermer."/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock Text="Quantité" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                        <TextBox x:Name="ChampQuantite" Width="90" Style="{StaticResource ChampNombre}" FontSize="16"
+                                 Text="{Binding QuantiteChoisie, Converter={StaticResource Nombre}, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AjouterResultatCommand}"/>
+                                <KeyBinding Key="Escape" Command="{Binding FermerResultatsCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" Command="{Binding AjouterResultatCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Ajouter" VerticalAlignment="Center"/>
+                                <Border CornerRadius="4" Padding="5,0" Margin="8,0,0,0" Background="#33FFFFFF" VerticalAlignment="Center">
+                                    <TextBlock Text="Entrée" FontSize="11"/>
+                                </Border>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Secondaire}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                               Text="Choisissez l'article (↑ ↓ ou un clic) puis Entrée, tapez la quantité puis Entrée pour l'ajouter. Échap pour fermer."/>
                 </DockPanel>
                 <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}">
                     <DataGrid.Columns>
