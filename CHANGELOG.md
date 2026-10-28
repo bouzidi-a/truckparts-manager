@@ -31,6 +31,9 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
   has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
   to `main` (which had silently reinstalled the old stage 4b version).
+- **« Enregistrer » closes the article card** and goes back to the screen it was opened from (usually the article list),
+  with the saved article selected and a « Modifications enregistrées. » notification. Closing any tab now goes back to
+  the screen shown before it.
 - **Simple shelf codes for a store**: one capital letter and three digits (`A019`). « a19 », « A-19 », « a 019 » are
   written `A019`; a series with a letter and numbers only creates A001, A002… Special zones (REC, QUA, CPT…) and older
   detailed codes (A-03-2-05) keep working, and a code is always found as typed first.

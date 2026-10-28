@@ -21,11 +21,14 @@ public sealed record OuvrirModuleMessage(string Code);
 /// <summary>Demande d'ouverture d'un onglet déjà préparé (ex. la fiche d'un article). Réactivé s'il est déjà ouvert.</summary>
 public sealed record OuvrirOngletMessage(ModuleViewModel Onglet);
 
+/// <summary>Ferme un onglet (ex. la fiche d'un article après « Enregistrer ») et revient à l'écran d'avant.</summary>
+public sealed record FermerOngletMessage(ModuleViewModel Onglet);
+
 /// <summary>Une notification affichée quelques secondes dans le coin de la fenêtre (ex. « Article enregistré. »).</summary>
 public sealed record Notification(string Texte, bool EstErreur);
 
 /// <summary>La fenêtre principale : menu, onglets ouverts, barre du haut, palette (Ctrl+K), notifications et barre d'état.</summary>
-public sealed partial class ShellViewModel : ObservableObject, IRecipient<OuvrirModuleMessage>, IRecipient<OuvrirOngletMessage>
+public sealed partial class ShellViewModel : ObservableObject, IRecipient<OuvrirModuleMessage>, IRecipient<OuvrirOngletMessage>, IRecipient<FermerOngletMessage>
 {
     private readonly IServiceProvider _services;
     private readonly SessionUtilisateur _session;
@@ -58,6 +61,7 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
         _minuterieSauvegarde.Tick += async (_, _) => await SauvegardeQuotidienneAsync();
         WeakReferenceMessenger.Default.Register<OuvrirModuleMessage>(this);
         WeakReferenceMessenger.Default.Register<OuvrirOngletMessage>(this);
+        WeakReferenceMessenger.Default.Register<FermerOngletMessage>(this);
     }
 
     public ObservableCollection<SectionNavigation> Sections { get; }
@@ -107,6 +111,8 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
 
     public void Receive(OuvrirModuleMessage message) => OuvrirParCode(message.Code);
 
+    public void Receive(FermerOngletMessage message) => FermerOnglet(message.Onglet);
+
     public void Receive(OuvrirOngletMessage message)
     {
         var existant = Onglets.FirstOrDefault(o => o.Code == message.Onglet.Code);
@@ -146,16 +152,31 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
     {
         if (onglet is null || !onglet.PeutFermer) return;
         var index = Onglets.IndexOf(onglet);
+        var etaitActif = OngletActif is null || OngletActif == onglet;
         Onglets.Remove(onglet);
+        _historique.Remove(onglet);
         onglet.PropertyChanged -= OngletModifie;
-        if (OngletActif is null || OngletActif == onglet)
-            OngletActif = Onglets.Count == 0 ? null : Onglets[Math.Clamp(index - 1, 0, Onglets.Count - 1)];
+        // Retour à l'écran d'où l'on venait (ex. la liste des articles), sinon à l'onglet voisin.
+        if (etaitActif)
+            OngletActif = _historique.LastOrDefault(Onglets.Contains)
+                ?? (Onglets.Count == 0 ? null : Onglets[Math.Clamp(index - 1, 0, Onglets.Count - 1)]);
     }
 
     [RelayCommand]
     private void FermerOngletActif() => FermerOnglet(OngletActif);
 
-    partial void OnOngletActifChanged(ModuleViewModel? value) => OnPropertyChanged(nameof(CodeActif));
+    // Ordre dans lequel les onglets ont été affichés : le dernier est l'écran d'avant.
+    private readonly List<ModuleViewModel> _historique = [];
+
+    partial void OnOngletActifChanged(ModuleViewModel? value)
+    {
+        if (value is not null)
+        {
+            _historique.Remove(value);
+            _historique.Add(value);
+        }
+        OnPropertyChanged(nameof(CodeActif));
+    }
 
     /// <summary>Un nouvel onglet : ses messages de succès deviennent des notifications.</summary>
     private void Ajouter(ModuleViewModel onglet)

@@ -101,7 +101,12 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
         _ = ExecuterAsync(RechercherAsync);
     }
 
-    public void Receive(ArticleEnregistreMessage message) => _ = ExecuterAsync(RechercherAsync);
+    // Un article enregistré (souvent depuis sa fiche, qui se ferme) reste choisi dans la liste.
+    public void Receive(ArticleEnregistreMessage message)
+    {
+        _aChoisir = message.ArticleId;
+        _ = ExecuterAsync(RechercherAsync);
+    }
 
     partial void OnTexteChanged(string value) => RelancerMinuterie();
     partial void OnFamilleChanged(FamilleResume? value) => RelancerMinuterie();
@@ -499,6 +504,8 @@ public sealed partial class FicheArticleViewModel(
         OnPropertyChanged(nameof(PeutAjusterCetArticle));
         Succes(etaitNouveau ? $"Article {CodeArticle} créé." : "Modifications enregistrées.");
         WeakReferenceMessenger.Default.Send(new ArticleEnregistreMessage(resultat.Valeur));
+        // Enregistré : la fiche se ferme et l'on revient à l'écran d'avant (la liste des articles, le plus souvent).
+        WeakReferenceMessenger.Default.Send(new FermerOngletMessage(this));
     });
 
     [RelayCommand]
