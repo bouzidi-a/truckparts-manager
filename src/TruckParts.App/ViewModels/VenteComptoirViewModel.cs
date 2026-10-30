@@ -167,6 +167,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         _clients = clients;
         _caisse = caisse;
         PeutVendreSousCout = session.Peut(Permissions.VendreSousCout);
+        PeutVoirAchats = session.Peut(Permissions.PrixAchatVoir);
+        _modePaiement = ModesPaiement[0];
         _typeVente = TypeParDefaut;
         _minuterieRecherche.Tick += async (_, _) =>
         {
@@ -228,22 +230,35 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     [ObservableProperty] private decimal _fondCaisse;
 
     // Encaissement (F9)
-    [ObservableProperty] private bool _paiementVisible;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ResteACredit), nameof(Rendu))] private decimal _especes;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Rendu))] private decimal _especesDonnees;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ResteACredit))] private decimal _cheque;
+    // Paiement, choisi sur l'écran sous les lignes : « Encaisser (F9) » valide tout de suite, sans autre fenêtre.
+    public IReadOnlyList<Choix<string>> ModesPaiement { get; } =
+    [
+        new("Especes", Traduction.T("Espèces")), new("Cheque", Traduction.T("Chèque")), new("Carte", Traduction.T("Carte")),
+        new("Virement", Traduction.T("Virement")), new("Credit", Traduction.T("À crédit")),
+    ];
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EstEspeces), nameof(EstCheque), nameof(Rendu), nameof(RenduVisible))] private Choix<string> _modePaiement = null!;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Rendu), nameof(RenduVisible))] private decimal? _especesDonnees;
     [ObservableProperty] private string? _numeroCheque;
     [ObservableProperty] private string? _banque;
     [ObservableProperty] private DateTime? _echeanceCheque;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ResteACredit))] private decimal _virement;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ResteACredit))] private decimal _carte;
+    public bool EstEspeces => ModePaiement?.Valeur == "Especes";
+    public bool EstCheque => ModePaiement?.Valeur == "Cheque";
+
+    // Article choisi dans les résultats : sa quantité puis son prix, avec son stock et son prix d'achat sous les yeux.
+    [ObservableProperty] private decimal _prixChoisi;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(CoutChoisi), nameof(CoutChoisiTexte), nameof(PrixSousCout))] private LigneProposee? _apercuChoisi;
+    public bool PeutVoirAchats { get; }
+    public decimal? CoutChoisi => ApercuChoisi is { Cout: > 0 } a ? a.Cout : null;
+    public string CoutChoisiTexte => CoutChoisi is { } c ? $"{NombreFrancais.Ecrire(c, true)} DA" : "—";
+    public bool PrixSousCout => CoutChoisi is { } c && PrixChoisi < c;
+    partial void OnPrixChoisiChanged(decimal value) => OnPropertyChanged(nameof(PrixSousCout));
 
     public bool EstOffre => TypesDocument.EstOffre(TypeVente.Valeur);
     public string TitreBoutonValider => EstOffre
         ? Traduction.EstArabe ? $"تأكيد {TypeVente.Libelle}" : $"Valider le {TypeVente.Libelle.ToLowerInvariant()}"
         : Traduction.T("Encaisser (F9)");
-    public decimal ResteACredit => NetAPayer - Especes - Cheque - Virement - Carte;
-    public decimal Rendu => EspecesDonnees > Especes ? EspecesDonnees - Especes : 0;
+    public decimal Rendu => EstEspeces && EspecesDonnees is { } donnees && donnees > NetAPayer ? donnees - NetAPayer : 0;
+    public bool RenduVisible => Rendu > 0;
     public string ClientInfo => Client is null ? "" :
         Client.EstComptoir ? Traduction.T("Vente au comptant") :
         $"{Client.TypeLibelle} · {Client.NiveauLibelle}{(Client.RemisePct > 0 ? $" − {Client.RemisePct:0.##} %" : "")} · solde {Client.Solde:#,0.00} DA" +
@@ -254,6 +269,45 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     /// <summary>Demande à la vue de mettre le curseur dans la case « Quantité » de l'article choisi.</summary>
     public event EventHandler? FocusQuantite;
+
+    /// <summary>Demande à la vue de mettre le curseur dans la case « Prix » de l'article choisi (après la quantité).</summary>
+    public event EventHandler? FocusPrix;
+
+    /// <summary>Entrée dans la quantité : on passe au prix (modifiable avant l'ajout).</summary>
+    [RelayCommand]
+    private void ValiderQuantite()
+    {
+        if (QuantiteChoisie <= 0)
+        {
+            Erreur("Indiquez une quantité plus grande que zéro.");
+            return;
+        }
+        Message = null;
+        FocusPrix?.Invoke(this, EventArgs.Empty);
+    }
+
+    // L'article choisi change : on affiche son stock, son prix d'achat et le prix pour ce client (proposé dans « Prix »).
+    partial void OnResultatSelectionChanged(ArticleResultat? value) => _ = ChargerApercuAsync(value);
+
+    private async Task ChargerApercuAsync(ArticleResultat? article)
+    {
+        ApercuChoisi = null;
+        if (article is null) return;
+        PrixChoisi = article.PrixDetail;
+        try
+        {
+            var client = Client ?? await _clients.ComptoirAsync();
+            var apercu = await _ventes.PreparerLigneAsync(article.Id, client.Id);
+            if (!ReferenceEquals(ResultatSelection, article) || apercu is null) return;
+            ApercuChoisi = apercu;
+            PrixChoisi = apercu.PrixUnitaire;
+        }
+        catch (Exception ex)
+        {
+            // Un aperçu qui échoue n'empêche pas la vente : le prix détail reste proposé.
+            JournalErreurs.Ecrire(ex);
+        }
+    }
 
     public override async Task ChargerAsync()
     {
@@ -289,7 +343,6 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         if (value.Trim().Length >= 2) _minuterieRecherche.Start();
     }
 
-    partial void OnTypeVenteChanged(Choix<TypeDocument> value) => PaiementVisible = false;
 
     // ---------- Client ----------
 
@@ -383,7 +436,13 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
             FocusQuantite?.Invoke(this, EventArgs.Empty);
             return;
         }
-        await AjouterArticleAsync(article.Id, QuantiteChoisie);
+        if (PrixChoisi < 0)
+        {
+            Erreur("Le prix ne peut pas être négatif.");
+            FocusPrix?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        await AjouterArticleAsync(article.Id, QuantiteChoisie, PrixChoisi);
     });
 
     /// <summary>Entrée sur un article des résultats : on passe à sa quantité.</summary>
@@ -407,7 +466,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         FocusRecherche?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task AjouterArticleAsync(int articleId, decimal quantite = 1)
+    private async Task AjouterArticleAsync(int articleId, decimal quantite = 1, decimal? prix = null)
     {
         if (Client is null) await DefinirClientAsync(await _clients.ComptoirAsync());
         var proposee = await _ventes.PreparerLigneAsync(articleId, Client!.Id);
@@ -421,6 +480,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         if (Lignes.FirstOrDefault(l => l.ArticleId == articleId) is { } existante) existante.Quantite += quantite;
         else Lignes.Add(new LigneVente(proposee, quantite));
         LigneSelection = Lignes.First(l => l.ArticleId == articleId);
+        if (prix is { } p) LigneSelection.PrixUnitaire = p;
         Recherche = "";
         ResultatsVisibles = false;
         QuantiteChoisie = 1;
@@ -446,7 +506,8 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         TotalConsigne = Lignes.Sum(l => l.ConsigneTotal);
         NetAPayer = lignes + TotalConsigne;
         AlerteSousCout = Lignes.Any(l => l.SousCout);
-        OnPropertyChanged(nameof(ResteACredit));
+        OnPropertyChanged(nameof(Rendu));
+        OnPropertyChanged(nameof(RenduVisible));
     }
 
     // ---------- Encaissement et validation ----------
@@ -464,50 +525,21 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
             await ValiderAsync([]);
             return;
         }
-        await RafraichirCaisseAsync();
-        // Proposition : tout en espèces si la caisse est ouverte (le client comptoir paie comptant), sinon à crédit.
-        Especes = CaisseOuverte && (Client?.EstComptoir ?? true) ? NetAPayer : 0;
-        EspecesDonnees = 0;
-        Cheque = Virement = Carte = 0;
-        NumeroCheque = Banque = null;
-        EcheanceCheque = null;
-        PaiementVisible = true;
-    });
-
-    [RelayCommand]
-    private void ToutEn(string? mode)
-    {
-        Especes = Cheque = Virement = Carte = 0;
-        switch (mode)
+        if (EstEspeces && EspecesDonnees is > 0 && EspecesDonnees < NetAPayer)
         {
-            case "Especes": Especes = NetAPayer; break;
-            case "Cheque": Cheque = NetAPayer; break;
-            case "Virement": Virement = NetAPayer; break;
-            case "Carte": Carte = NetAPayer; break;
-        }
-    }
-
-    [RelayCommand]
-    private void AnnulerPaiement()
-    {
-        PaiementVisible = false;
-        FocusRecherche?.Invoke(this, EventArgs.Empty);
-    }
-
-    [RelayCommand]
-    private Task ConfirmerPaiement() => ExecuterAsync(async () =>
-    {
-        if (ResteACredit < 0)
-        {
-            Erreur("Les paiements dépassent le net à payer. La monnaie se calcule avec « Espèces données ».");
+            Erreur("Les espèces données sont inférieures au net à payer.");
             return;
         }
-        var paiements = new List<PaiementSaisie>();
-        if (Especes > 0) paiements.Add(new(ModePaiement.Especes, Especes));
-        if (Cheque > 0) paiements.Add(new(ModePaiement.Cheque, Cheque, NumeroCheque, Banque, EcheanceCheque?.ToUniversalTime()));
-        if (Virement > 0) paiements.Add(new(ModePaiement.Virement, Virement));
-        if (Carte > 0) paiements.Add(new(ModePaiement.Carte, Carte));
-        if (ResteACredit > 0 && !Dialogues.Confirmer($"Il reste {ResteACredit:#,0.00} DA à crédit pour {Client?.Nom}. Continuer ?")) return;
+        // Tout le net à payer dans le mode choisi ; « À crédit » : rien n'est encaissé, le montant va au compte du client.
+        var montant = NetAPayer;
+        IReadOnlyList<PaiementSaisie> paiements = ModePaiement.Valeur switch
+        {
+            "Especes" => [new(TruckParts.Domain.Entities.ModePaiement.Especes, montant)],
+            "Cheque" => [new(TruckParts.Domain.Entities.ModePaiement.Cheque, montant, NumeroCheque, Banque, EcheanceCheque?.ToUniversalTime())],
+            "Carte" => [new(TruckParts.Domain.Entities.ModePaiement.Carte, montant)],
+            "Virement" => [new(TruckParts.Domain.Entities.ModePaiement.Virement, montant)],
+            _ => [],
+        };
         await ValiderAsync(paiements);
     });
 
@@ -527,7 +559,10 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         }
         var detail = await _ventes.LireAsync(resultat.Valeur);
         var rendu = Rendu;
-        PaiementVisible = false;
+        EspecesDonnees = null;
+        NumeroCheque = Banque = null;
+        EcheanceCheque = null;
+        ModePaiement = ModesPaiement[0];
         WeakReferenceMessenger.Default.Send(new DocumentValideMessage(resultat.Valeur, type, DepuisComptoir: true));
         await NouvelleVenteAsync(garderType: true);
         Succes($"{detail?.TypeLibelle} {detail?.Numero} validé — {detail?.NetAPayer:#,0.00} DA." + (rendu > 0 ? $"  Monnaie à rendre : {rendu:#,0.00} DA." : ""));
@@ -587,7 +622,6 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Lignes.Clear();
         Note = null;
         BlChiffre = true;
-        PaiementVisible = false;
         ResultatsVisibles = false;
         Recherche = "";
         if (!garderType || TypeVente is null) TypeVente = TypeParDefaut;

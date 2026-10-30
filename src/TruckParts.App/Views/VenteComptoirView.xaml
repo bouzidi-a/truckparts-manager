@@ -175,92 +175,109 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <!-- Bas : en attente, note, totaux, boutons -->
-        <Grid Grid.Row="4" Margin="0,10,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="16"/>
-                <ColumnDefinition Width="380"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel>
-                <Border Style="{StaticResource BandeauMessage}" Margin="0,0,0,8">
-                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
-                </Border>
-                <TextBlock Text="Note imprimée sur le document" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"/>
-                <Expander Margin="0,8,0,0">
-                    <Expander.Header>
-                        <TextBlock><Run Text="Ventes en attente"/> (<Run Text="{Binding EnAttente.Count, Mode=OneWay}"/>)</TextBlock>
-                    </Expander.Header>
-                    <ListBox ItemsSource="{Binding EnAttente}" MaxHeight="150" Margin="0,4,0,0">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource BoutonDiscret}" ToolTip="Supprimer"
-                                            Command="{Binding DataContext.SupprimerEnAttenteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                            CommandParameter="{Binding}">
-                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="11"/>
-                                    </Button>
-                                    <Button DockPanel.Dock="Right" Content="Reprendre" Style="{StaticResource BoutonDiscret}"
-                                            Command="{Binding DataContext.ReprendreCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                            CommandParameter="{Binding}"/>
-                                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
-                                        <Run Text="{Binding ClientNom, Mode=OneWay}" FontWeight="SemiBold"/>
-                                        <Run Text="—"/>
-                                        <Run Text="{Binding NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                                        <Run Text="DA — par"/>
-                                        <Run Text="{Binding NomUtilisateur, Mode=OneWay}"/>
-                                    </TextBlock>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Expander>
-            </StackPanel>
-
-            <Border Grid.Column="2" Style="{StaticResource Carte}" Padding="16,12">
+        <!-- Bas : deux lignes fines sous les lignes du document (plus de grande carte des totaux) -->
+        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+            <Border Style="{StaticResource BandeauMessage}" Margin="0,0,0,8">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+            </Border>
+            <Border Style="{StaticResource Carte}" Padding="12,8">
                 <StackPanel>
+                    <!-- 1re ligne : note, ventes en attente, détail des totaux -->
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding TotalBrut, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                        <TextBlock Text="Total" Style="{StaticResource Secondaire}"/>
-                    </DockPanel>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding TotalRemise, Converter={StaticResource Nombre}, ConverterParameter=2, StringFormat='− {0}'}"/>
-                        <TextBlock Text="Remise" Style="{StaticResource Secondaire}"/>
-                    </DockPanel>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding TotalConsigne, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                        <TextBlock Text="Consignes" Style="{StaticResource Secondaire}"/>
-                    </DockPanel>
-                    <DockPanel Margin="0,6,0,0">
-                        <TextBlock DockPanel.Dock="Right" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource B.Accent}">
-                            <Run Text="{Binding NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA" FontSize="16"/>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Secondaire}" VerticalAlignment="Center">
+                            <Run Text="Total"/> <Run Text="{Binding TotalBrut, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="· Remise"/> <Run Text="{Binding TotalRemise, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="· Consignes"/> <Run Text="{Binding TotalConsigne, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                         </TextBlock>
-                        <TextBlock Text="Net à payer" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Grid DockPanel.Dock="Right" Margin="0,0,14,0">
+                            <ToggleButton x:Name="BoutonEnAttente" Padding="10,6">
+                                <TextBlock><Run Text="Ventes en attente"/> (<Run Text="{Binding EnAttente.Count, Mode=OneWay}"/>)</TextBlock>
+                            </ToggleButton>
+                            <Popup IsOpen="{Binding IsChecked, ElementName=BoutonEnAttente}" StaysOpen="False" AllowsTransparency="True"
+                                   PlacementTarget="{Binding ElementName=BoutonEnAttente}" Placement="Top" VerticalOffset="-4">
+                                <Border Style="{StaticResource CadreSurgissant}" Width="460">
+                                    <ListBox ItemsSource="{Binding EnAttente}" MaxHeight="260" BorderThickness="0">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource BoutonDiscret}" ToolTip="Supprimer"
+                                                            Command="{Binding DataContext.SupprimerEnAttenteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="11"/>
+                                                    </Button>
+                                                    <Button DockPanel.Dock="Right" Content="Reprendre" Style="{StaticResource BoutonDiscret}"
+                                                            Command="{Binding DataContext.ReprendreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
+                                                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding ClientNom, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                        <Run Text="—"/>
+                                                        <Run Text="{Binding NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                                        <Run Text="DA — par"/>
+                                                        <Run Text="{Binding NomUtilisateur, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,14,0"
+                                 infra:Interface.Indice="Note imprimée sur le document"/>
                     </DockPanel>
-                    <Grid Margin="0,10,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition/>
-                            <ColumnDefinition Width="8"/>
-                            <ColumnDefinition/>
-                        </Grid.ColumnDefinitions>
-                        <Button Content="En attente (F8)" Command="{Binding MettreEnAttenteCommand}" Visibility="{Binding EstOffre, Converter={StaticResource SiFaux}}"/>
-                        <Button Grid.Column="2" Content="{Binding TitreBoutonValider}" Style="{StaticResource BoutonPrincipal}" Command="{Binding EncaisserCommand}"/>
-                    </Grid>
+
+                    <!-- 2e ligne : paiement, net à payer, boutons -->
+                    <DockPanel Margin="0,8,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Net à payer" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock FontSize="24" FontWeight="Bold" Foreground="{DynamicResource B.Accent}" VerticalAlignment="Center">
+                                <Run Text="{Binding NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                <Run Text="DA" FontSize="15"/>
+                            </TextBlock>
+                            <Button Content="En attente (F8)" Margin="16,0,0,0" Command="{Binding MettreEnAttenteCommand}"
+                                    Visibility="{Binding EstOffre, Converter={StaticResource SiFaux}}"/>
+                            <Button Content="{Binding TitreBoutonValider}" Style="{StaticResource BoutonPrincipal}" Margin="8,0,0,0" MinWidth="150"
+                                    Command="{Binding EncaisserCommand}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding EstOffre, Converter={StaticResource SiFaux}}">
+                            <TextBlock Text="Paiement" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <ComboBox ItemsSource="{Binding ModesPaiement}" DisplayMemberPath="Libelle" SelectedItem="{Binding ModePaiement}" Width="130"/>
+                            <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Visibility="{Binding EstEspeces, Converter={StaticResource SiVrai}}">
+                                <TextBox Width="130" Style="{StaticResource ChampNombre}" infra:Interface.Indice="Espèces données"
+                                         Text="{Binding EspecesDonnees, Converter={StaticResource Nombre}, ConverterParameter=2, UpdateSourceTrigger=LostFocus}"/>
+                                <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" FontWeight="SemiBold"
+                                           Visibility="{Binding RenduVisible, Converter={StaticResource SiVrai}}">
+                                    <Run Text="Rendu :"/> <Run Text="{Binding Rendu, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                                </TextBlock>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="8,0,0,0" Visibility="{Binding EstCheque, Converter={StaticResource SiVrai}}">
+                                <TextBox Width="110" Text="{Binding NumeroCheque, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Indice="N° du chèque"/>
+                                <TextBox Width="110" Margin="6,0,0,0" Text="{Binding Banque, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Indice="Banque"/>
+                                <DatePicker Width="140" Margin="6,0,0,0" SelectedDate="{Binding EcheanceCheque}" ToolTip="Date d'encaissement (chèque à échéance)"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
                 </StackPanel>
             </Border>
-        </Grid>
+        </StackPanel>
 
         <!-- Résultats de recherche d'article (au-dessus des lignes) -->
-        <Border Grid.Row="3" Style="{StaticResource Carte}" Padding="6" VerticalAlignment="Top" MaxHeight="340" Panel.ZIndex="10"
+        <Border Grid.Row="3" Style="{StaticResource Carte}" Padding="6" VerticalAlignment="Top" MaxHeight="400" Panel.ZIndex="10"
                 Visibility="{Binding ResultatsVisibles, Converter={StaticResource SiVrai}}">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="6,2,2,8">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <TextBlock Text="Quantité" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
-                        <TextBox x:Name="ChampQuantite" Width="90" Style="{StaticResource ChampNombre}" FontSize="16"
+                        <TextBox x:Name="ChampQuantite" Width="80" Style="{StaticResource ChampNombre}" FontSize="16"
                                  Text="{Binding QuantiteChoisie, Converter={StaticResource Nombre}, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding ValiderQuantiteCommand}"/>
+                                <KeyBinding Key="Escape" Command="{Binding FermerResultatsCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="Prix" VerticalAlignment="Center" FontWeight="SemiBold" Margin="14,0,8,0"/>
+                        <TextBox x:Name="ChampPrix" Width="120" Style="{StaticResource ChampNombre}" FontSize="16"
+                                 Text="{Binding PrixChoisi, Converter={StaticResource Nombre}, ConverterParameter=2, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return" Command="{Binding AjouterResultatCommand}"/>
                                 <KeyBinding Key="Escape" Command="{Binding FermerResultatsCommand}"/>
@@ -275,8 +292,22 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <TextBlock Style="{StaticResource Secondaire}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
-                               Text="Choisissez l'article (↑ ↓ ou un clic) puis Entrée, tapez la quantité puis Entrée pour l'ajouter. Échap pour fermer."/>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap"
+                                   Text="Choisissez l'article (↑ ↓ ou un clic) puis Entrée : quantité, Entrée, prix, Entrée pour l'ajouter. Échap pour fermer."/>
+                        <TextBlock Margin="0,3,0,0" Visibility="{Binding ResultatSelection, Converter={StaticResource SiRempli}}">
+                            <Run Text="Stock :" Foreground="{DynamicResource B.TexteSecondaire}"/>
+                            <Run Text="{Binding ResultatSelection.Stock, Mode=OneWay, Converter={StaticResource Nombre}}" FontWeight="Bold"/>
+                            <Run Text="  ·  Prix pour ce client :" Foreground="{DynamicResource B.TexteSecondaire}"/>
+                            <Run Text="{Binding ApercuChoisi.PrixUnitaire, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" FontWeight="Bold"/>
+                        </TextBlock>
+                        <TextBlock Margin="0,2,0,0" Visibility="{Binding PeutVoirAchats, Converter={StaticResource SiVrai}}">
+                            <Run Text="Prix d'achat :" Foreground="{DynamicResource B.TexteSecondaire}"/>
+                            <Run Text="{Binding CoutChoisiTexte, Mode=OneWay}" FontWeight="Bold"/>
+                        </TextBlock>
+                        <TextBlock Margin="0,2,0,0" Text="Attention : ce prix est sous le prix d'achat." FontWeight="SemiBold"
+                                   Foreground="{DynamicResource B.Danger}" Visibility="{Binding PrixSousCout, Converter={StaticResource SiVrai}}"/>
+                    </StackPanel>
                 </DockPanel>
                 <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}">
                     <DataGrid.Columns>
@@ -292,83 +323,5 @@
             </DockPanel>
         </Border>
 
-        <!-- Encaissement (F9) -->
-        <Border Grid.RowSpan="5" Background="#66000000" Panel.ZIndex="20" Visibility="{Binding PaiementVisible, Converter={StaticResource SiVrai}}">
-            <Border Style="{StaticResource Carte}" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,18">
-                <StackPanel x:Name="PanneauPaiement">
-                    <StackPanel.InputBindings>
-                        <KeyBinding Key="Return" Command="{Binding ConfirmerPaiementCommand}"/>
-                        <KeyBinding Key="Escape" Command="{Binding AnnulerPaiementCommand}"/>
-                    </StackPanel.InputBindings>
-                    <TextBlock Style="{StaticResource SousTitre}">
-                        <Run Text="Encaissement —"/>
-                        <Run Text="{Binding NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                        <Run Text="DA"/>
-                    </TextBlock>
-                    <WrapPanel Margin="0,0,0,8">
-                        <Button Content="Tout en espèces" Style="{StaticResource BoutonDiscret}" Command="{Binding ToutEnCommand}" CommandParameter="Especes"/>
-                        <Button Content="Tout par chèque" Style="{StaticResource BoutonDiscret}" Command="{Binding ToutEnCommand}" CommandParameter="Cheque"/>
-                        <Button Content="Tout par carte" Style="{StaticResource BoutonDiscret}" Command="{Binding ToutEnCommand}" CommandParameter="Carte"/>
-                        <Button Content="Tout à crédit" Style="{StaticResource BoutonDiscret}" Command="{Binding ToutEnCommand}" CommandParameter="Credit"/>
-                    </WrapPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                            <RowDefinition/>
-                        </Grid.RowDefinitions>
-                        <TextBlock Text="Espèces" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <TextBox x:Name="ChampEspeces" Grid.Column="1" Text="{Binding Especes, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
-                        <TextBlock Grid.Row="1" Text="Espèces données" VerticalAlignment="Center"/>
-                        <DockPanel Grid.Row="1" Grid.Column="1">
-                            <TextBlock DockPanel.Dock="Right" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold">
-                                <Run Text="Rendu :"/>
-                                <Run Text="{Binding Rendu, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            </TextBlock>
-                            <TextBox Text="{Binding EspecesDonnees, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
-                        </DockPanel>
-                        <TextBlock Grid.Row="2" Text="Chèque" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Cheque, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
-                        <Grid Grid.Row="3" Grid.Column="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="6"/>
-                                <ColumnDefinition Width="130"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox Text="{Binding NumeroCheque, UpdateSourceTrigger=PropertyChanged}" ToolTip="N° du chèque"/>
-                            <TextBox Grid.Column="2" Text="{Binding Banque, UpdateSourceTrigger=PropertyChanged}" ToolTip="Banque"/>
-                            <DatePicker Grid.Column="4" SelectedDate="{Binding EcheanceCheque}" ToolTip="Date d'encaissement (chèque à échéance)" VerticalAlignment="Center"/>
-                        </Grid>
-                        <TextBlock Grid.Row="4" Text="Virement" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Virement, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
-                        <TextBlock Grid.Row="5" Text="Carte" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Carte, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
-                    </Grid>
-                    <DockPanel Margin="0,12,0,0">
-                        <TextBlock DockPanel.Dock="Right" FontSize="18" FontWeight="SemiBold">
-                            <Run Text="{Binding ResteACredit, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA"/>
-                        </TextBlock>
-                        <TextBlock Text="Reste à crédit" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <Border Style="{StaticResource BandeauMessage}" Margin="0,8,0,0">
-                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
-                    </Border>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-                        <Button Content="Annuler (Échap)" Command="{Binding AnnulerPaiementCommand}" Margin="0,0,8,0"/>
-                        <Button Content="Valider (Entrée)" Style="{StaticResource BoutonPrincipal}" Command="{Binding ConfirmerPaiementCommand}"/>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Border>
     </Grid>
 </UserControl>

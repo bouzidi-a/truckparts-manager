@@ -198,8 +198,8 @@ public partial class ImportTiersView : UserControl
 
 /// <summary>
 /// Vente au comptoir : le curseur revient toujours dans la recherche d'articles ; F4 → client, ↑ ↓ → choisir dans les
-/// résultats (ou ↓ → lignes), un clic choisit, Entrée ajoute l'article choisi, Suppr dans les lignes → retire, F9 ouvre
-/// l'encaissement avec le curseur sur « Espèces ».
+/// résultats (ou ↓ → lignes), un clic choisit, Entrée → quantité → prix → ajout, Suppr dans les lignes → retire, F9 encaisse dans le mode de paiement
+/// choisi sous les lignes (sans fenêtre).
 /// </summary>
 public partial class VenteComptoirView : UserControl
 {
@@ -214,14 +214,14 @@ public partial class VenteComptoirView : UserControl
             {
                 _vm.FocusRecherche -= FocusRecherche;
                 _vm.FocusQuantite -= FocusQuantite;
-                _vm.PropertyChanged -= Vm_PropertyChanged;
+                _vm.FocusPrix -= FocusPrix;
             }
             _vm = DataContext as VenteComptoirViewModel;
             if (_vm is not null)
             {
                 _vm.FocusRecherche += FocusRecherche;
                 _vm.FocusQuantite += FocusQuantite;
-                _vm.PropertyChanged += Vm_PropertyChanged;
+                _vm.FocusPrix += FocusPrix;
             }
         };
         IsVisibleChanged += (_, e) =>
@@ -273,15 +273,12 @@ public partial class VenteComptoirView : UserControl
             ChampQuantite.SelectAll();
         }, System.Windows.Threading.DispatcherPriority.Input);
 
-    private void Vm_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(VenteComptoirViewModel.PaiementVisible) && _vm?.PaiementVisible == true)
-            Dispatcher.BeginInvoke(() =>
-            {
-                ChampEspeces.Focus();
-                ChampEspeces.SelectAll();
-            }, System.Windows.Threading.DispatcherPriority.Input);
-    }
+    private void FocusPrix(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            ChampPrix.Focus();
+            ChampPrix.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
 }
 
 public partial class DocumentsView : UserControl

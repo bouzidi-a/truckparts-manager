@@ -129,7 +129,8 @@ One screen, keyboard-first:
    remise %, total, stock left. Edit qty/price/remise inline (price below cost → warning).
 4. **Totals**: total, remise, consignes, **Net à payer** (in DA; the store doesn't charge TVA —
    HT/TVA/TTC appear only if the tax regime setting is changed one day).
-5. **Payment** (F9): Espèces / Chèque / Virement / Carte / **À crédit** / mixed.
+5. **Payment** (F9), chosen under the lines (no window): Espèces (with « espèces données » → change), Chèque (number,
+   bank, date), Carte, Virement or **À crédit**; F9 validates the whole net amount in that mode.
    Shows *rendu monnaie* (change).
 6. **Document**: Ticket (80 mm thermal) or Bon de livraison (A4) or Facture (A4).
 7. **Mettre en attente** (park the sale) and resume later — useful when a mechanic goes to

@@ -31,6 +31,13 @@ Guide: [docs/18-design.md](docs/18-design.md).
 - **Desktop shortcuts**: « TruckParts Manager » now opens the app directly, without the console window; the update
   has its own shortcut « Mettre à jour TruckParts ». The updater remembers the installed branch instead of going back
   to `main` (which had silently reinstalled the old stage 4b version).
+- **Counter sale screen**: the totals box is gone, the lines table fills the screen; under it, two slim lines (note,
+  « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
+  « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
+  number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **Choosing a part**: quantity, Enter, then **price** (customer's price proposed, can be changed), Enter adds the line;
+  meanwhile the part's stock, the customer's price and the purchase price (for users allowed to see it) are shown, with
+  a warning if the price is under the purchase price.
 - **Counter sale: « Facture » is the default document** (the ticket stays in the list).
 - **Quantity asked before adding a part** (counter sale, supplier orders, receptions, supplier invoices): choose the
   part, Enter → the « Quantité » box (1 selected, or the « 3*F1 » quantity) → type the quantity → Enter adds the line.

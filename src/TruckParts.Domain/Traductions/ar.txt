@@ -1217,3 +1217,13 @@ Rayons simples : une lettre et des numéros, niveaux et casiers vides (A001, A00
 Une lettre : A, B, C… → حرف واحد: A، B، C…
 Une lettre et un numéro : A019, B105… (un nouvel emplacement est créé tout seul) → حرف ورقم: A019، B105… (يُنشأ الموقع الجديد تلقائيا)
 Choisissez l'article (↑ ↓ ou un clic) puis Entrée, tapez la quantité puis Entrée pour l'ajouter. Échap pour fermer. → اختر القطعة (↑ ↓ أو نقرة) ثم Enter، اكتب الكمية ثم Enter لإضافتها. Esc للغلق.
+# Vente en comptoir : quantité puis prix, paiement sous les lignes
+Attention : ce prix est sous le prix d'achat. → انتباه: هذا السعر أقل من سعر الشراء.
+Aucune vente en attente. → لا توجد مبيعات في الانتظار.
+Choisissez l'article (↑ ↓ ou un clic) puis Entrée : quantité, Entrée, prix, Entrée pour l'ajouter. Échap pour fermer. → اختر القطعة (↑ ↓ أو نقرة) ثم Enter: الكمية، Enter، السعر، Enter لإضافتها. Esc للغلق.
+Prix d'achat : → سعر الشراء :
+Stock : → المخزون :
+·  Prix pour ce client : → ·  السعر لهذا الزبون :
+· Consignes → · الكفالات
+· Remise → · التخفيض
+À crédit → بالآجل
