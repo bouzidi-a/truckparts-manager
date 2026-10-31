@@ -236,10 +236,6 @@
 
         <!-- Lignes, ou réceptions à facturer -->
         <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
             <DockPanel Visibility="{Binding AvecLignes, Converter={StaticResource SiVrai}}">
                 <!-- Ancienne pièce renvoyée (retour) -->
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" Visibility="{Binding EstRetour, Converter={StaticResource SiVrai}}">
@@ -287,44 +283,6 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
-
-            <!-- Frais d'approche -->
-            <Border Grid.Column="1" Style="{StaticResource Carte}" Width="400" Margin="12,0,0,0" Padding="12"
-                    Visibility="{Binding AvecFrais, Converter={StaticResource SiVrai}}">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                        <Button DockPanel.Dock="Right" Content="+ Frais" Style="{StaticResource BoutonDiscret}" Command="{Binding AjouterFraisCommand}"/>
-                        <TextBlock Text="Frais d'approche (DA)" Style="{StaticResource SousTitre}" Margin="0"/>
-                    </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Secondaire}" FontSize="12" Margin="0,0,0,6"
-                               Text="Transport, douane, transitaire, banque : ajoutés au coût des pièces (le PMP). Cochez « au fournisseur » si c'est lui qui les facture."/>
-                    <ItemsControl ItemsSource="{Binding Frais}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource B.Bordure}" BorderThickness="0,0,0,1" Padding="0,4">
-                                    <StackPanel>
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource BoutonDiscret}" ToolTip="Retirer"
-                                                    Command="{Binding DataContext.RetirerFraisCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                                <TextBlock Text="&#xE711;" Style="{StaticResource Icone}" FontSize="12"/>
-                                            </Button>
-                                            <TextBox DockPanel.Dock="Right" Width="110" Margin="6,0,6,0" Style="{StaticResource ChampNombre}"
-                                                     Text="{Binding Montant, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                                            <ComboBox ItemsSource="{Binding DataContext.TypesFrais, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                      DisplayMemberPath="Libelle" SelectedItem="{Binding Type}"/>
-                                        </DockPanel>
-                                        <DockPanel Margin="0,4,0,0">
-                                            <CheckBox DockPanel.Dock="Right" Content="au fournisseur" IsChecked="{Binding PayeAuFournisseur}" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                                            <ComboBox ItemsSource="{Binding DataContext.Repartitions, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                      DisplayMemberPath="Libelle" SelectedItem="{Binding Repartition}"/>
-                                        </DockPanel>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </DockPanel>
-            </Border>
         </Grid>
 
         <!-- Bas : note, totaux, boutons -->

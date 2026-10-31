@@ -35,6 +35,8 @@ Guide: [docs/18-design.md](docs/18-design.md).
   « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
   « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
   number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **No more « Frais d'approche » box** in the purchase screens (Nouvel arrivage, Réceptions, Factures fournisseurs):
+  the lines table takes the whole width. Costs already saved on old receptions are kept.
 - **Automatic simple codes**: new suppliers, clients and articles get a plain number (1, 2, 3… continuing the existing
   counter); the « Code » box is read-only and shows « Automatique » (the Excel import can still bring codes).
 - **Nouvel arrivage fixed**: Enter on the supplier works even right after typing (or opens the whole list when the box is
