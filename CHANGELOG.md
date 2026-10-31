@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Installer and files to sell** (`installeur\Publier.ps1` → « Ready to sell » folder on the Desktop): one installer
+  .exe (French window, no administrator rights, installs to `%LOCALAPPDATA%\Programs\TruckParts Manager`, Start menu
+  and Desktop shortcuts, entry in Windows « Applications installées », update over an older version, uninstaller that
+  keeps the store data), the program as one self-contained .exe (Windows 10/11 64-bit, no .NET to install), a
+  « Lisez-moi » for the buyer and the third-party licences.
 - **One-click update** (`MettreAJour.cmd` + `MettreAJour.ps1`): gets the latest version from GitHub, or from a
   `.bundle` update file when GitHub cannot be reached; local edits are stashed; builds in Release, starts the app
   and creates a desktop shortcut. `-Diagnostic` checks DNS, port 443 and git proxy settings.

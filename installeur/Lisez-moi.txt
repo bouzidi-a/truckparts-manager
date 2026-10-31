@@ -1,0 +1,38 @@
+TruckParts Manager {version}
+Gestion du magasin de pièces poids lourds : ventes au comptoir, factures, stock et rayons, achats et arrivages,
+clients et fournisseurs, caisse, consignes, garanties.
+
+----------------------------------------------------------------------------------------------------------------
+INSTALLER
+----------------------------------------------------------------------------------------------------------------
+1. Double-cliquez sur « Installation TruckParts Manager {version}.exe ».
+   Si Windows affiche « Windows a protégé votre ordinateur » : cliquez sur « Informations complémentaires »,
+   puis sur « Exécuter quand même ».
+2. Cliquez sur « Installer ». Aucun droit administrateur n'est demandé.
+3. Au premier lancement : créez le compte administrateur (gérant) et donnez le nom du magasin.
+   Ensuite : Paramètres › Mise en service guide la reprise des articles, clients et fournisseurs.
+
+Sans installation : « TruckParts Manager.exe » se lance directement (par exemple depuis une clé USB pour un essai).
+
+----------------------------------------------------------------------------------------------------------------
+CONFIGURATION
+----------------------------------------------------------------------------------------------------------------
+- Windows 10 ou Windows 11, 64 bits. 4 Go de mémoire, 1 Go d'espace disque libre.
+- Rien d'autre à installer : tout est compris dans le programme.
+- Une imprimante A4 pour les factures (une imprimante d'étiquettes est possible pour les codes-barres).
+
+----------------------------------------------------------------------------------------------------------------
+DONNÉES ET SAUVEGARDES
+----------------------------------------------------------------------------------------------------------------
+- Les données du magasin sont sur le PC, dans  %LOCALAPPDATA%\TruckPartsManager
+  (base de données, sauvegardes automatiques, modèles de factures).
+- Une mise à jour (nouvelle installation par-dessus) ou une désinstallation ne les efface pas.
+- Activez la copie hors magasin (Paramètres › Sauvegarde) : une clé USB ou un disque externe, gardé ailleurs.
+
+----------------------------------------------------------------------------------------------------------------
+METTRE À JOUR / DÉSINSTALLER
+----------------------------------------------------------------------------------------------------------------
+- Mettre à jour : lancez l'installation de la nouvelle version, elle remplace l'ancienne.
+- Désinstaller : Paramètres de Windows › Applications › Applications installées › TruckParts Manager.
+
+Plusieurs PC dans le magasin (base partagée sur un serveur) : contactez votre revendeur pour la mise en place.

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Programme d'installation de TruckParts Manager : un seul .exe, sans droits administrateur.
+    Construit par Publier.ps1 (deux passes : d'abord le désinstalleur, sans charge, puis l'installeur qui contient
+    TruckParts Manager.exe compressé et le désinstalleur). .NET Framework 4.6.2 : déjà présent dans Windows 10 et 11.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>TruckParts.Installeur</RootNamespace>
+    <AssemblyName>Installation-TruckParts</AssemblyName>
+    <ApplicationIcon>..\src\TruckParts.App\Images\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Description>Installation de TruckParts Manager</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <EmbeddedResource Include="..\src\TruckParts.App\Images\logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="$(Charge)" LogicalName="TruckParts.exe.gz" Condition="'$(Charge)' != ''" />
+    <EmbeddedResource Include="$(Desinstalleur)" LogicalName="Desinstaller.exe" Condition="'$(Desinstalleur)' != ''" />
+  </ItemGroup>
+
+</Project>

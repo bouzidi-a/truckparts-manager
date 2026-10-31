@@ -25,6 +25,12 @@ option-design` once, then the update shortcut keeps that branch (default `main`)
 the GitHub connection.
 
 On first launch the app asks for the store name and creates the administrator account.
+
+**Files to sell:** `powershell -ExecutionPolicy Bypass -File installeur\Publier.ps1` makes the folder « Ready to sell »
+on the Desktop: `Installation TruckParts Manager <version>.exe` (installer for the Windows user, no administrator
+rights; Start menu and Desktop shortcuts; uninstall from Windows Settings; store data kept), `TruckParts Manager.exe`
+(the program alone, nothing else to install), `Lisez-moi.txt` for the buyer and `Licences tierces.txt`. Installer
+options: `/silencieux`, `/dossier="C:\…"`, `/sansbureau`.
 Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](docs/12-architecture.md).
 
 ## Documents
