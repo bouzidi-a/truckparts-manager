@@ -65,10 +65,11 @@
                             <Canvas Height="0">
                                 <Border Canvas.Top="0" Canvas.Right="0" Width="480" MaxHeight="320" Style="{StaticResource Carte}" Padding="6"
                                         Visibility="{Binding EnRecherche, Converter={StaticResource SiVrai}}">
-                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300"
+                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300" IsReadOnly="True"
                                               infra:Interface.TexteVide="Aucun fournisseur ne correspond.">
                                         <DataGrid.InputBindings>
                                             <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ChoisirCommand}"/>
+                                            <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
                                         </DataGrid.InputBindings>
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Fournisseur" Width="2*" Binding="{Binding Nom}" FontWeight="SemiBold"/>

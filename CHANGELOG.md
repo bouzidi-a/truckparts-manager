@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Supplier/client picker: Enter after clicking works**: in Nouvel arrivage (and the counter-sale client
+  picker), the results list now takes Enter to choose the highlighted row, not only a double-click, and the list is
+  read-only so a click no longer starts editing a cell. Picking a supplier like « kamel amer » by click + Enter now
+  registers it.
 - **Activation harder to bypass**: the « Code de ce PC » is now built from three hardware IDs (Windows install,
   motherboard, system disk), not one, so copying a single registry value no longer clones a PC. A key keeps working
   as long as at least two of the three still match, so replacing one part (disk or board) does not need a new key;
