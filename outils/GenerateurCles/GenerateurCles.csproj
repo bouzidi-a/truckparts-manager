@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Générateur de clés d'activation (pour le vendeur seulement, jamais livré au client).
+    Il lit la clé secrète « cle-secrete.pem » posée à côté de lui ; elle n'est pas dans ce dépôt.
+    Publication : voir installeur\Publier.ps1 -Generateur.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Generateur de cles TruckParts</AssemblyName>
+    <RootNamespace>TruckParts.GenerateurCles</RootNamespace>
+    <ApplicationIcon>..\..\src\TruckParts.App\Images\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TruckParts.Domain\TruckParts.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

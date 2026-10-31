@@ -39,6 +39,8 @@ public sealed class AppPaths
 
     /// <summary>Copie des sauvegardes hors du magasin (dossier, phrase secrète chiffrée, dernier état) : réglage propre à ce PC.</summary>
     public string CheminCopieExterne => Path.Combine(DossierDonnees, "copie_externe.json");
+    /// <summary>Clé d'activation de ce PC (elle ne vaut que pour lui).</summary>
+    public string CheminLicence => Path.Combine(DossierDonnees, "licence.cle");
     public string DossierSauvegardesParDefaut => Path.Combine(DossierDonnees, "Sauvegardes");
     public string DossierImages => Path.Combine(DossierDonnees, "Images");
     public string DossierJournaux => Path.Combine(DossierDonnees, "Journaux");

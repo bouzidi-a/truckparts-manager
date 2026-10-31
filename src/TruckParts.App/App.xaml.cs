@@ -55,6 +55,12 @@ public partial class App : Application
         {
             var chemins = AppPaths.ParDefaut();
             JournalErreurs.Dossier = chemins.DossierJournaux;
+            // PC pas activé : la clé d'activation du vendeur, faite pour ce PC, est demandée avant tout.
+            if (!Activation.EstActive(chemins) && new ActivationWindow(new ActivationViewModel(chemins)).ShowDialog() != true)
+            {
+                Shutdown();
+                return;
+            }
             config = ConnexionBase.Lire(chemins);
             // Plusieurs postes : sans serveur, pas de travail possible — on propose de corriger le réglage (ou de réessayer).
             while (config.Mode == ModeBase.Serveur && await ConnexionBase.TesterAsync(config) is { } probleme)

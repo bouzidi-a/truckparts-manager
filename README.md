@@ -31,6 +31,12 @@ on the Desktop: `Installation TruckParts Manager <version>.exe` (installer for t
 rights; Start menu and Desktop shortcuts; uninstall from Windows Settings; store data kept), `TruckParts Manager.exe`
 (the program alone, nothing else to install), `Lisez-moi.txt` for the buyer and `Licences tierces.txt`. Installer
 options: `/silencieux`, `/dossier="C:\…"`, `/sansbureau`.
+
+**Activation per PC:** on a PC without a key the app shows its « Code de ce PC » (from the Windows MachineGuid); the
+key is the ECDSA P-256 signature of that code (`src/TruckParts.Domain/Licence.cs`, which holds only the public key).
+Keys are made with the seller's key maker (`outils/GenerateurCles`, rebuilt with `installeur\Publier.ps1 -Generateur`)
+in the private Desktop folder next to `cle-secrete.pem`. The secret key is never in this repository nor in « Ready to
+sell »; the key saved on the PC is `licence.cle` in the data folder.
 Tests: `dotnet test`. Architecture and conventions: [docs/12-architecture.md](docs/12-architecture.md).
 
 ## Documents

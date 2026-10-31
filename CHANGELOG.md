@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Activation per PC**: the program does not open on a PC without its activation key. It shows the « Code de ce PC »
+  (copy button) to send to the seller, who returns the key made for that PC only (signed with the seller's secret key;
+  the program holds only the public key, so a copy of the program cannot make keys). Seller's key maker:
+  `outils/GenerateurCles` (code of the PC → key, « Copier le message pour le client », record of every key in
+  `cles-donnees.csv`). Buyer's « Lisez-moi » explains the activation.
 - **Installer and files to sell** (`installeur\Publier.ps1` → « Ready to sell » folder on the Desktop): one installer
   .exe (French window, no administrator rights, installs to `%LOCALAPPDATA%\Programs\TruckParts Manager`, Start menu
   and Desktop shortcuts, entry in Windows « Applications installées », update over an older version, uninstaller that

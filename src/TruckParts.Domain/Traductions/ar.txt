@@ -1260,3 +1260,13 @@ Nouveau client : son code est attribué automatiquement à l'enregistrement (1, 
 Nouveau fournisseur : son code est attribué automatiquement à l'enregistrement (1, 2, 3…). → مورد جديد: يُعطى رمزه تلقائيا عند الحفظ (1، 2، 3…).
 Nouvel article : son code est attribué automatiquement à l'enregistrement (1, 2, 3…) ; la référence OE reste la référence principale. → قطعة جديدة: يُعطى رمزها تلقائيا عند الحفظ (1، 2، 3…)؛ يبقى المرجع الأصلي هو المرجع الرئيسي.
 Aucune pièce ne correspond : cliquez « Nouvel article… » ou appuyez sur Entrée pour la créer. → لا توجد قطعة مطابقة: انقر « قطعة جديدة… » أو اضغط Enter لإنشائها.
+Activation — TruckParts Manager → التفعيل — TruckParts Manager
+Activer → تفعيل
+Activer TruckParts Manager sur ce PC → تفعيل TruckParts Manager على هذا الحاسوب
+Clé d'activation → مفتاح التفعيل
+Code copié : collez-le dans votre message au vendeur. → تم نسخ الرمز: الصقه في رسالتك إلى البائع.
+Code de ce PC → رمز هذا الحاسوب
+Collez ici la clé reçue du vendeur → الصق هنا المفتاح الذي أرسله البائع
+Copier → نسخ
+Envoyez le code de ce PC au vendeur (téléphone, SMS, WhatsApp). Il vous renvoie la clé d'activation de ce PC : collez-la ci-dessous. → أرسل رمز هذا الحاسوب إلى البائع (هاتف، رسالة، واتساب). يرسل لك مفتاح تفعيل هذا الحاسوب: الصقه أدناه.
+Quitter → خروج

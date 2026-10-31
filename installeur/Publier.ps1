@@ -3,10 +3,23 @@
 #   TruckParts Manager.exe                         - the program alone (runs without installing)
 #   Lisez-moi.txt, Licences tierces.txt
 # Usage: powershell -ExecutionPolicy Bypass -File installeur\Publier.ps1 [-Destination "D:\Livraison"]
-param([string]$Destination = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ready to sell'))
+# Seller only: -Generateur rebuilds the activation key maker into the private folder on the Desktop (next to
+# cle-secrete.pem, which is never in the repository nor in "Ready to sell").
+param([string]$Destination = (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ready to sell'), [switch]$Generateur)
 
 $ErrorActionPreference = 'Stop'
 $racine = Split-Path $PSScriptRoot -Parent
+
+if ($Generateur) {
+    $prive = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Directory -Filter 'TruckParts - G*n*rateur de cl*s*' | Select-Object -First 1
+    if (-not $prive -or -not (Test-Path (Join-Path $prive.FullName 'cle-secrete.pem'))) { throw 'Private folder with cle-secrete.pem not found on the Desktop.' }
+    & dotnet publish (Join-Path $racine 'outils\GenerateurCles\GenerateurCles.csproj') -c Release -r win-x64 --self-contained true `
+        -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:SatelliteResourceLanguages=fr `
+        -o $prive.FullName --nologo -v quiet
+    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
+    Get-ChildItem $prive.FullName | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize
+    return
+}
 $travail = Join-Path $PSScriptRoot 'bin\publication'
 $version = ([xml](Get-Content (Join-Path $racine 'Directory.Build.props'))).Project.PropertyGroup.Version
 if (Test-Path $travail) { Remove-Item -Recurse -Force $travail }

@@ -133,3 +133,45 @@ public sealed partial class ChangerMotDePasseViewModel(AuthService auth, bool ob
         Terminer();
     });
 }
+
+/// <summary>
+/// PC pas encore activé : il affiche son code, à envoyer au vendeur, qui renvoie la clé d'activation de ce PC.
+/// </summary>
+public sealed partial class ActivationViewModel(TruckParts.Data.AppPaths chemins) : FenetreDialogueViewModel
+{
+    [ObservableProperty] private string _cle = "";
+    [ObservableProperty] private bool _codeCopie;
+
+    public string CodePoste { get; } = Activation.CodePoste();
+
+    [RelayCommand]
+    private void CopierCode()
+    {
+        try
+        {
+            System.Windows.Clipboard.SetText(CodePoste);
+            CodeCopie = true;
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex); // presse-papiers occupé par un autre programme : le code reste lisible à l'écran
+        }
+    }
+
+    [RelayCommand]
+    private void Activer()
+    {
+        Erreur = null;
+        if (string.IsNullOrWhiteSpace(Cle))
+        {
+            Erreur = "Collez la clé d'activation reçue du vendeur.";
+            return;
+        }
+        if (!Activation.Activer(chemins, Cle))
+        {
+            Erreur = "Cette clé n'est pas valable pour ce PC. Vérifiez qu'elle a été faite pour le code affiché ci-dessus, et collez-la en entier.";
+            return;
+        }
+        Terminer();
+    }
+}
