@@ -1270,3 +1270,4 @@ Collez ici la clé reçue du vendeur → الصق هنا المفتاح الذي
 Copier → نسخ
 Envoyez le code de ce PC au vendeur (téléphone, SMS, WhatsApp). Il vous renvoie la clé d'activation de ce PC : collez-la ci-dessous. → أرسل رمز هذا الحاسوب إلى البائع (هاتف، رسالة، واتساب). يرسل لك مفتاح تفعيل هذا الحاسوب: الصقه أدناه.
 Quitter → خروج
+Licence non vérifiée sur ce PC. Contactez le vendeur pour réactiver le programme. → رخصة غير مُتحقَّق منها على هذا الحاسوب. اتصل بالبائع لإعادة تفعيل البرنامج.

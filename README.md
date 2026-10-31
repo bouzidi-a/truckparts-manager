@@ -32,8 +32,11 @@ rights; Start menu and Desktop shortcuts; uninstall from Windows Settings; store
 (the program alone, nothing else to install), `Lisez-moi.txt` for the buyer and `Licences tierces.txt`. Installer
 options: `/silencieux`, `/dossier="C:\…"`, `/sansbureau`.
 
-**Activation per PC:** on a PC without a key the app shows its « Code de ce PC » (from the Windows MachineGuid); the
-key is the ECDSA P-256 signature of that code (`src/TruckParts.Domain/Licence.cs`, which holds only the public key).
+**Activation per PC:** on a PC without a key the app shows its « Code de ce PC », three 5-character segments built from
+the Windows install ID, the motherboard and the system disk (`Activation.cs`); the key is the ECDSA P-256 signature of
+that code (`src/TruckParts.Domain/Licence.cs`, which holds only the public key). A key stays valid while ≥ 2 of the 3
+segments match (one part may be replaced); the licence is re-checked away from startup (`GardeLicence`) and the public
+key is fingerprint-checked against a swap.
 Keys are made with the seller's key maker (`outils/GenerateurCles`, rebuilt with `installeur\Publier.ps1 -Generateur`)
 in the private Desktop folder next to `cle-secrete.pem`. The secret key is never in this repository nor in « Ready to
 sell »; the key saved on the PC is `licence.cle` in the data folder.

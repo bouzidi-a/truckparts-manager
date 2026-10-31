@@ -14,6 +14,8 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.13" />
+    <!-- Lecture des numéros de série de la carte mère et du disque (code du poste). -->
+    <PackageReference Include="System.Management" Version="10.0.13" />
   </ItemGroup>
 
   <PropertyGroup>

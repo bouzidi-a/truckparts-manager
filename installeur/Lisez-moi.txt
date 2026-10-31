@@ -12,7 +12,8 @@ INSTALLER
 3. Activation : au premier lancement, le programme affiche le « Code de ce PC ». Envoyez-le au vendeur
    (téléphone, SMS, WhatsApp) ; il vous renvoie la clé d'activation de ce PC. Collez-la puis cliquez sur « Activer ».
    Chaque PC a son propre code et sa propre clé : une clé ne fonctionne que sur le PC pour lequel elle a été faite.
-   Si Windows est réinstallé ou si vous changez de PC, demandez une nouvelle clé au vendeur.
+   Changer une pièce (disque OU carte mère) ne change rien ; réinstaller Windows, changer de PC, ou remplacer
+   plusieurs pièces à la fois demande une nouvelle clé (gratuite) au vendeur.
 4. Créez ensuite le compte administrateur (gérant) et donnez le nom du magasin.
    Ensuite : Paramètres › Mise en service guide la reprise des articles, clients et fournisseurs.
 

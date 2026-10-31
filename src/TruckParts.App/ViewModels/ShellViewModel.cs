@@ -101,6 +101,7 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
         NomSociete = societe.RaisonSociale;
         await MettreAJourDerniereSauvegardeAsync();
         _minuterieSauvegarde.Start();
+        if (GardeLicence.AVerifier() is { } avertissement) Notifier(avertissement, true);
     }
 
     public void Arreter()

@@ -55,7 +55,7 @@ internal sealed class Fenetre : Form
         var haut = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 1, Padding = new Padding(20, 16, 20, 8) };
         haut.Controls.Add(Etiquette("Client / magasin (pour votre registre)"));
         haut.Controls.Add(_client);
-        haut.Controls.Add(Etiquette("Code du PC envoyé par le client (ex. ABCD-EFGH-JKMN-PQRS)"));
+        haut.Controls.Add(Etiquette("Code du PC envoyé par le client (ex. ABCDE-FGHJK-MNPQR)"));
         haut.Controls.Add(_code);
         var boutons = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Top, Margin = new Padding(0, 10, 0, 6) };
         boutons.Controls.AddRange([_generer, _copierCle, _copierMessage]);
@@ -84,21 +84,38 @@ internal sealed class Fenetre : Form
     private void Generer()
     {
         var code = Licence.Normaliser(_code.Text);
-        if (code.Length != 16)
+        var segments = code.Length / Licence.TailleSegment;
+        if (code.Length == 0 || code.Length % Licence.TailleSegment != 0)
         {
-            MessageBox.Show(this, "Le code du PC a 16 caractères (4 groupes de 4). Vérifiez-le avec le client.", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, "Le code du PC a 15 caractères (3 groupes de 5). Vérifiez-le avec le client : demandez-lui de cliquer sur « Copier » et de vous le renvoyer.",
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        var codeGroupe = string.Join("-", Enumerable.Range(0, 4).Select(i => code.Substring(i * 4, 4)));
+        var codeGroupe = string.Join("-", Enumerable.Range(0, segments).Select(i => code.Substring(i * Licence.TailleSegment, Licence.TailleSegment)));
+
+        // Ce code a-t-il déjà servi ? (même client = renvoyer sa clé ; autre client = prévenir avant d'en refaire une)
+        if (ChercherCode(code) is { } deja)
+        {
+            if (string.Equals(deja.Client, _client.Text.Trim(), StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(_client.Text))
+            {
+                MessageBox.Show(this, $"Ce PC a déjà sa clé (faite le {deja.Date} pour « {deja.Client} »). La voici de nouveau, à renvoyer au client — pas besoin d'en refaire une.",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Afficher(codeGroupe, deja.Cle);
+                return;
+            }
+            if (MessageBox.Show(this, $"ATTENTION : ce code de PC a déjà été utilisé le {deja.Date} pour « {deja.Client} ».\n\n"
+                    + $"Si c'est le même PC, il s'agit peut-être d'une copie du programme. Faire quand même une clé pour « {_client.Text.Trim()} » ?",
+                    Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+        }
+
         var cle = Licence.Signer(codeGroupe, _cleSecrete);
         if (!Licence.Verifier(codeGroupe, cle))
         {
             MessageBox.Show(this, "La clé secrète ne correspond pas à la clé publique du programme : cette clé ne serait pas acceptée.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
-        _resultat.Text = cle;
-        _message = $"TruckParts Manager — clé d'activation du PC {codeGroupe} :\r\n{cle}";
-        _copierCle.Enabled = _copierMessage.Enabled = true;
+        Afficher(codeGroupe, cle);
 
         var client = _client.Text.Trim().Replace(";", ",");
         var ligne = $"{DateTime.Now:yyyy-MM-dd HH:mm};{client};{codeGroupe};{cle}";
@@ -106,6 +123,23 @@ internal sealed class Fenetre : Form
             File.WriteAllText(Programme.CheminRegistre, "Date;Client;Code du PC;Clé" + Environment.NewLine, new UTF8Encoding(true));
         File.AppendAllText(Programme.CheminRegistre, ligne + Environment.NewLine, Encoding.UTF8);
         _historique.Items.Insert(0, new ListViewItem(ligne.Split(';')));
+    }
+
+    private void Afficher(string codeGroupe, string cle)
+    {
+        _resultat.Text = cle;
+        _message = $"TruckParts Manager — clé d'activation du PC {codeGroupe} :\r\n{cle}";
+        _copierCle.Enabled = _copierMessage.Enabled = true;
+    }
+
+    /// <summary>Dernière ligne du registre dont le code (sans tirets) est le même, ou null.</summary>
+    private static (string Date, string Client, string Cle)? ChercherCode(string codeNormalise)
+    {
+        if (!File.Exists(Programme.CheminRegistre)) return null;
+        foreach (var ligne in File.ReadAllLines(Programme.CheminRegistre).Skip(1).Reverse())
+            if (ligne.Split(';') is { Length: 4 } c && Licence.Normaliser(c[2]) == codeNormalise)
+                return (c[0], c[1], c[3]);
+        return null;
     }
 
     private void ChargerHistorique()

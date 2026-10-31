@@ -14,15 +14,47 @@ public static class Licence
     public const string ClePublique =
         "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE7jcyqByh7FuiSU/2itKSTYrF/gG0DQknmaLFPjWnIXZRjaZqwbX7DRB/QeK9Kw3Inu9E5atDKfwQ08N5AcTl2Q==";
 
+    /// <summary>Empreinte de la clé publique : si on remplace la clé publique dans le programme, elle ne correspond plus.</summary>
+    public const string EmpreinteClePublique = "SNQDKDMPR2";
+
     private const string Prefixe = "TruckParts-Licence-v1|";
     private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // base 32 de Crockford : sans I, L, O, U
 
-    /// <summary>Code du poste à donner au vendeur : 16 caractères en 4 groupes (ABCD-EFGH-JKMN-PQRS).</summary>
-    public static string CodePoste(string identifiantMachine)
+    /// <summary>Longueur d'un segment du code : un segment par élément du PC (Windows, carte mère, disque).</summary>
+    public const int TailleSegment = 5;
+
+    /// <summary>
+    /// Code du poste à donner au vendeur : un segment de 5 caractères par élément matériel (ABCDE-FGHJK-MNPQR).
+    /// Un seul élément qui change (disque ou carte mère remplacés) ne change qu'un segment : la clé reste bonne tant
+    /// qu'au moins deux segments sur trois correspondent encore (voir Activation).
+    /// </summary>
+    public static string CodePoste(params string?[] composants) =>
+        string.Join("-", composants.Select(Segment));
+
+    private static string Segment(string? valeur)
     {
-        var empreinte = SHA256.HashData(Encoding.UTF8.GetBytes("TruckParts|" + identifiantMachine.Trim().ToUpperInvariant()));
-        return Grouper(Base32(empreinte.AsSpan(0, 10)), 4);
+        var v = string.IsNullOrWhiteSpace(valeur) ? "?" : valeur.Trim().ToUpperInvariant();
+        return Base32(SHA256.HashData(Encoding.UTF8.GetBytes("TruckParts-poste|" + v)))[..TailleSegment];
     }
+
+    /// <summary>Nombre de segments identiques entre deux codes de poste de même forme (pour la règle « 2 sur 3 »).</summary>
+    public static int SegmentsEnCommun(string codeA, string codeB)
+    {
+        var a = Normaliser(codeA);
+        var b = Normaliser(codeB);
+        if (a.Length == 0 || a.Length != b.Length || a.Length % TailleSegment != 0) return 0;
+        var communs = 0;
+        for (var i = 0; i < a.Length; i += TailleSegment)
+            if (a.AsSpan(i, TailleSegment).SequenceEqual(b.AsSpan(i, TailleSegment))) communs++;
+        return communs;
+    }
+
+    /// <summary>Vrai si la clé publique du programme est bien celle d'origine (pas remplacée par celle d'un pirate).</summary>
+    public static bool ClePubliqueIntacte(string clePublique = ClePublique) => Empreinte(clePublique) == EmpreinteClePublique;
+
+    /// <summary>Empreinte courte d'une clé publique (sert à vérifier qu'elle n'a pas été remplacée).</summary>
+    public static string Empreinte(string clePublique) =>
+        Base32(SHA256.HashData(Encoding.UTF8.GetBytes("TruckParts-cle|" + clePublique)))[..10];
 
     /// <summary>Clé d'activation du poste (générateur de clés du vendeur, et tests).</summary>
     public static string Signer(string codePoste, ECDsa cleSecrete) =>

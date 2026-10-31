@@ -15,4 +15,6 @@ Only permissive licences are used, so the application can stay private or be sol
 | ZXing.Net | Barcodes on labels (Code 128, EAN-13) | Apache-2.0 |
 | xUnit, Microsoft.NET.Test.Sdk, coverlet | Tests only (not shipped) | Apache-2.0 / MIT |
 
+| System.Management | Numéros de série matériel (activation) | MIT |
+
 Icons come from the Segoe Fluent Icons / Segoe MDL2 Assets fonts that are part of Windows.

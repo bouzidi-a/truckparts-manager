@@ -7,6 +7,7 @@ using TruckParts.App.Infrastructure;
 using TruckParts.App.ViewModels;
 using TruckParts.App.Views;
 using TruckParts.Data;
+using TruckParts.Domain;
 using TruckParts.Domain.Entities;
 using TruckParts.Domain.Parametres;
 using TruckParts.Services;
@@ -56,7 +57,9 @@ public partial class App : Application
             var chemins = AppPaths.ParDefaut();
             JournalErreurs.Dossier = chemins.DossierJournaux;
             // PC pas activé : la clé d'activation du vendeur, faite pour ce PC, est demandée avant tout.
-            if (!Activation.EstActive(chemins) && new ActivationWindow(new ActivationViewModel(chemins)).ShowDialog() != true)
+            GardeLicence.Demarrer(chemins);
+            if ((!Licence.ClePubliqueIntacte() || !Activation.EstActive(chemins))
+                && new ActivationWindow(new ActivationViewModel(chemins)).ShowDialog() != true)
             {
                 Shutdown();
                 return;

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Activation harder to bypass**: the « Code de ce PC » is now built from three hardware IDs (Windows install,
+  motherboard, system disk), not one, so copying a single registry value no longer clones a PC. A key keeps working
+  as long as at least two of the three still match, so replacing one part (disk or board) does not need a new key;
+  replacing two does. The licence is also re-checked discreetly away from startup, and the program checks its own
+  public key has not been swapped. The seller's key maker warns when a PC code was already used for another client.
 - **Activation per PC**: the program does not open on a PC without its activation key. It shows the « Code de ce PC »
   (copy button) to send to the seller, who returns the key made for that PC only (signed with the seller's secret key;
   the program holds only the public key, so a copy of the program cannot make keys). Seller's key maker:
