@@ -79,7 +79,7 @@ public sealed class ArticleService(
     TimeProvider horloge)
 {
     private const string Refus = "Vous n'avez pas le droit de créer ou modifier les articles.";
-    public const string PrefixeCodeAutomatique = "ART-";
+    public const string PrefixeCodeAutomatique = ""; // codes automatiques : 1, 2, 3…
 
     /// <summary>
     /// Recherche dans le code, la désignation, toutes les références (y compris celles des fournisseurs) et le code-barres.
@@ -298,7 +298,7 @@ public sealed class ArticleService(
             article = existant;
         }
 
-        // Code : saisi, ou attribué automatiquement (ART-000001).
+        // Code : attribué automatiquement (1, 2, 3…), ou repris d'un import.
         var code = NormaliserCode(fiche.Code);
         if (code.Length == 0) code = await ProchainCodeAutomatiqueAsync(db);
         if (await db.Articles.AnyAsync(a => a.Code == code && a.Id != article.Id))
@@ -455,7 +455,7 @@ public sealed class ArticleService(
         do
         {
             compteur.Dernier++;
-            code = $"{PrefixeCodeAutomatique}{compteur.Dernier:D6}";
+            code = $"{PrefixeCodeAutomatique}{compteur.Dernier}";
         }
         while (db.Articles.Local.Any(a => a.Code == code) || await db.Articles.AnyAsync(a => a.Code == code));
         return code;

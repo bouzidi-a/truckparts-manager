@@ -48,7 +48,7 @@ public class ClientTests
         Assert.True(resultat.Ok, resultat.Erreur);
 
         var fiche = (await t.Clients.LireAsync(resultat.Valeur))!;
-        Assert.Equal("CLI-00001", fiche.Code);
+        Assert.Equal("1", fiche.Code);
         Assert.Equal("Transports Hamdi", fiche.Nom);
         Assert.Equal(125_000.50m, fiche.Solde);
         Assert.Equal("Renault Trucks Premium", fiche.Vehicules.Single().ModeleNom);
@@ -65,7 +65,7 @@ public class ClientTests
     [InlineData("0550123456")]    // téléphone sans espaces
     [InlineData("12-34-56")]      // fin du téléphone écrite autrement
     [InlineData("12345116")]      // immatriculation d'un camion du parc
-    [InlineData("CLI-00001")]     // code
+    [InlineData("1")]             // code (automatique : 1, 2, 3…)
     public async Task Recherche_par_nom_telephone_immatriculation_ou_code(string saisie)
     {
         using var t = new BaseDeTest();
@@ -178,7 +178,7 @@ public class FournisseurTests
         await t.ConnecterAdminAsync();
         var local = (await t.Fournisseurs.EnregistrerAsync(new FournisseurFiche { Nom = "Sétif Pièces", Telephone = "036 11 22 33", SoldeInitial = 80_000 })).Valeur;
         var import = (await t.Fournisseurs.EnregistrerAsync(new FournisseurFiche { Nom = "Truck Parts GmbH", Pays = "Allemagne", EstImport = true, Devise = "eur" })).Valeur;
-        Assert.Equal("FRS-00001", (await t.Fournisseurs.LireAsync(local))!.Code);
+        Assert.Equal("1", (await t.Fournisseurs.LireAsync(local))!.Code);
         Assert.Equal("EUR", (await t.Fournisseurs.LireAsync(import))!.Devise);
 
         var article = (await t.Articles.EnregistrerAsync(new ArticleFiche { Code = "KIT-EMB", Designation = "Kit embrayage" })).Valeur;

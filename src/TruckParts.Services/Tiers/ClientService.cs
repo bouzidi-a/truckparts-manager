@@ -81,7 +81,7 @@ public sealed class ClientService(
 {
     private const string Refus = "Vous n'avez pas le droit de créer ou modifier les clients.";
     private const string RefusConditions = "Vous n'avez pas le droit de modifier les conditions de vente (niveau de prix, remise, plafond, délai, blocage) ni le solde initial.";
-    public const string PrefixeCode = "CLI-";
+    public const string PrefixeCode = ""; // codes automatiques : 1, 2, 3…
 
     public async Task<IReadOnlyList<ClientResume>> RechercherAsync(FiltreClients filtre)
     {
@@ -231,7 +231,7 @@ public sealed class ClientService(
 
         var code = NormaliserCode(fiche.Code);
         if (client.EstComptoir) code = client.Code;
-        if (code.Length == 0) code = await Codes.ProchainAsync(db, "CLI", PrefixeCode, 5, c => db.Clients.AnyAsync(x => x.Code == c));
+        if (code.Length == 0) code = await Codes.ProchainAsync(db, "CLI", PrefixeCode, 1, c => db.Clients.AnyAsync(x => x.Code == c));
         if (await db.Clients.AnyAsync(c => c.Code == code && c.Id != client.Id))
             return Resultat<int>.Echec($"Le code client « {code} » est déjà utilisé.");
 

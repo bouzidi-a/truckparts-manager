@@ -21,7 +21,7 @@ public class Client
 {
     public int Id { get; set; }
 
-    /// <summary>Code unique (CLI-00001 par défaut).</summary>
+    /// <summary>Code unique, attribué automatiquement (1, 2, 3…).</summary>
     public string Code { get; set; } = "";
     public TypeClient Type { get; set; } = TypeClient.Particulier;
 
@@ -103,7 +103,7 @@ public class Fournisseur
 {
     public int Id { get; set; }
 
-    /// <summary>Code unique (FRS-00001 par défaut).</summary>
+    /// <summary>Code unique, attribué automatiquement (1, 2, 3…).</summary>
     public string Code { get; set; } = "";
     public string Nom { get; set; } = "";
     public string NomRecherche { get; set; } = "";

@@ -81,11 +81,26 @@ public sealed partial class SelecteurClient : ObservableObject
         _minuterie.Start();
     }
 
+    /// <summary>Entrée : le client choisi ; liste pas encore là → recherche tout de suite ; case vide → liste complète.</summary>
     [RelayCommand]
-    private void Choisir(ClientResume? client)
+    private async Task Choisir(ClientResume? client)
     {
+        if (client is null && !EnRecherche)
+        {
+            _minuterie.Stop();
+            if (string.IsNullOrWhiteSpace(Texte))
+            {
+                await ChargerAsync("", 500, true);
+                return;
+            }
+            await ChargerAsync(Texte, 30, false);
+        }
         client ??= Selection;
-        if (client is null) return;
+        if (client is null)
+        {
+            EnRecherche = true;
+            return;
+        }
         EnRecherche = false;
         Texte = "";
         Choisi?.Invoke(client);

@@ -35,6 +35,11 @@ Guide: [docs/18-design.md](docs/18-design.md).
   « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
   « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
   number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **Automatic simple codes**: new suppliers, clients and articles get a plain number (1, 2, 3… continuing the existing
+  counter); the « Code » box is read-only and shows « Automatique » (the Excel import can still bring codes).
+- **Nouvel arrivage fixed**: Enter on the supplier works even right after typing (or opens the whole list when the box is
+  empty, also with ↓ or the list button); parts appear while typing; with no match the list stays open with
+  « Nouvel article… ». Same Enter fix for the client box of the counter sale.
 - **Factures: « Modifier » and « Supprimer »**. « Modifier » opens the facture in Vente en comptoir to add or remove
   parts: not yet paid, the new facture replaces it (rectificative); already paid, it is first cancelled by a full avoir
   (parts back in stock, money refunded to the counter customer or credited), then reopened with the same customer and

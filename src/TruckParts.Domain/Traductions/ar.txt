@@ -1252,3 +1252,11 @@ Le prix ne peut pas être négatif. → لا يمكن أن يكون السعر �
 Modifier → تعديل
 Annule toute la facture par un avoir : pièces remises en stock, montant rendu ou mis au crédit du client. → يلغي الفاتورة كلها بفاتورة إرجاع: تعود القطع إلى المخزون ويُرد المبلغ أو يُضاف إلى رصيد الزبون.
 Ouvre la facture au comptoir pour ajouter ou retirer des pièces. Pas encore payée : la nouvelle la remplace ; déjà payée : elle est d'abord annulée par un avoir. → يفتح الفاتورة في الشباك لإضافة أو حذف قطع. إن لم تُدفع بعد: الجديدة تعوّضها؛ إن دُفعت: تُلغى أولا بفاتورة إرجاع.
+# Codes automatiques, liste des fournisseurs
+Aucun fournisseur ne correspond. → لا يوجد مورد مطابق.
+Automatique → تلقائي
+Liste des fournisseurs → قائمة الموردين
+Nouveau client : son code est attribué automatiquement à l'enregistrement (1, 2, 3…). → زبون جديد: يُعطى رمزه تلقائيا عند الحفظ (1، 2، 3…).
+Nouveau fournisseur : son code est attribué automatiquement à l'enregistrement (1, 2, 3…). → مورد جديد: يُعطى رمزه تلقائيا عند الحفظ (1، 2، 3…).
+Nouvel article : son code est attribué automatiquement à l'enregistrement (1, 2, 3…) ; la référence OE reste la référence principale. → قطعة جديدة: يُعطى رمزها تلقائيا عند الحفظ (1، 2، 3…)؛ يبقى المرجع الأصلي هو المرجع الرئيسي.
+Aucune pièce ne correspond : cliquez « Nouvel article… » ou appuyez sur Entrée pour la créer. → لا توجد قطعة مطابقة: انقر « قطعة جديدة… » أو اضغط Enter لإنشائها.

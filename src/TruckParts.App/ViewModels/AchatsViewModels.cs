@@ -37,19 +37,32 @@ public sealed partial class SelecteurFournisseur : ObservableObject
         _minuterie.Tick += async (_, _) =>
         {
             _minuterie.Stop();
-            try
-            {
-                var liste = await _fournisseurs.RechercherAsync(new FiltreFournisseurs(Texte, Maximum: 30));
-                Resultats.Clear();
-                foreach (var f in liste) Resultats.Add(f);
-                Selection = Resultats.FirstOrDefault();
-                EnRecherche = Texte.Length > 0;
-            }
-            catch (Exception ex)
-            {
-                JournalErreurs.Ecrire(ex);
-            }
+            await ChargerAsync(Texte, 30, Texte.Length > 0);
         };
+    }
+
+    private async Task ChargerAsync(string texte, int maximum, bool afficher)
+    {
+        try
+        {
+            var liste = await _fournisseurs.RechercherAsync(new FiltreFournisseurs(texte, Maximum: maximum));
+            Resultats.Clear();
+            foreach (var f in liste) Resultats.Add(f);
+            Selection = Resultats.FirstOrDefault();
+            EnRecherche = afficher;
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+        }
+    }
+
+    /// <summary>Toute la liste des fournisseurs, pour en choisir un sans rien taper.</summary>
+    [RelayCommand]
+    private Task MontrerTous()
+    {
+        _minuterie.Stop();
+        return ChargerAsync(Texte, 500, true);
     }
 
     public ObservableCollection<FournisseurResume> Resultats { get; } = [];
@@ -71,11 +84,29 @@ public sealed partial class SelecteurFournisseur : ObservableObject
         _minuterie.Start();
     }
 
+    /// <summary>
+    /// Entrée : le fournisseur choisi dans la liste ; si la liste n'est pas encore là (Entrée tapé vite), la recherche part
+    /// tout de suite et le premier trouvé est pris ; case vide : la liste complète s'ouvre.
+    /// </summary>
     [RelayCommand]
-    private void Choisir(FournisseurResume? fournisseur)
+    private async Task Choisir(FournisseurResume? fournisseur)
     {
+        if (fournisseur is null && !EnRecherche)
+        {
+            _minuterie.Stop();
+            if (string.IsNullOrWhiteSpace(Texte))
+            {
+                await ChargerAsync("", 500, true);
+                return;
+            }
+            await ChargerAsync(Texte, 30, false);
+        }
         fournisseur ??= Selection;
-        if (fournisseur is null) return;
+        if (fournisseur is null)
+        {
+            EnRecherche = true; // « aucun fournisseur ne correspond » s'affiche dans la liste
+            return;
+        }
         EnRecherche = false;
         Texte = "";
         Choisi?.Invoke(fournisseur);
@@ -640,8 +671,26 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
 
     // ---------- Lignes ----------
 
-    // Un nouveau texte efface le choix en cours : Entrée ne peut pas reprendre l'article d'une recherche précédente.
-    partial void OnRechercheChanged(string value) => ResultatsVisibles = false;
+    // Un nouveau texte efface le choix en cours (Entrée ne peut pas reprendre l'article d'une recherche précédente) et
+    // relance la recherche pendant la frappe.
+    private readonly DispatcherTimer _minuterieRecherche = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private int _numeroRecherche;
+
+    partial void OnRechercheChanged(string value)
+    {
+        ResultatsVisibles = false;
+        if (_minuterieRecherche.Tag is null)
+        {
+            _minuterieRecherche.Tag = true;
+            _minuterieRecherche.Tick += async (_, _) =>
+            {
+                _minuterieRecherche.Stop();
+                await ExecuterAsync(() => ChercherAsync(false));
+            };
+        }
+        _minuterieRecherche.Stop();
+        if ((value ?? "").Trim().Length >= 2) _minuterieRecherche.Start();
+    }
 
     /// <summary>
     /// Entrée dans la recherche : les articles trouvés s'affichent, le plus proche choisi (référence du fournisseur,
@@ -655,8 +704,20 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
             FocusQuantite?.Invoke(this, EventArgs.Empty);
             return;
         }
+        _minuterieRecherche.Stop();
+        await ChercherAsync(true);
+    });
+
+    /// <summary>
+    /// Cherche les pièces du texte tapé (référence du fournisseur d'abord) et les affiche, la plus proche choisie. Rien
+    /// trouvé : la liste reste ouverte avec « Nouvel article… » ; après Entrée, la fiche du nouvel article s'ouvre.
+    /// </summary>
+    private async Task ChercherAsync(bool apresEntree)
+    {
         if (string.IsNullOrWhiteSpace(Recherche)) return;
-        var texte = Recherche.Trim();
+        var tape = Recherche;
+        var numero = ++_numeroRecherche;
+        var texte = tape.Trim();
         var quantite = 1m;
         var etoile = texte.IndexOf('*');
         if (etoile > 0 && decimal.TryParse(texte[..etoile].Trim(), out var q) && q > 0)
@@ -670,8 +731,17 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         if (parReference is { } id && resultats.All(r => r.Id != id)
             && (await _articles.RechercherAsync(new FiltreArticles(InclureInactifs: true, Maximum: 50_000))).FirstOrDefault(r => r.Id == id) is { } article)
             resultats.Insert(0, article);
+        if (numero != _numeroRecherche || Recherche != tape) return; // le texte a changé entre-temps
         if (resultats.Count == 0)
         {
+            if (!apresEntree)
+            {
+                // Pendant la frappe : la liste vide reste ouverte, avec le choix « Nouvel article… ».
+                ResultatsArticles.Clear();
+                ResultatSelection = null;
+                ResultatsVisibles = true;
+                return;
+            }
             // Pièce inconnue : on propose de la créer ici, sans passer par l'écran Articles.
             if (PeutCreerArticle) OuvrirNouvelArticle();
             else Erreur($"Aucun article ne correspond à « {texte} ». Créez-le d'abord dans Articles.");
@@ -688,7 +758,7 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         QuantiteChoisie = quantite;
         ResultatsVisibles = true;
         Message = null;
-    });
+    }
 
     /// <summary>Entrée ou double-clic sur un article des résultats : on passe à sa quantité.</summary>
     public void DemanderQuantite()

@@ -49,16 +49,24 @@
                           Visibility="{Binding DataContext.AvecFournisseur, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource SiVrai}}">
                         <StackPanel>
                             <TextBlock Text="Fournisseur (nom, téléphone, code)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                            <TextBox x:Name="ChampFournisseur" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
-                                    <KeyBinding Key="Escape" Command="{Binding FermerCommand}"/>
-                                </TextBox.InputBindings>
-                            </TextBox>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="6,0,0,0" Command="{Binding MontrerTousCommand}" ToolTip="Liste des fournisseurs">
+                                    <TextBlock Text="&#xE716;" Style="{StaticResource Icone}" FontSize="14"/>
+                                </Button>
+                                <TextBox x:Name="ChampFournisseur" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}"
+                                         infra:Interface.Indice="Tapez ou choisissez dans la liste…">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
+                                        <KeyBinding Key="Escape" Command="{Binding FermerCommand}"/>
+                                        <KeyBinding Key="Down" Command="{Binding MontrerTousCommand}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </DockPanel>
                             <Canvas Height="0">
                                 <Border Canvas.Top="0" Canvas.Right="0" Width="480" MaxHeight="320" Style="{StaticResource Carte}" Padding="6"
                                         Visibility="{Binding EnRecherche, Converter={StaticResource SiVrai}}">
-                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300">
+                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300"
+                                              infra:Interface.TexteVide="Aucun fournisseur ne correspond.">
                                         <DataGrid.InputBindings>
                                             <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ChoisirCommand}"/>
                                         </DataGrid.InputBindings>
@@ -153,7 +161,8 @@
                                     Visibility="{Binding PeutCreerArticle, Converter={StaticResource SiVrai}}"/>
                         </StackPanel>
                     </DockPanel>
-                    <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}" MaxHeight="320">
+                    <DataGrid x:Name="GrilleResultats" ItemsSource="{Binding ResultatsArticles}" SelectedItem="{Binding ResultatSelection}" MaxHeight="320"
+                              infra:Interface.TexteVide="Aucune pièce ne correspond : cliquez « Nouvel article… » ou appuyez sur Entrée pour la créer.">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}" FontWeight="SemiBold"/>
                             <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>

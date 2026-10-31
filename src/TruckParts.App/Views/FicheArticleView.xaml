@@ -27,7 +27,7 @@
                     <Run Text="{Binding Designation, Mode=OneWay}"/>
                 </TextBlock>
                 <TextBlock Style="{StaticResource Secondaire}" Text="{Binding Dates}"/>
-                <TextBlock Style="{StaticResource Secondaire}" Text="Nouvel article : le code peut rester vide, il sera attribué automatiquement (ART-000001…)."
+                <TextBlock Style="{StaticResource Secondaire}" Text="Nouvel article : son code est attribué automatiquement à l'enregistrement (1, 2, 3…) ; la référence OE reste la référence principale."
                            Visibility="{Binding EstNouveau, Converter={StaticResource SiVrai}}"/>
             </StackPanel>
         </DockPanel>
@@ -56,7 +56,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
                                         <TextBlock Text="Code interne" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                        <TextBox Text="{Binding CodeArticle, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper"/>
+                                        <TextBox Text="{Binding CodeArticle, Mode=OneWay}" IsReadOnly="True" Focusable="False" infra:Interface.Indice="Automatique"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Désignation" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>

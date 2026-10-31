@@ -59,7 +59,7 @@ public sealed class FournisseurService(
     TimeProvider horloge)
 {
     private const string Refus = "Vous n'avez pas le droit de créer ou modifier les fournisseurs.";
-    public const string PrefixeCode = "FRS-";
+    public const string PrefixeCode = ""; // codes automatiques : 1, 2, 3…
 
     public async Task<IReadOnlyList<FournisseurResume>> RechercherAsync(FiltreFournisseurs filtre)
     {
@@ -139,7 +139,7 @@ public sealed class FournisseurService(
         if (fiche.SoldeInitial != f.SoldeInitial && !session.Peut(Permissions.TiersConditions))
             return Resultat<int>.Echec("Vous n'avez pas le droit de modifier le solde initial.");
 
-        if (code.Length == 0) code = await Codes.ProchainAsync(db, "FRS", PrefixeCode, 5, c => db.Fournisseurs.AnyAsync(x => x.Code == c));
+        if (code.Length == 0) code = await Codes.ProchainAsync(db, "FRS", PrefixeCode, 1, c => db.Fournisseurs.AnyAsync(x => x.Code == c));
         if (await db.Fournisseurs.AnyAsync(x => x.Code == code && x.Id != f.Id))
             return Resultat<int>.Echec($"Le code fournisseur « {code} » est déjà utilisé.");
 

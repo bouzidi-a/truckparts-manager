@@ -177,7 +177,7 @@ public sealed class ImportTiersService(
                     var tarif = tarifs.Pour(type);
                     c = new Client
                     {
-                        Code = l.Code ?? await Codes.ProchainAsync(db, "CLI", ClientService.PrefixeCode, 5,
+                        Code = l.Code ?? await Codes.ProchainAsync(db, "CLI", ClientService.PrefixeCode, 1,
                             code => db.Clients.AnyAsync(x => x.Code == code)),
                         Type = type, NiveauPrix = tarif.NiveauPrix, RemisePct = tarif.RemisePct, CreeLeUtc = maintenant,
                     };
@@ -213,7 +213,7 @@ public sealed class ImportTiersService(
                 {
                     f = new Fournisseur
                     {
-                        Code = l.Code ?? await Codes.ProchainAsync(db, "FRS", FournisseurService.PrefixeCode, 5,
+                        Code = l.Code ?? await Codes.ProchainAsync(db, "FRS", FournisseurService.PrefixeCode, 1,
                             code => db.Fournisseurs.AnyAsync(x => x.Code == code)),
                         CreeLeUtc = maintenant,
                     };

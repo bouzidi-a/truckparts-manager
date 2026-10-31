@@ -56,7 +56,7 @@ public static class Variables
         new("document.motif", "Motif (retour, sortie)", "Document", "Pièce défectueuse"),
 
         new("client.nom", "Nom du client", "Client", "Transports Hamdi SARL"),
-        new("client.code", "Code client", "Client", "CLI-00012"),
+        new("client.code", "Code client", "Client", "12"),
         new("client.adresse", "Adresse du client", "Client", "Zone industrielle, Sétif"),
         new("client.identifiants", "RC, NIF, NIS, AI du client", "Client", "RC 19/00-1234567B21 · NIF 001919012345678"),
         new("client.telephone", "Téléphone du client", "Client", "0661 00 00 00"),

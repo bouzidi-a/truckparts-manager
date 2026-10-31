@@ -382,7 +382,7 @@ public sealed class DonneesImpression
             var maintenantAchat = DateTime.UtcNow;
             var detailAchat = new AchatDetail(0, typeAchat, Domain.Entities.StatutAchat.Valide,
                 $"{Domain.Entities.TypesAchat.Prefixe(typeAchat)}-{maintenantAchat.Year}-00042", maintenantAchat, 0,
-                "Sétif Pièces Distribution", "Zone industrielle, Sétif", "RC 19/00-7654321B19 · NIF 001919098765432", "FRS-00003", "BL 4512",
+                "Sétif Pièces Distribution", "Zone industrielle, Sétif", "RC 19/00-7654321B19 · NIF 001919098765432", "3", "BL 4512",
                 typeAchat == Domain.Entities.TypeAchat.Reception ? "BCF-2026-00017" : null, null, [], null, maintenantAchat.Date.AddDays(10), "DA", 1,
                 totalAchat, typeAchat == Domain.Entities.TypeAchat.Reception ? 3_500 : 0, 0, totalAchat, 1, null, 0,
                 typeAchat == Domain.Entities.TypeAchat.Sortie ? "Usage interne (camion du magasin)" : typeAchat == Domain.Entities.TypeAchat.Retour ? "Pièce défectueuse" : null,
@@ -425,7 +425,7 @@ public sealed class DonneesImpression
             "Transports Hamdi SARL", "Zone industrielle, Sétif", "RC 19/00-1234567B21 · NIF 001919012345678", false, "karim", true,
             maintenant.Date.AddDays(15), maintenant.Date.AddDays(30), null, type == TypeModele.Avoir ? "FA-2026-00040" : null, null, [],
             brut, brut - lignesDoc.Sum(l => l.Total), consigne, net, sens, 0, lignesDoc, [], 0,
-            new Tiers.VehiculeSaisie(null, "12345 116 19", "VF622GVA000012345", null, 2008, "DXi11", null, "Renault Trucks Premium"), null, "CLI-00012");
+            new Tiers.VehiculeSaisie(null, "12345 116 19", "VF622GVA000012345", null, 2008, "DXi11", null, "Renault Trucks Premium"), null, "12");
         return Depuis(detail, societe);
     }
 

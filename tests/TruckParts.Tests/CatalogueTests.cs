@@ -185,7 +185,7 @@ public class ArticleTests
         await t.ConnecterAdminAsync();
         var auto = await t.Articles.EnregistrerAsync(new ArticleFiche { Designation = "Ampoule 24V" });
         Assert.True(auto.Ok, auto.Erreur);
-        Assert.Equal("ART-000001", (await t.Articles.LireAsync(auto.Valeur))!.Code);
+        Assert.Equal("1", (await t.Articles.LireAsync(auto.Valeur))!.Code);
 
         await t.CreerArticleAsync("F-100", "Filtre");
         var doublon = await t.Articles.EnregistrerAsync(new ArticleFiche { Code = "f-100", Designation = "Autre" });

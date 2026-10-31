@@ -10,7 +10,7 @@ internal static class Outils
     public static string? Nettoyer(string? texte) => string.IsNullOrWhiteSpace(texte) ? null : texte.Trim();
 }
 
-/// <summary>Codes automatiques (CLI-00001, FRS-00001) tirés d'un compteur, en sautant ceux déjà pris à la main.</summary>
+/// <summary>Codes automatiques (1, 2, 3… : un simple numéro) tirés d'un compteur, en sautant ceux déjà pris.</summary>
 internal static class Codes
 {
     public static async Task<string> ProchainAsync(
