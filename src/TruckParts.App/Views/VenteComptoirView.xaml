@@ -137,7 +137,8 @@
                 <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Empl." Width="85" Binding="{Binding Emplacement, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Qté" Width="65" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
-                <DataGridTextColumn Header="Prix unit." Width="100" Binding="{Binding PrixUnitaire, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                <DataGridTextColumn x:Name="ColonnePrixAchat" Header="Prix d'achat" Width="105" Binding="{Binding CoutTexte, Mode=OneWay}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Prix unit." Width="100" Binding="{Binding PrixUnitaire, Converter={StaticResource Nombre}, ConverterParameter=2}" FontWeight="SemiBold"/>
                 <DataGridTextColumn Header="Remise %" Width="75" Binding="{Binding RemisePct, Converter={StaticResource Nombre}}"/>
                 <DataGridTextColumn Header="Total" Width="110" Binding="{Binding Total, Converter={StaticResource Nombre}, ConverterParameter=2, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
                 <DataGridTemplateColumn Header="Consigne" Width="110">

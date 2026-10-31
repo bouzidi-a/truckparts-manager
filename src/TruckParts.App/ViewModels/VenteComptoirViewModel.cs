@@ -111,6 +111,9 @@ public sealed partial class LigneVente : ObservableObject
     public string? Emplacement { get; }
     public decimal StockAvant { get; }
     public decimal Cout { get; }
+
+    /// <summary>Prix d'achat affiché à côté du prix de vente (« — » tant que la pièce n'a pas été achetée).</summary>
+    public string CoutTexte => Cout > 0 ? NombreFrancais.Ecrire(Cout, true) : "—";
     public decimal ConsigneUnitaire { get; }
     public bool AConsigne => ConsigneUnitaire > 0;
 

@@ -1227,3 +1227,4 @@ Stock : → المخزون :
 · Consignes → · الكفالات
 · Remise → · التخفيض
 À crédit → بالآجل
+Prix d'achat → سعر الشراء

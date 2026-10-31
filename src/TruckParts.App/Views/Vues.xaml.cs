@@ -217,6 +217,8 @@ public partial class VenteComptoirView : UserControl
                 _vm.FocusPrix -= FocusPrix;
             }
             _vm = DataContext as VenteComptoirViewModel;
+            // Le prix d'achat de chaque ligne, avant le prix de vente : seulement pour qui a le droit de voir les achats.
+            ColonnePrixAchat.Visibility = _vm?.PeutVoirAchats == true ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
             if (_vm is not null)
             {
                 _vm.FocusRecherche += FocusRecherche;

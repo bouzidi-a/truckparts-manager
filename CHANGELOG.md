@@ -35,6 +35,8 @@ Guide: [docs/18-design.md](docs/18-design.md).
   « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
   « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
   number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **Purchase price in the sale lines**: a « Prix d'achat » column just before « Prix unit. » (« — » for a part never
+  bought), shown only to users allowed to see purchase prices.
 - **Choosing a part**: quantity, Enter, then **price** (customer's price proposed, can be changed), Enter adds the line;
   meanwhile the part's stock, the customer's price and the purchase price (for users allowed to see it) are shown, with
   a warning if the price is under the purchase price.
