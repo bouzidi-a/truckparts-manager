@@ -125,4 +125,32 @@ public class FactureRectificativeTests
         var force = await t.Ventes.ValiderAsync(new DocumentSaisie { Type = TypeDocument.Facture, ClientId = m.Garage, RectifieId = deBl.Valeur, Lignes = [new LigneSaisie(m.Filtre, 1)] });
         Assert.False(force.Ok);
     }
+
+    [Fact]
+    public async Task Facture_payee_modifiee_par_avoir_puis_copie()
+    {
+        using var t = new BaseDeTest();
+        var m = await VenteTests.MagasinAsync(t, plafond: 100_000);
+        var payee = await t.Ventes.ValiderAsync(new DocumentSaisie { Type = TypeDocument.Facture, ClientId = m.Garage, Lignes = [new LigneSaisie(m.Filtre, 2, 500, 10)] },
+            [new PaiementSaisie(ModePaiement.Especes, 900)]);
+        Assert.True(payee.Ok, payee.Erreur);
+        var stockAvant = (await t.Articles.LireAsync(m.Filtre))!.StockQte;
+
+        // « Supprimer » / « Modifier » : avoir de toute la facture, pièces remises en stock.
+        var detail = (await t.Ventes.LireAsync(payee.Valeur))!;
+        var avoir = await t.Ventes.CreerAvoirAsync(payee.Valeur,
+            detail.Lignes.Select(l => new LigneSaisie(null, l.Quantite, RetourEnStock: true, LigneOrigineId: l.Id)).ToList(), false, "Annulation");
+        Assert.True(avoir.Ok, avoir.Erreur);
+        Assert.Equal(stockAvant + 2, (await t.Articles.LireAsync(m.Filtre))!.StockQte);
+
+        // La copie reprend le client, les quantités, les prix et les remises, sans lien avec l'ancienne facture.
+        var copie = await t.Ventes.PreparerCopieAsync(payee.Valeur);
+        Assert.True(copie.Ok, copie.Erreur);
+        Assert.Equal(m.Garage, copie.Valeur!.ClientId);
+        Assert.Null(copie.Valeur.RectifieId);
+        var ligne = Assert.Single(copie.Valeur.Lignes);
+        Assert.Equal((2m, 500m, 10m), (ligne.Quantite, ligne.PrixUnitaire!.Value, ligne.RemisePct!.Value));
+        var nouvelle = await t.Ventes.ValiderAsync(copie.Valeur, [new PaiementSaisie(ModePaiement.Especes, 900)]);
+        Assert.True(nouvelle.Ok, nouvelle.Erreur);
+    }
 }

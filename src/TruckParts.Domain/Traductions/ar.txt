@@ -1248,3 +1248,7 @@ Marchandise reçue d'un fournisseur : pièces déjà connues ou nouvelles (cré�
 Indiquez la désignation du nouvel article. → أدخل تعيين القطعة الجديدة.
 Création impossible. → تعذّر الإنشاء.
 Le prix ne peut pas être négatif. → لا يمكن أن يكون السعر سالبا.
+# Factures : modifier (annule et remplace) et supprimer (avoir total)
+Modifier → تعديل
+Annule toute la facture par un avoir : pièces remises en stock, montant rendu ou mis au crédit du client. → يلغي الفاتورة كلها بفاتورة إرجاع: تعود القطع إلى المخزون ويُرد المبلغ أو يُضاف إلى رصيد الزبون.
+Ouvre la facture au comptoir pour ajouter ou retirer des pièces. Pas encore payée : la nouvelle la remplace ; déjà payée : elle est d'abord annulée par un avoir. → يفتح الفاتورة في الشباك لإضافة أو حذف قطع. إن لم تُدفع بعد: الجديدة تعوّضها؛ إن دُفعت: تُلغى أولا بفاتورة إرجاع.

@@ -35,6 +35,10 @@ Guide: [docs/18-design.md](docs/18-design.md).
   « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
   « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
   number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **Factures: « Modifier » and « Supprimer »**. « Modifier » opens the facture in Vente en comptoir to add or remove
+  parts: not yet paid, the new facture replaces it (rectificative); already paid, it is first cancelled by a full avoir
+  (parts back in stock, money refunded to the counter customer or credited), then reopened with the same customer and
+  lines. « Supprimer » cancels the whole facture by an avoir (a numbered facture is never erased).
 - **No more tickets at the counter**: « Ticket » is no longer offered in « Vente en comptoir » and the « Tickets » menu
   entry is gone (facture, BL, devis, proforma and bon de commande remain; old tickets stay in the data).
 - **Discounts**: every line starts at 0 % (« Remise % » editable in the table); new « Remise sur le total (%) » under

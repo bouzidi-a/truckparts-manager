@@ -149,8 +149,12 @@
                                 Visibility="{Binding EstOffre, Converter={StaticResource SiVrai}}" ToolTip="Facture d'acompte : avance payée, déduite de la facture finale"/>
                         <Button Content="Garantie" Margin="0,0,6,6" Command="{Binding PreparerGarantieCommand}"
                                 Visibility="{Binding PeutGarantir, Converter={StaticResource SiVrai}}" ToolTip="Certificat de garantie de la ligne choisie"/>
-                        <Button Content="Rectifier" Margin="0,0,6,6" Command="{Binding RectifierCommand}"
-                                Visibility="{Binding EstFacture, Converter={StaticResource SiVrai}}" ToolTip="Facture avec une erreur et pas encore payée : annule et remplace"/>
+                        <Button Content="Modifier" Margin="0,0,6,6" Command="{Binding RectifierCommand}"
+                                Visibility="{Binding EstFacture, Converter={StaticResource SiVrai}}"
+                                ToolTip="Ouvre la facture au comptoir pour ajouter ou retirer des pièces. Pas encore payée : la nouvelle la remplace ; déjà payée : elle est d'abord annulée par un avoir."/>
+                        <Button Content="Supprimer" Style="{StaticResource BoutonDanger}" Margin="0,0,6,6" Command="{Binding SupprimerFactureCommand}"
+                                Visibility="{Binding EstFacture, Converter={StaticResource SiVrai}}"
+                                ToolTip="Annule toute la facture par un avoir : pièces remises en stock, montant rendu ou mis au crédit du client."/>
                         <Button Content="Annuler" Style="{StaticResource BoutonDanger}" Margin="0,0,6,6" Command="{Binding AnnulerOffreCommand}"
                                 Visibility="{Binding EstOffre, Converter={StaticResource SiVrai}}"/>
                         <Button Content="Facturer les cochés" Margin="0,0,6,6" Command="{Binding FacturerCommand}"

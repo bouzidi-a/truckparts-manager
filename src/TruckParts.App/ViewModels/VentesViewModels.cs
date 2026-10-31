@@ -211,19 +211,73 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
             WeakReferenceMessenger.Default.Send(new ImprimerDocumentMessage(r.Valeur));
     });
 
-    /// <summary>Facture avec une erreur, pas encore payée : on la corrige au comptoir ; la nouvelle annule et remplace l'ancienne.</summary>
+    /// <summary>
+    /// « Modifier » une facture : pas encore payée, elle s'ouvre au comptoir et la nouvelle l'annule et la remplace
+    /// (facture rectificative). Déjà payée (ou reprise de BL, avec consignes…), elle est d'abord annulée par un avoir de
+    /// toute la facture, puis rouverte au comptoir avec le même client et les mêmes lignes, à corriger et valider.
+    /// </summary>
     [RelayCommand]
     private Task Rectifier() => ExecuterAsync(async () =>
     {
         if (Detail is not { } d) return;
         var r = await _ventes.PreparerRectificationAsync(d.Id);
-        if (!r.Ok)
+        if (r.Ok)
         {
-            Erreur(r.Erreur!);
+            WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
+            WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(r.Valeur!, $"Rectification de {d.Numero}"));
             return;
         }
+        var copie = await _ventes.PreparerCopieAsync(d.Id);
+        if (!copie.Ok)
+        {
+            Erreur(copie.Erreur!);
+            return;
+        }
+        var rembourser = d.ClientEstComptoir && PeutRembourser;
+        if (!Dialogues.Confirmer($"{r.Erreur}\n\nPour la modifier quand même : la facture {d.Numero} est annulée par un avoir (pièces remises en stock, montant "
+                + (rembourser ? "rendu en espèces" : "mis au crédit du client") + "), puis rouverte au comptoir avec les mêmes pièces pour la corriger et la valider à nouveau.\n\nContinuer ?"))
+            return;
+        if (!await AnnulerParAvoirAsync(d, rembourser)) return;
         WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("vente-comptoir"));
-        WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(r.Valeur!, $"Rectification de {d.Numero}"));
+        WeakReferenceMessenger.Default.Send(new ChargerVenteMessage(copie.Valeur!, $"Correction de {d.Numero}"));
+    });
+
+    /// <summary>Avoir de tout ce qui reste sur la facture : pièces remises en stock, montant rendu ou mis au crédit.</summary>
+    private async Task<bool> AnnulerParAvoirAsync(DocumentDetail d, bool rembourser)
+    {
+        var lignes = d.Lignes.Where(l => l.Quantite - l.QuantiteRetournee > 0)
+            .Select(l => new LigneSaisie(null, l.Quantite - l.QuantiteRetournee, RetourEnStock: true, LigneOrigineId: l.Id)).ToList();
+        if (lignes.Count == 0)
+        {
+            Erreur("Tout a déjà été retourné sur cette facture.");
+            return false;
+        }
+        var resultat = await _ventes.CreerAvoirAsync(d.Id, lignes, rembourser, $"Annulation de la facture {d.Numero}");
+        if (!resultat.Ok)
+        {
+            Erreur(resultat.Erreur!);
+            return false;
+        }
+        var avoir = await _ventes.LireAsync(resultat.Valeur);
+        Succes($"Facture {d.Numero} annulée par l'avoir {avoir?.Numero} ({avoir?.NetAPayer:#,0.00} DA).");
+        WeakReferenceMessenger.Default.Send(new DocumentValideMessage(resultat.Valeur, TypeDocument.Avoir));
+        Detail = await _ventes.LireAsync(d.Id);
+        return true;
+    }
+
+    /// <summary>
+    /// « Supprimer » une facture validée : la loi interdit d'effacer une facture numérotée, alors on crée l'avoir de toute
+    /// la facture (pièces remises en stock, montant rendu en espèces au client comptoir ou mis à son crédit).
+    /// </summary>
+    [RelayCommand]
+    private Task SupprimerFacture() => ExecuterAsync(async () =>
+    {
+        if (Detail is not { } d) return;
+        var rembourser = d.ClientEstComptoir && PeutRembourser;
+        if (!Dialogues.Confirmer($"Supprimer la facture {d.Numero} ?\n\nUne facture numérotée ne s'efface pas : un avoir de toute la facture est créé, "
+                + "les pièces reviennent en stock et le montant est " + (rembourser ? "rendu en espèces." : "mis au crédit du client.")))
+            return;
+        await AnnulerParAvoirAsync(d, rembourser);
     });
 
     [RelayCommand]

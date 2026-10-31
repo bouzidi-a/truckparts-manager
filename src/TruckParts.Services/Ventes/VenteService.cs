@@ -542,6 +542,23 @@ public sealed class VenteService(
         });
     }
 
+    /// <summary>
+    /// Saisie qui reprend une facture (même client, mêmes lignes et prix), sans lien avec elle : pour refaire une facture
+    /// déjà payée, annulée d'abord par un avoir.
+    /// </summary>
+    public async Task<Resultat<DocumentSaisie>> PreparerCopieAsync(int factureId)
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var f = await db.Documents.AsNoTracking().Include(d => d.Lignes).SingleOrDefaultAsync(d => d.Id == factureId);
+        if (f is null || f.Type != TypeDocument.Facture) return Resultat<DocumentSaisie>.Echec("Facture introuvable.");
+        return Resultat<DocumentSaisie>.Succes(new DocumentSaisie
+        {
+            Type = TypeDocument.Facture, ClientId = f.ClientId, VehiculeClientId = f.VehiculeClientId, DateEcheanceUtc = f.DateEcheanceUtc, Note = f.Note,
+            Lignes = f.Lignes.OrderBy(l => l.Ordre).Select(l => new LigneSaisie(l.ArticleId, l.Quantite, l.PrixUnitaire, l.RemisePct, l.Designation,
+                AnciennePieceRendue: l.ConsigneUnitaire == 0)).ToList(),
+        });
+    }
+
     /// <summary>Abandonne un devis ou une proforma validé (sans effet sur stock et solde).</summary>
     public async Task<Resultat> AnnulerOffreAsync(int id, string? motif)
     {
