@@ -130,6 +130,12 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
         if (definition is null || !EstAutorise(definition)) return;
 
         var existant = Onglets.FirstOrDefault(o => o.Code == definition.Code);
+        // Un arrivage déjà validé laisse la place à un nouvel arrivage vierge.
+        if (existant is AchatEditeurViewModel { Termine: true })
+        {
+            FermerOnglet(existant);
+            existant = null;
+        }
         if (existant is not null)
         {
             OngletActif = existant;
@@ -139,6 +145,9 @@ public sealed partial class ShellViewModel : ObservableObject, IRecipient<Ouvrir
         ModuleViewModel onglet = definition.TypeViewModel is { } type
             ? (ModuleViewModel)_services.GetRequiredService(type)
             : new ModuleAVenirViewModel(definition);
+        // « Nouvel arrivage » : une réception sans commande, prête à saisir.
+        if (onglet is AchatEditeurViewModel editeur)
+            editeur.Preparer(new TruckParts.Services.Achats.AchatSaisie { Type = TruckParts.Domain.Entities.TypeAchat.Reception }, definition.Titre);
         onglet.Initialiser(definition);
         Ajouter(onglet);
     }

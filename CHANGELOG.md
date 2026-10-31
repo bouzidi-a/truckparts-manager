@@ -35,6 +35,14 @@ Guide: [docs/18-design.md](docs/18-design.md).
   « Ventes en attente », totals; then payment mode, Net à payer, « En attente (F8) », « Encaisser (F9) »). **No more
   « Encaissement » window**: F9 validates in the chosen mode (Espèces with « espèces données » and change, Chèque with
   number/bank/date, Carte, Virement, À crédit). Mixed payments of one sale are no longer entered at the counter.
+- **No more tickets at the counter**: « Ticket » is no longer offered in « Vente en comptoir » and the « Tickets » menu
+  entry is gone (facture, BL, devis, proforma and bon de commande remain; old tickets stay in the data).
+- **Discounts**: every line starts at 0 % (« Remise % » editable in the table); new « Remise sur le total (%) » under
+  the lines, combined with each line's discount (5 % then 10 % → 14,5 %) so totals, margins and reports stay exact.
+- **Choosing another client**: « Autre client (F4) » with a « Liste des clients » button (F4 or ↓ opens the whole list).
+- **Nouvel arrivage** (menu, under Vente en comptoir): a reception without order — choose the supplier, then each part:
+  quantity, Enter, purchase price, Enter. A part not in the list opens a « Nouvel article » form on the spot
+  (designation, OE reference and brand, selling price, location): created and added without leaving the screen.
 - **Purchase price in the sale lines**: a « Prix d'achat » column just before « Prix unit. » (« — » for a part never
   bought), shown only to users allowed to see purchase prices.
 - **Choosing a part**: quantity, Enter, then **price** (customer's price proposed, can be changed), Enter adds the line;

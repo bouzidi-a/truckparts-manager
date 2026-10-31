@@ -34,19 +34,32 @@ public sealed partial class SelecteurClient : ObservableObject
         _minuterie.Tick += async (_, _) =>
         {
             _minuterie.Stop();
-            try
-            {
-                var liste = await _clients.RechercherAsync(new FiltreClients(Texte, Maximum: 30));
-                Resultats.Clear();
-                foreach (var c in liste) Resultats.Add(c);
-                Selection = Resultats.FirstOrDefault();
-                EnRecherche = Texte.Length > 0;
-            }
-            catch (Exception ex)
-            {
-                JournalErreurs.Ecrire(ex);
-            }
+            await ChargerAsync(Texte, 30, Texte.Length > 0);
         };
+    }
+
+    private async Task ChargerAsync(string texte, int maximum, bool afficher)
+    {
+        try
+        {
+            var liste = await _clients.RechercherAsync(new FiltreClients(texte, Maximum: maximum));
+            Resultats.Clear();
+            foreach (var c in liste) Resultats.Add(c);
+            Selection = Resultats.FirstOrDefault();
+            EnRecherche = afficher;
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+        }
+    }
+
+    /// <summary>Toute la liste des clients (par nom), pour en choisir un sans rien taper.</summary>
+    [RelayCommand]
+    private Task MontrerTous()
+    {
+        _minuterie.Stop();
+        return ChargerAsync(Texte, 500, true);
     }
 
     public ObservableCollection<ClientResume> Resultats { get; } = [];
@@ -101,7 +114,7 @@ public sealed partial class LigneVente : ObservableObject
         ConsigneUnitaire = a.ConsigneUnitaire;
         _quantite = quantite;
         _prixUnitaire = a.PrixUnitaire;
-        _remisePct = a.RemisePct;
+        _remisePct = 0; // remise à 0 % : le vendeur la saisit sur la ligne ou sur le total
     }
 
     public int ArticleId { get; }
@@ -138,7 +151,16 @@ public sealed partial class LigneVente : ObservableObject
     public decimal StockApres => StockAvant - Quantite;
     public bool SousCout => Cout > 0 && Quantite > 0 && Total / Quantite < Cout;
 
-    public LigneSaisie VersSaisie() => new(ArticleId, Quantite, PrixUnitaire, RemisePct, AnciennePieceRendue: AnciennePieceRendue);
+    /// <summary>Remise de la ligne combinée avec la remise sur le total (5 % puis 10 % → 14,5 %), au centième.</summary>
+    public decimal RemiseAvec(decimal remiseTotale) => Math.Round(100 - (100 - RemisePct) * (100 - remiseTotale) / 100, 2, MidpointRounding.AwayFromZero);
+
+    // Même calcul que le service (quantité × prix − remise, au centime près).
+    public decimal TotalAvec(decimal remiseTotale) =>
+        Math.Round(Quantite * PrixUnitaire * (1 - RemiseAvec(remiseTotale) / 100m), 2, MidpointRounding.AwayFromZero);
+
+    /// <summary>La ligne enregistrée porte la remise combinée : les marges et rapports restent justes.</summary>
+    public LigneSaisie VersSaisie(decimal remiseTotale = 0) =>
+        new(ArticleId, Quantite, PrixUnitaire, RemiseAvec(remiseTotale), AnciennePieceRendue: AnciennePieceRendue);
 }
 
 /// <summary>
@@ -195,7 +217,6 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
 
     public IReadOnlyList<Choix<TypeDocument>> TypesVente { get; } =
     [
-        new(TypeDocument.Ticket, Traduction.T("Ticket")),
         new(TypeDocument.BonLivraison, Traduction.T("Bon de livraison")),
         new(TypeDocument.Facture, Traduction.T("Facture")),
         new(TypeDocument.Devis, Traduction.T("Devis")),
@@ -222,6 +243,19 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     [ObservableProperty] private bool _resultatsVisibles;
     [ObservableProperty] private LigneVente? _ligneSelection;
     [ObservableProperty] private string _origine = "";
+
+    /// <summary>Remise sur le total de la facture, en %, en plus de la remise de chaque ligne.</summary>
+    [ObservableProperty] private decimal _remiseTotalePct;
+
+    partial void OnRemiseTotalePctChanged(decimal value)
+    {
+        if (value is < 0 or > 100)
+        {
+            RemiseTotalePct = Math.Clamp(value, 0, 100);
+            return;
+        }
+        RecalculerTotaux();
+    }
 
     [ObservableProperty] private decimal _totalBrut;
     [ObservableProperty] private decimal _totalRemise;
@@ -504,7 +538,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private void RecalculerTotaux()
     {
         TotalBrut = Lignes.Sum(l => Math.Round(l.Quantite * l.PrixUnitaire, 2, MidpointRounding.AwayFromZero));
-        var lignes = Lignes.Sum(l => l.Total);
+        var lignes = Lignes.Sum(l => l.TotalAvec(RemiseTotalePct));
         TotalRemise = TotalBrut - lignes;
         TotalConsigne = Lignes.Sum(l => l.ConsigneTotal);
         NetAPayer = lignes + TotalConsigne;
@@ -624,6 +658,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Origine = "";
         Lignes.Clear();
         Note = null;
+        RemiseTotalePct = 0;
         BlChiffre = true;
         ResultatsVisibles = false;
         Recherche = "";
@@ -672,7 +707,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Note = Note,
         OrigineId = _origineId,
         RectifieId = _rectifieId,
-        Lignes = Lignes.Select(l => l.VersSaisie()).ToList(),
+        Lignes = Lignes.Select(l => l.VersSaisie(RemiseTotalePct)).ToList(),
     };
 
     // ---------- Caisse ----------

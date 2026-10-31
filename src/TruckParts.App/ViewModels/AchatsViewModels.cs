@@ -361,7 +361,10 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         SelecteurFournisseur = new SelecteurFournisseur(fournisseurs);
         SelecteurFournisseur.Choisi += f => _ = ExecuterAsync(() => DefinirFournisseurAsync(f.Id));
         PeutVoirPrix = session.Peut(Permissions.PrixAchatVoir) || session.Peut(Permissions.AchatsGerer);
+        PeutCreerArticle = session.Peut(Permissions.ArticlesGerer);
     }
+
+    public bool PeutCreerArticle { get; }
 
     public static void Ouvrir(IServiceProvider services, AchatSaisie saisie, string titre)
     {
@@ -423,6 +426,120 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
 
     /// <summary>Demande à la vue de mettre le curseur dans la case « Quantité » de l'article choisi.</summary>
     public event EventHandler? FocusQuantite;
+
+    /// <summary>Puis dans la case « Prix » (prix d'achat de cet arrivage).</summary>
+    public event EventHandler? FocusPrix;
+
+    [ObservableProperty] private decimal _prixChoisi;
+    [ObservableProperty] private LigneAchatProposee? _apercuChoisi;
+
+    [RelayCommand]
+    private void ValiderQuantite()
+    {
+        if (QuantiteChoisie <= 0)
+        {
+            Erreur("Indiquez une quantité plus grande que zéro.");
+            return;
+        }
+        Message = null;
+        FocusPrix?.Invoke(this, EventArgs.Empty);
+    }
+
+    // L'article choisi change : son stock et son dernier prix d'achat (proposé dans « Prix »).
+    partial void OnResultatSelectionChanged(ArticleResultat? value) => _ = ChargerApercuAsync(value);
+
+    private async Task ChargerApercuAsync(ArticleResultat? article)
+    {
+        ApercuChoisi = null;
+        PrixChoisi = 0;
+        if (article is null) return;
+        try
+        {
+            var p = await _achats.PreparerLigneAsync(article.Id, Fournisseur?.Id);
+            if (!ReferenceEquals(ResultatSelection, article) || p is null) return;
+            ApercuChoisi = p;
+            PrixChoisi = p.Prix;
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex);
+        }
+    }
+
+    // ---------- Nouvel article créé sans quitter l'écran ----------
+
+    [ObservableProperty] private bool _nouvelArticleOuvert;
+    [ObservableProperty] private string _naDesignation = "";
+    [ObservableProperty] private string _naReferenceOe = "";
+    [ObservableProperty] private string _naMarque = "";
+    [ObservableProperty] private decimal _naPrixVente;
+    [ObservableProperty] private string _naEmplacement = "";
+
+    /// <summary>Le texte tapé sert de point de départ : un numéro va dans la référence OE, des mots dans la désignation.</summary>
+    [RelayCommand]
+    private void OuvrirNouvelArticle()
+    {
+        if (!PeutCreerArticle) return;
+        var texte = (Recherche ?? "").Trim();
+        var etoile = texte.IndexOf('*');
+        if (etoile > 0) texte = texte[(etoile + 1)..].Trim();
+        var ressembleAReference = texte.Length > 0 && texte.Any(char.IsDigit) && !texte.Contains(' ');
+        NaReferenceOe = ressembleAReference ? texte : "";
+        NaDesignation = ressembleAReference ? "" : texte;
+        NaMarque = "";
+        NaPrixVente = 0;
+        NaEmplacement = "";
+        ResultatsVisibles = false;
+        NouvelArticleOuvert = true;
+        Message = null;
+    }
+
+    [RelayCommand]
+    private void AnnulerNouvelArticle()
+    {
+        NouvelArticleOuvert = false;
+        FocusRecherche?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Crée la fiche (désignation, référence OE, prix de vente, emplacement) puis passe à sa quantité et son prix d'achat.</summary>
+    [RelayCommand]
+    private Task CreerNouvelArticle() => ExecuterAsync(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(NaDesignation))
+        {
+            Erreur("Indiquez la désignation du nouvel article.");
+            return;
+        }
+        var fiche = new ArticleFiche
+        {
+            Designation = NaDesignation.Trim(),
+            PrixDetail = NaPrixVente,
+            EmplacementPrincipal = string.IsNullOrWhiteSpace(NaEmplacement) ? null : NaEmplacement.Trim(),
+            References = string.IsNullOrWhiteSpace(NaReferenceOe) ? [] : [new ReferenceSaisie(TypeReference.OE, string.IsNullOrWhiteSpace(NaMarque) ? null : NaMarque.Trim(), NaReferenceOe.Trim())],
+        };
+        var r = await _articles.EnregistrerAsync(fiche);
+        if (!r.Ok)
+        {
+            Erreur(r.Erreur ?? "Création impossible.");
+            return;
+        }
+        var cree = (await _articles.RechercherAsync(new FiltreArticles(NaReferenceOe.Length > 0 ? NaReferenceOe : NaDesignation, InclureInactifs: true, Maximum: 50)))
+            .FirstOrDefault(a => a.Id == r.Valeur);
+        NouvelArticleOuvert = false;
+        WeakReferenceMessenger.Default.Send(new ArticleEnregistreMessage(r.Valeur));
+        if (cree is null)
+        {
+            await AjouterArticleAsync(r.Valeur, 1);
+            return;
+        }
+        ResultatsArticles.Clear();
+        ResultatsArticles.Add(cree);
+        ResultatSelection = cree;
+        QuantiteChoisie = 1;
+        ResultatsVisibles = true;
+        Succes($"Article {cree.Code} créé : indiquez la quantité reçue et le prix d'achat.");
+        FocusQuantite?.Invoke(this, EventArgs.Empty);
+    });
     [ObservableProperty] private LigneAchatEdition? _ligneSelection;
     [ObservableProperty] private bool _termine;
 
@@ -555,7 +672,9 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
             resultats.Insert(0, article);
         if (resultats.Count == 0)
         {
-            Erreur($"Aucun article ne correspond à « {texte} ». Créez-le d'abord dans Articles.");
+            // Pièce inconnue : on propose de la créer ici, sans passer par l'écran Articles.
+            if (PeutCreerArticle) OuvrirNouvelArticle();
+            else Erreur($"Aucun article ne correspond à « {texte} ». Créez-le d'abord dans Articles.");
             return;
         }
         var cle = Normalisation.Reference(texte);
@@ -588,7 +707,13 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
             FocusQuantite?.Invoke(this, EventArgs.Empty);
             return;
         }
-        await AjouterArticleAsync(article.Id, QuantiteChoisie);
+        if (PrixChoisi < 0)
+        {
+            Erreur("Le prix ne peut pas être négatif.");
+            FocusPrix?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        await AjouterArticleAsync(article.Id, QuantiteChoisie, PeutVoirPrix ? PrixChoisi : null);
         QuantiteChoisie = 1;
     });
 
@@ -599,10 +724,14 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         FocusRecherche?.Invoke(this, EventArgs.Empty);
     }
 
-    private async Task AjouterArticleAsync(int articleId, decimal quantite = 1)
+    private async Task AjouterArticleAsync(int articleId, decimal quantite = 1, decimal? prix = null)
     {
-        if (Lignes.FirstOrDefault(l => l.ArticleId == articleId && l.LigneCommandeId is null) is { } existante) existante.Quantite += quantite;
-        else await AjouterLigneSaisieAsync(new LigneAchatSaisie(articleId, quantite));
+        if (Lignes.FirstOrDefault(l => l.ArticleId == articleId && l.LigneCommandeId is null) is { } existante)
+        {
+            existante.Quantite += quantite;
+            if (prix is { } p) existante.PrixUnitaire = p;
+        }
+        else await AjouterLigneSaisieAsync(new LigneAchatSaisie(articleId, quantite, prix));
         Recherche = "";
         ResultatsVisibles = false;
         Rafraichir();

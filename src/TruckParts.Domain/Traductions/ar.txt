@@ -1228,3 +1228,23 @@ Stock : → المخزون :
 · Remise → · التخفيض
 À crédit → بالآجل
 Prix d'achat → سعر الشراء
+# Remise sur le total, choix du client, nouvel arrivage
+·  PMP : → ·  متوسط التكلفة :
+Autre client (F4) → زبون آخر (F4)
+Choisissez l'article puis Entrée : quantité, Entrée, prix d'achat, Entrée pour l'ajouter. → اختر القطعة ثم Enter: الكمية، Enter، سعر الشراء، Enter لإضافتها.
+Créer et ajouter → إنشاء وإضافة
+Ex. Filtre à huile Renault DXi11 → مثال: فلتر زيت رونو DXi11
+La pièce n'est pas encore dans la liste : sa fiche est créée ici, puis vous indiquez la quantité reçue et le prix d'achat. Le reste de la fiche se complète plus tard dans Articles. → القطعة غير موجودة في القائمة بعد: تُنشأ بطاقتها هنا، ثم تُدخل الكمية المستلمة وسعر الشراء. باقي البطاقة يُكمَل لاحقا في القطع.
+Marque OE → علامة المرجع الأصلي
+Pièce absente de la liste ? Nouvel article… → قطعة غير موجودة في القائمة؟ قطعة جديدة…
+Prix de vente (DA) → سعر البيع (دج)
+Remise sur le total (%) → تخفيض على المجموع (%)
+Renault Trucks, MAN… → Renault Trucks، MAN…
+S'ajoute à la remise de chaque ligne (colonne « Remise % » du tableau). → يُضاف إلى تخفيض كل سطر (عمود « التخفيض % » في الجدول).
+Tapez ou choisissez dans la liste… → اكتب أو اختر من القائمة…
+Total brut → المجموع الخام
+Nouvel arrivage → وصول سلعة جديدة
+Marchandise reçue d'un fournisseur : pièces déjà connues ou nouvelles (créées sur place), quantités et prix d'achat. → سلعة مستلمة من مورد: قطع معروفة أو جديدة (تُنشأ في الحين)، الكميات وأسعار الشراء.
+Indiquez la désignation du nouvel article. → أدخل تعيين القطعة الجديدة.
+Création impossible. → تعذّر الإنشاء.
+Le prix ne peut pas être négatif. → لا يمكن أن يكون السعر سالبا.

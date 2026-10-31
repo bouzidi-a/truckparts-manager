@@ -57,20 +57,30 @@
                     <!-- Recherche de client -->
                     <Grid Grid.Column="2" DataContext="{Binding SelecteurClient}">
                         <StackPanel>
-                            <TextBlock Text="Changer de client (F4)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                            <TextBox x:Name="ChampClient" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" ToolTip="Nom, téléphone, immatriculation, code">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
-                                    <KeyBinding Key="Escape" Command="{Binding FermerCommand}"/>
-                                </TextBox.InputBindings>
-                            </TextBox>
-                            <Button Content="Client comptoir" Style="{StaticResource BoutonDiscret}" HorizontalAlignment="Left"
-                                    Command="{Binding DataContext.ClientComptoirCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <TextBlock Text="Autre client (F4)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Margin="6,0,0,0" Command="{Binding MontrerTousCommand}" ToolTip="Liste des clients">
+                                    <TextBlock Text="&#xE716;" Style="{StaticResource Icone}" FontSize="14"/>
+                                </Button>
+                                <TextBox x:Name="ChampClient" Text="{Binding Texte, UpdateSourceTrigger=PropertyChanged}" ToolTip="Nom, téléphone, immatriculation, code"
+                                         infra:Interface.Indice="Tapez ou choisissez dans la liste…">
+                                    <TextBox.InputBindings>
+                                        <KeyBinding Key="Return" Command="{Binding ChoisirCommand}"/>
+                                        <KeyBinding Key="Escape" Command="{Binding FermerCommand}"/>
+                                        <KeyBinding Key="Down" Command="{Binding MontrerTousCommand}"/>
+                                    </TextBox.InputBindings>
+                                </TextBox>
+                            </DockPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Liste des clients" Style="{StaticResource BoutonDiscret}" Command="{Binding MontrerTousCommand}"/>
+                                <Button Content="Client comptoir" Style="{StaticResource BoutonDiscret}"
+                                        Command="{Binding DataContext.ClientComptoirCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            </StackPanel>
                             <!-- Liste des clients trouvés, par-dessus la suite de l'écran -->
                             <Canvas Height="0">
-                                <Border Canvas.Top="0" Canvas.Right="0" Width="520" MaxHeight="320" Style="{StaticResource Carte}" Padding="6"
+                                <Border Canvas.Top="0" Canvas.Right="0" Width="560" MaxHeight="380" Style="{StaticResource Carte}" Padding="6"
                                         Visibility="{Binding EnRecherche, Converter={StaticResource SiVrai}}">
-                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="300" infra:Interface.TexteVide="Aucun client ne correspond.">
+                                    <DataGrid ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}" MaxHeight="360" infra:Interface.TexteVide="Aucun client ne correspond.">
                                         <DataGrid.InputBindings>
                                             <MouseBinding Gesture="LeftDoubleClick" Command="{Binding ChoisirCommand}"/>
                                         </DataGrid.InputBindings>
@@ -186,10 +196,17 @@
                     <!-- 1re ligne : note, ventes en attente, détail des totaux -->
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Right" Style="{StaticResource Secondaire}" VerticalAlignment="Center">
-                            <Run Text="Total"/> <Run Text="{Binding TotalBrut, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <Run Text="Total brut"/> <Run Text="{Binding TotalBrut, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <Run Text="· Remise"/> <Run Text="{Binding TotalRemise, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <Run Text="· Consignes"/> <Run Text="{Binding TotalConsigne, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                         </TextBlock>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,14,0" VerticalAlignment="Center"
+                                    Visibility="{Binding EstOffre, Converter={StaticResource SiFaux}}">
+                            <TextBlock Text="Remise sur le total (%)" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                            <TextBox Width="70" Style="{StaticResource ChampNombre}"
+                                     Text="{Binding RemiseTotalePct, Converter={StaticResource Nombre}, UpdateSourceTrigger=LostFocus}"
+                                     ToolTip="S'ajoute à la remise de chaque ligne (colonne « Remise % » du tableau)."/>
+                        </StackPanel>
                         <Grid DockPanel.Dock="Right" Margin="0,0,14,0">
                             <ToggleButton x:Name="BoutonEnAttente" Padding="10,6">
                                 <TextBlock><Run Text="Ventes en attente"/> (<Run Text="{Binding EnAttente.Count, Mode=OneWay}"/>)</TextBlock>

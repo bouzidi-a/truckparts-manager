@@ -234,6 +234,7 @@ public partial class VenteComptoirView : UserControl
         {
             if (e.Key != Key.F4) return;
             ChampClient.Focus();
+            _vm?.SelecteurClient.MontrerTousCommand.Execute(null); // F4 : la liste des clients s'ouvre tout de suite
             e.Handled = true; // sinon F4 ouvrirait l'écran Clients
         };
         // Les résultats ouverts : ↑ ↓ changent l'article choisi sans quitter la case (Entrée l'ajoute) ; sinon ↓ → les lignes.
@@ -355,12 +356,16 @@ public partial class AchatEditeurView : UserControl
             {
                 _vm.FocusRecherche -= Focaliser;
                 _vm.FocusQuantite -= FocaliserQuantite;
+                _vm.FocusPrix -= FocaliserPrix;
+                _vm.PropertyChanged -= Vm_PropertyChanged;
             }
             _vm = DataContext as AchatEditeurViewModel;
             if (_vm is not null)
             {
                 _vm.FocusRecherche += Focaliser;
                 _vm.FocusQuantite += FocaliserQuantite;
+                _vm.FocusPrix += FocaliserPrix;
+                _vm.PropertyChanged += Vm_PropertyChanged;
             }
         };
     }
@@ -370,6 +375,24 @@ public partial class AchatEditeurView : UserControl
         ChampQuantite.Focus();
         ChampQuantite.SelectAll();
     }, System.Windows.Threading.DispatcherPriority.Input);
+
+    // Sans le droit de voir les prix d'achat, Entrée dans la quantité ajoute directement la ligne.
+    private void FocaliserPrix(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() =>
+    {
+        if (_vm is { PeutVoirPrix: false })
+        {
+            _vm.AjouterResultatCommand.Execute(null);
+            return;
+        }
+        ChampPrix.Focus();
+        ChampPrix.SelectAll();
+    }, System.Windows.Threading.DispatcherPriority.Input);
+
+    private void Vm_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(AchatEditeurViewModel.NouvelArticleOuvert) && _vm?.NouvelArticleOuvert == true)
+            Dispatcher.BeginInvoke(() => ChampNouvelleDesignation.Focus(), System.Windows.Threading.DispatcherPriority.Input);
+    }
 
     private void Focaliser(object? sender, EventArgs e) => Dispatcher.BeginInvoke(() => ChampArticle.Focus(), System.Windows.Threading.DispatcherPriority.Input);
 }
