@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- **Article fiche, « Général » tab: full width, large inputs**: the form now fills the screen (no more 1100 px
-  cap on the left) and its fields use a larger font and height, with more space between rows; bigger photo box.
+- **Article fiche: full width, large inputs on every tab**: Général, Références, Compatibilité, Prix, Stock and Kit
+  fill the screen (no more width caps) and their fields use a larger font and height; the history and supplier
+  tables use a larger font; bigger photo box.
 - **Supplier not registering when chosen (fixed)**: choosing a supplier in Nouvel arrivage (and supplier
   payments) loaded it through a list capped at 5000 and sorted by name, so a supplier sorting past the cap (e.g.
   « kamel amer » after many others) was silently dropped and nothing was selected. It now takes the chosen supplier

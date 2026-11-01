@@ -37,32 +37,35 @@
         </Border>
 
         <TabControl Grid.Row="2" Style="{StaticResource OngletsFiche}">
+            <TabControl.Resources>
+                <!-- Fiche article : champs grands et lisibles sur tous les onglets. -->
+                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                    <Setter Property="FontSize" Value="17"/>
+                    <Setter Property="Padding" Value="12,9"/>
+                    <Setter Property="MinHeight" Value="46"/>
+                </Style>
+                <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+                    <Setter Property="FontSize" Value="17"/>
+                    <Setter Property="Padding" Value="12,9"/>
+                    <Setter Property="MinHeight" Value="46"/>
+                </Style>
+                <Style x:Key="GrandNombre" TargetType="TextBox" BasedOn="{StaticResource ChampNombre}">
+                    <Setter Property="FontSize" Value="17"/>
+                    <Setter Property="Padding" Value="12,9"/>
+                    <Setter Property="MinHeight" Value="46"/>
+                </Style>
+                <Style x:Key="GrandeEtiquette" TargetType="TextBlock" BasedOn="{StaticResource Etiquette}">
+                    <Setter Property="FontSize" Value="14"/>
+                    <Setter Property="Margin" Value="0,6,0,5"/>
+                </Style>
+                <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                    <Setter Property="FontSize" Value="15"/>
+                </Style>
+            </TabControl.Resources>
             <!-- Général -->
             <TabItem Header="Général">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <Grid IsEnabled="{Binding PeutModifier}">
-                        <Grid.Resources>
-                            <!-- Saisie bien visible sur cet écran : champs grands et lisibles. -->
-                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                                <Setter Property="FontSize" Value="17"/>
-                                <Setter Property="Padding" Value="12,9"/>
-                                <Setter Property="MinHeight" Value="46"/>
-                            </Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-                                <Setter Property="FontSize" Value="17"/>
-                                <Setter Property="Padding" Value="12,9"/>
-                                <Setter Property="MinHeight" Value="46"/>
-                            </Style>
-                            <Style x:Key="GrandNombre" TargetType="TextBox" BasedOn="{StaticResource ChampNombre}">
-                                <Setter Property="FontSize" Value="17"/>
-                                <Setter Property="Padding" Value="12,9"/>
-                                <Setter Property="MinHeight" Value="46"/>
-                            </Style>
-                            <Style x:Key="GrandeEtiquette" TargetType="TextBlock" BasedOn="{StaticResource Etiquette}">
-                                <Setter Property="FontSize" Value="14"/>
-                                <Setter Property="Margin" Value="0,0,0,5"/>
-                            </Style>
-                        </Grid.Resources>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="18"/>
@@ -169,33 +172,33 @@
             <!-- Références -->
             <TabItem Header="Références">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel IsEnabled="{Binding PeutModifier}" MaxWidth="900" HorizontalAlignment="Left">
+                    <StackPanel IsEnabled="{Binding PeutModifier}">
                         <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,0,0,10"
                                    Text="Tous les numéros de la pièce : constructeur (OE), équivalences (Febi, Sachs…), fournisseurs, anciennes références. La recherche les trouve tous, avec ou sans points, tirets et espaces."/>
                         <Grid Margin="0,0,0,2">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="180"/>
+                                <ColumnDefinition Width="230"/>
                                 <ColumnDefinition Width="10"/>
-                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="250"/>
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="40"/>
+                                <ColumnDefinition Width="48"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Type" Style="{StaticResource Etiquette}" Margin="0"/>
-                            <TextBlock Grid.Column="2" Text="Marque" Style="{StaticResource Etiquette}" Margin="0"/>
-                            <TextBlock Grid.Column="4" Text="Numéro" Style="{StaticResource Etiquette}" Margin="0"/>
+                            <TextBlock Text="Type" Style="{StaticResource GrandeEtiquette}" Margin="0"/>
+                            <TextBlock Grid.Column="2" Text="Marque" Style="{StaticResource GrandeEtiquette}" Margin="0"/>
+                            <TextBlock Grid.Column="4" Text="Numéro" Style="{StaticResource GrandeEtiquette}" Margin="0"/>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding References}" Focusable="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="180"/>
+                                            <ColumnDefinition Width="230"/>
                                             <ColumnDefinition Width="10"/>
-                                            <ColumnDefinition Width="200"/>
+                                            <ColumnDefinition Width="250"/>
                                             <ColumnDefinition Width="10"/>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="48"/>
                                         </Grid.ColumnDefinitions>
                                         <ComboBox ItemsSource="{Binding DataContext.TypesReference, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                   DisplayMemberPath="Libelle" SelectedItem="{Binding Type}" Margin="0,4"/>
@@ -223,7 +226,7 @@
             <!-- Compatibilité -->
             <TabItem Header="Compatibilité">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel IsEnabled="{Binding PeutModifier}" MaxWidth="900" HorizontalAlignment="Left">
+                    <StackPanel IsEnabled="{Binding PeutModifier}">
                         <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,0,0,10"
                                    Text="Les camions sur lesquels la pièce se monte. Les modèles se gèrent dans « Familles, marques, véhicules »."/>
                         <Border Style="{StaticResource Carte}" Margin="0,0,0,12">
@@ -231,23 +234,23 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="120"/>
                                     <ColumnDefinition Width="10"/>
-                                    <ColumnDefinition Width="90"/>
+                                    <ColumnDefinition Width="120"/>
                                     <ColumnDefinition Width="10"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Modèle de camion" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                                    <TextBlock Text="Modèle de camion" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
                                     <ComboBox ItemsSource="{Binding Modeles}" DisplayMemberPath="NomComplet" SelectedItem="{Binding ModeleAAjouter}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="De (année)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding AnneeDebutAAjouter, TargetNullValue=''}" Style="{StaticResource ChampNombre}"/>
+                                    <TextBlock Text="De (année)" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
+                                    <TextBox Text="{Binding AnneeDebutAAjouter, TargetNullValue=''}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="À (année)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding AnneeFinAAjouter, TargetNullValue=''}" Style="{StaticResource ChampNombre}"/>
+                                    <TextBlock Text="À (année)" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
+                                    <TextBox Text="{Binding AnneeFinAAjouter, TargetNullValue=''}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                                 <Button Grid.Column="6" Content="Ajouter" VerticalAlignment="Bottom" Margin="0,0,0,4"
                                         Command="{Binding AjouterCompatibiliteCommand}"/>
@@ -258,18 +261,18 @@
                                 <DataTemplate>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="260"/>
+                                            <ColumnDefinition Width="320"/>
                                             <ColumnDefinition Width="10"/>
-                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="110"/>
                                             <ColumnDefinition Width="10"/>
-                                            <ColumnDefinition Width="80"/>
+                                            <ColumnDefinition Width="110"/>
                                             <ColumnDefinition Width="10"/>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="40"/>
+                                            <ColumnDefinition Width="48"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{Binding ModeleNom}" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                                        <TextBox Grid.Column="2" Text="{Binding AnneeDebut, TargetNullValue=''}" Style="{StaticResource ChampNombre}" ToolTip="Année de début"/>
-                                        <TextBox Grid.Column="4" Text="{Binding AnneeFin, TargetNullValue=''}" Style="{StaticResource ChampNombre}" ToolTip="Année de fin"/>
+                                        <TextBox Grid.Column="2" Text="{Binding AnneeDebut, TargetNullValue=''}" Style="{StaticResource GrandNombre}" ToolTip="Année de début"/>
+                                        <TextBox Grid.Column="4" Text="{Binding AnneeFin, TargetNullValue=''}" Style="{StaticResource GrandNombre}" ToolTip="Année de fin"/>
                                         <TextBox Grid.Column="6" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" ToolTip="Note (moteur, version…)"/>
                                         <Button Grid.Column="7" Style="{StaticResource BoutonDiscret}" ToolTip="Retirer"
                                                 Command="{Binding DataContext.RetirerCompatibiliteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
@@ -287,7 +290,7 @@
             <!-- Prix -->
             <TabItem Header="Prix">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Border Style="{StaticResource Carte}" IsEnabled="{Binding PeutModifier}" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Border Style="{StaticResource Carte}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top">
                         <StackPanel>
                             <TextBlock Text="Prix en DA (sans TVA)" Style="{StaticResource SousTitre}"/>
                             <Grid Visibility="{Binding PeutVoirAchats, Converter={StaticResource SiVrai}}">
@@ -297,12 +300,12 @@
                                     <ColumnDefinition/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Dernier prix d'achat" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding PrixAchat, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
+                                    <TextBlock Text="Dernier prix d'achat" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
+                                    <TextBox Text="{Binding PrixAchat, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Prix moyen pondéré (PMP)" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding Pmp, Converter={StaticResource Nombre}, ConverterParameter=2, Mode=OneWay}" Style="{StaticResource ChampNombre}"
+                                    <TextBlock Text="Prix moyen pondéré (PMP)" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
+                                    <TextBox Text="{Binding Pmp, Converter={StaticResource Nombre}, ConverterParameter=2, Mode=OneWay}" Style="{StaticResource GrandNombre}"
                                              IsReadOnly="True" ToolTip="Calculé à chaque entrée de stock"/>
                                 </StackPanel>
                             </Grid>
@@ -315,23 +318,23 @@
                                     <ColumnDefinition/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="Prix détail" Style="{StaticResource Etiquette}"/>
-                                    <TextBox Text="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Prix détail" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}" FontWeight="SemiBold"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Prix garage" Style="{StaticResource Etiquette}"/>
-                                    <TextBox Text="{Binding PrixGarage, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
+                                    <TextBlock Text="Prix garage" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding PrixGarage, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="Prix revendeur" Style="{StaticResource Etiquette}"/>
-                                    <TextBox Text="{Binding PrixRevendeur, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"/>
+                                    <TextBlock Text="Prix revendeur" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding PrixRevendeur, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                             </Grid>
                             <TextBlock Text="{Binding Marges}" Style="{StaticResource Secondaire}" Margin="0,8,0,0" TextWrapping="Wrap"
                                        Visibility="{Binding Marges, Converter={StaticResource SiRempli}}"/>
-                            <TextBlock Text="Consigne (échange standard)" Style="{StaticResource Etiquette}"/>
-                            <TextBox Text="{Binding MontantConsigne, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource ChampNombre}"
-                                     HorizontalAlignment="Left" Width="180"/>
+                            <TextBlock Text="Consigne (échange standard)" Style="{StaticResource GrandeEtiquette}"/>
+                            <TextBox Text="{Binding MontantConsigne, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"
+                                     HorizontalAlignment="Left" Width="230"/>
                             <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
                                        Text="Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce. Seulement pour l'état « Échange standard »."/>
                         </StackPanel>
@@ -342,7 +345,7 @@
             <!-- Stock -->
             <TabItem Header="Stock">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid MaxWidth="1000" HorizontalAlignment="Left">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="16"/>
@@ -361,13 +364,13 @@
                                     <Run Text="{Binding Unite, Mode=OneWay}"/>
                                 </TextBlock>
                                 <StackPanel Visibility="{Binding EstNouveau, Converter={StaticResource SiVrai}}">
-                                    <TextBlock Text="Stock initial (quantité déjà en rayon)" Style="{StaticResource Etiquette}"/>
-                                    <TextBox Text="{Binding StockInitial, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}" Width="140" HorizontalAlignment="Left"/>
+                                    <TextBlock Text="Stock initial (quantité déjà en rayon)" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding StockInitial, Converter={StaticResource Nombre}}" Style="{StaticResource GrandNombre}" Width="200" HorizontalAlignment="Left"/>
                                 </StackPanel>
-                                <TextBlock Text="Emplacement principal (là où on prend la pièce)" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="Emplacement principal (là où on prend la pièce)" Style="{StaticResource GrandeEtiquette}"/>
                                 <TextBox Text="{Binding EmplacementPrincipal, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper"
                                          FontFamily="Consolas" FontSize="15" ToolTip="Une lettre et un numéro : A019, B105… (un nouvel emplacement est créé tout seul)"/>
-                                <TextBlock Text="Autres emplacements (réserve…), séparés par des virgules" Style="{StaticResource Etiquette}"/>
+                                <TextBlock Text="Autres emplacements (réserve…), séparés par des virgules" Style="{StaticResource GrandeEtiquette}"/>
                                 <TextBox Text="{Binding EmplacementsSecondaires, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" FontFamily="Consolas"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -376,12 +379,12 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="Stock minimum" Style="{StaticResource Etiquette}"/>
-                                        <TextBox Text="{Binding StockMin, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}"/>
+                                        <TextBlock Text="Stock minimum" Style="{StaticResource GrandeEtiquette}"/>
+                                        <TextBox Text="{Binding StockMin, Converter={StaticResource Nombre}}" Style="{StaticResource GrandNombre}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="Stock maximum" Style="{StaticResource Etiquette}"/>
-                                        <TextBox Text="{Binding StockMax, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}"/>
+                                        <TextBlock Text="Stock maximum" Style="{StaticResource GrandeEtiquette}"/>
+                                        <TextBox Text="{Binding StockMax, Converter={StaticResource Nombre}}" Style="{StaticResource GrandNombre}"/>
                                     </StackPanel>
                                 </Grid>
                             </StackPanel>
@@ -398,7 +401,7 @@
                                         Visibility="{Binding CorrectionOuverte, Converter={StaticResource SiFaux}}"/>
 
                                 <StackPanel Visibility="{Binding CorrectionOuverte, Converter={StaticResource SiVrai}}">
-                                    <TextBlock Text="Type" Style="{StaticResource Etiquette}"/>
+                                    <TextBlock Text="Type" Style="{StaticResource GrandeEtiquette}"/>
                                     <ComboBox ItemsSource="{Binding TypesAjustement}" DisplayMemberPath="Libelle" SelectedItem="{Binding TypeAjustement}"/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -407,14 +410,14 @@
                                             <ColumnDefinition/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="Stock actuel" Style="{StaticResource Etiquette}"/>
-                                            <TextBox Text="{Binding StockQte, Converter={StaticResource Nombre}, Mode=OneWay}" Style="{StaticResource ChampNombre}"
+                                            <TextBlock Text="Stock actuel" Style="{StaticResource GrandeEtiquette}"/>
+                                            <TextBox Text="{Binding StockQte, Converter={StaticResource Nombre}, Mode=OneWay}" Style="{StaticResource GrandNombre}"
                                                      IsReadOnly="True" Focusable="False"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2">
-                                            <TextBlock Text="Nouvelle quantité en stock" Style="{StaticResource Etiquette}"/>
+                                            <TextBlock Text="Nouvelle quantité en stock" Style="{StaticResource GrandeEtiquette}"/>
                                             <TextBox Text="{Binding NouvelleQuantite, Converter={StaticResource Nombre}, UpdateSourceTrigger=PropertyChanged}"
-                                                     Style="{StaticResource ChampNombre}"/>
+                                                     Style="{StaticResource GrandNombre}"/>
                                         </StackPanel>
                                     </Grid>
                                     <TextBlock Margin="0,6,0,0" FontWeight="SemiBold" Foreground="{DynamicResource B.AccentTexte}"
@@ -423,7 +426,7 @@
                                     </TextBlock>
                                     <TextBlock Text="Rien à corriger : la nouvelle quantité est égale au stock actuel." Style="{StaticResource Secondaire}" FontSize="12"
                                                Margin="0,6,0,0" Visibility="{Binding EcartVisible, Converter={StaticResource SiFaux}}"/>
-                                    <TextBlock Text="Motif (obligatoire)" Style="{StaticResource Etiquette}"/>
+                                    <TextBlock Text="Motif (obligatoire)" Style="{StaticResource GrandeEtiquette}"/>
                                     <TextBox Text="{Binding MotifAjustement, UpdateSourceTrigger=PropertyChanged}"
                                              infra:Interface.Indice="Ex. comptage du 27/10 : 5 trouvées, pièce cassée…"/>
                                     <Border Style="{StaticResource BandeauErreur}" Margin="0,12,0,0"
@@ -444,7 +447,7 @@
             <!-- Kit -->
             <TabItem Header="Kit">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel IsEnabled="{Binding PeutModifier}" MaxWidth="900" HorizontalAlignment="Left">
+                    <StackPanel IsEnabled="{Binding PeutModifier}">
                         <CheckBox Content="Cet article est un kit (vendu comme un ensemble de pièces)" IsChecked="{Binding EstKit}" Margin="0,0,0,10"/>
                         <StackPanel Visibility="{Binding EstKit, Converter={StaticResource SiVrai}}">
                             <DockPanel Margin="0,0,0,10">
@@ -460,15 +463,15 @@
                                     <DataTemplate>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="140"/>
+                                                <ColumnDefinition Width="180"/>
                                                 <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="90"/>
-                                                <ColumnDefinition Width="40"/>
-                                                <ColumnDefinition Width="40"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="48"/>
+                                                <ColumnDefinition Width="48"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Code}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="1" Text="{Binding Designation}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <TextBox Grid.Column="2" Text="{Binding Quantite, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}" ToolTip="Quantité dans le kit"/>
+                                            <TextBox Grid.Column="2" Text="{Binding Quantite, Converter={StaticResource Nombre}}" Style="{StaticResource GrandNombre}" ToolTip="Quantité dans le kit"/>
                                             <Button Grid.Column="3" Style="{StaticResource BoutonDiscret}" ToolTip="Ouvrir la fiche"
                                                     Command="{Binding DataContext.OuvrirComposantCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                     CommandParameter="{Binding}">
@@ -492,8 +495,8 @@
             <TabItem Header="Historique">
                 <DataGrid ItemsSource="{Binding Historique}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Date" Width="130" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
-                        <DataGridTextColumn Header="Mouvement" Width="130" Binding="{Binding TypeLibelle}"/>
+                        <DataGridTextColumn Header="Date" Width="170" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Mouvement" Width="150" Binding="{Binding TypeLibelle}"/>
                         <DataGridTextColumn Header="Quantité" Width="90" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
                         <DataGridTextColumn Header="Stock après" Width="90" Binding="{Binding StockApres, Converter={StaticResource Nombre}}"/>
                         <DataGridTextColumn Header="Document" Width="120" Binding="{Binding Document}"/>
