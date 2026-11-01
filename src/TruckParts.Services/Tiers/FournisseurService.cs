@@ -94,6 +94,18 @@ public sealed class FournisseurService(
         return liste.Select(f => f with { Solde = soldes.GetValueOrDefault(f.Id, f.Solde) }).ToList();
     }
 
+    /// <summary>Un fournisseur par son identifiant, prêt pour l'affichage (avec son solde réel).</summary>
+    public async Task<FournisseurResume?> LireResumeAsync(int id)
+    {
+        await using var db = await fabrique.CreateDbContextAsync();
+        var f = await db.Fournisseurs.AsNoTracking().Where(x => x.Id == id)
+            .Select(f => new FournisseurResume(f.Id, f.Code, f.Nom, f.Telephone, f.Ville, f.Pays, f.EstImport, f.Devise, f.Actif,
+                f.SoldeInitial, db.ArticleFournisseurs.Count(af => af.FournisseurId == f.Id)))
+            .SingleOrDefaultAsync();
+        if (f is null) return null;
+        return f with { Solde = await Achats.ComptesFournisseurs.SoldeAsync(db, id) };
+    }
+
     public async Task<FournisseurFiche?> LireAsync(int id)
     {
         await using var db = await fabrique.CreateDbContextAsync();

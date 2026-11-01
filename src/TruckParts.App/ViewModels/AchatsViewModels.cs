@@ -390,7 +390,7 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         _articles = articles;
         _fournisseurs = fournisseurs;
         SelecteurFournisseur = new SelecteurFournisseur(fournisseurs);
-        SelecteurFournisseur.Choisi += f => _ = ExecuterAsync(() => DefinirFournisseurAsync(f.Id));
+        SelecteurFournisseur.Choisi += f => _ = ExecuterAsync(() => DefinirFournisseurAsync(f));
         PeutVoirPrix = session.Peut(Permissions.PrixAchatVoir) || session.Peut(Permissions.AchatsGerer);
         PeutCreerArticle = session.Peut(Permissions.ArticlesGerer);
     }
@@ -601,7 +601,7 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         Motif = _saisie.Motif ?? (Type == TypeAchat.Sortie ? TypesAchat.MotifsSortie[0] : Type == TypeAchat.Retour ? TypesAchat.MotifsRetour[0] : null);
         Note = _saisie.Note;
         if (_saisie.CommandeId is { } cid) CommandeNumero = (await _achats.LireAsync(cid))?.Numero;
-        if (_saisie.FournisseurId is { } fid) await DefinirFournisseurAsync(fid, rechargerLignes: false);
+        if (_saisie.FournisseurId is { } fid) await DefinirFournisseurParIdAsync(fid, rechargerLignes: false);
 
         Lignes.Clear();
         foreach (var l in _saisie.Lignes) await AjouterLigneSaisieAsync(l);
@@ -616,15 +616,19 @@ public sealed partial class AchatEditeurViewModel : ModuleViewModel
         Rafraichir();
     }
 
-    private async Task DefinirFournisseurAsync(int id, bool rechargerLignes = true)
+    /// <summary>Fournisseur choisi dans le sélecteur : on le prend tel quel (pas de nouvelle recherche qui pourrait, avec beaucoup de fournisseurs, le laisser de côté).</summary>
+    private async Task DefinirFournisseurAsync(FournisseurResume f, bool rechargerLignes = true)
     {
-        var f = (await _fournisseurs.RechercherAsync(new FiltreFournisseurs(InclureInactifs: true, Maximum: 5000))).FirstOrDefault(x => x.Id == id);
-        if (f is null) return;
         var change = Fournisseur?.Id != f.Id;
         Fournisseur = f;
         if (change && Lignes.Count == 0 && Devise == "DA" && f.Devise != "DA") Devise = f.Devise;
         // Facture : on propose les réceptions de ce fournisseur pas encore facturées.
         if (rechargerLignes && Type == TypeAchat.Facture) await ChargerReceptionsAsync([]);
+    }
+
+    private async Task DefinirFournisseurParIdAsync(int id, bool rechargerLignes)
+    {
+        if (await _fournisseurs.LireResumeAsync(id) is { } f) await DefinirFournisseurAsync(f, rechargerLignes);
     }
 
     private async Task ChargerReceptionsAsync(IReadOnlyCollection<int> cochees)
@@ -989,7 +993,7 @@ public sealed partial class ReglementsFournisseursViewModel : ModuleViewModel, I
 
     private async Task ChoisirAsync(int fournisseurId)
     {
-        Fournisseur = (await _fournisseurs.RechercherAsync(new FiltreFournisseurs(InclureInactifs: true, Maximum: 5000))).FirstOrDefault(f => f.Id == fournisseurId);
+        Fournisseur = await _fournisseurs.LireResumeAsync(fournisseurId);
         if (Fournisseur is null) return;
         Solde = await _reglements.SoldeAsync(fournisseurId);
         NonPayes.Clear();

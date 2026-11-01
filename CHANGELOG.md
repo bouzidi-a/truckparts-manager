@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Supplier not registering when chosen (fixed)**: choosing a supplier in Nouvel arrivage (and supplier
+  payments) loaded it through a list capped at 5000 and sorted by name, so a supplier sorting past the cap (e.g.
+  « kamel amer » after many others) was silently dropped and nothing was selected. It now takes the chosen supplier
+  directly / loads it by id (`FournisseurService.LireResumeAsync`), whatever the number of suppliers.
 - **Supplier/client picker: Enter after clicking works**: in Nouvel arrivage (and the counter-sale client
   picker), the results list now takes Enter to choose the highlighted row, not only a double-click, and the list is
   read-only so a click no longer starts editing a cell. Picking a supplier like « kamel amer » by click + Enter now

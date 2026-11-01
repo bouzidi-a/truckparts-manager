@@ -200,6 +200,24 @@ public class FournisseurTests
     }
 
     [Fact]
+    public async Task LireResumeAsync_retrouve_un_fournisseur_meme_classe_apres_beaucoup_d_autres()
+    {
+        // Régression : l'écran d'achat chargeait le fournisseur choisi via une liste plafonnée et triée par nom ; un
+        // fournisseur classé après le plafond (ex. « kamel amer » après des milliers d'autres) était perdu. LireResumeAsync
+        // le retrouve par son identifiant, quel que soit le nombre de fournisseurs.
+        using var t = new BaseDeTest();
+        await t.ConnecterAdminAsync();
+        for (var i = 0; i < 60; i++) await t.Fournisseurs.EnregistrerAsync(new FournisseurFiche { Nom = $"AAA Fournisseur {i:00}" });
+        var id = (await t.Fournisseurs.EnregistrerAsync(new FournisseurFiche { Nom = "kamel amer", SoldeInitial = 12_500 })).Valeur;
+
+        var resume = await t.Fournisseurs.LireResumeAsync(id);
+        Assert.NotNull(resume);
+        Assert.Equal("kamel amer", resume!.Nom);
+        Assert.Equal(12_500, resume.Solde);
+        Assert.Null(await t.Fournisseurs.LireResumeAsync(999_999));
+    }
+
+    [Fact]
     public async Task Prix_d_achat_caches_et_solde_protege_pour_le_magasinier()
     {
         using var t = new BaseDeTest();
