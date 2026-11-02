@@ -195,12 +195,48 @@ public sealed partial class ArticlesViewModel : ModuleViewModel, IRecipient<Arti
     [RelayCommand]
     private void Importer() => WeakReferenceMessenger.Default.Send(new OuvrirModuleMessage("import-articles"));
 
-    /// <summary>Ouvre la fiche d'un article dans un nouvel onglet (ou le réactive s'il est déjà ouvert).</summary>
-    public static void OuvrirFiche(IServiceProvider services, int? id, string? code)
+    // Menu du clic droit sur un article de la liste.
+    [RelayCommand]
+    private void CorrigerStock()
+    {
+        if (Selection is { } a) OuvrirFiche(_services, a.Id, a.Code, FicheArticleViewModel.OngletStock);
+    }
+
+    [RelayCommand]
+    private void VoirHistorique()
+    {
+        if (Selection is { } a) OuvrirFiche(_services, a.Id, a.Code, FicheArticleViewModel.OngletHistorique);
+    }
+
+    [RelayCommand]
+    private void CopierCode() => Copier(Selection?.Code);
+
+    [RelayCommand]
+    private void CopierRefOE() => Copier(Selection?.RefOE);
+
+    private void Copier(string? texte)
+    {
+        if (string.IsNullOrWhiteSpace(texte)) return;
+        try
+        {
+            System.Windows.Clipboard.SetText(texte);
+            Succes($"Copié : {texte}");
+        }
+        catch (Exception ex)
+        {
+            JournalErreurs.Ecrire(ex); // presse-papiers pris par un autre programme
+        }
+    }
+
+    /// <summary>Ouvre la fiche d'un article dans un nouvel onglet (ou le réactive s'il est déjà ouvert), sur l'onglet voulu.</summary>
+    public static void OuvrirFiche(IServiceProvider services, int? id, string? code, int onglet = 0)
     {
         var fiche = services.GetRequiredService<FicheArticleViewModel>();
         fiche.Preparer(id, code);
+        fiche.OngletIndex = onglet;
         WeakReferenceMessenger.Default.Send(new OuvrirOngletMessage(fiche));
+        // Fiche déjà ouverte dans un onglet : c'est elle qui passe sur l'onglet voulu.
+        if (id is { } i && onglet != 0) WeakReferenceMessenger.Default.Send(new AfficherOngletArticleMessage(i, onglet));
     }
 
     private void RelancerMinuterie()
@@ -271,6 +307,9 @@ public sealed partial class LigneComposant(int id, string code, string designati
 }
 
 /// <summary>Fiche article, avec ses onglets Général, Références, Compatibilité, Prix, Stock, Kit, Historique.</summary>
+/// <summary>Demande à la fiche ouverte d'un article d'afficher un onglet (clic droit « Corriger le stock », « Historique »).</summary>
+public sealed record AfficherOngletArticleMessage(int ArticleId, int Onglet);
+
 public sealed partial class FicheArticleViewModel(
     ArticleService articles,
     ReferentielService referentiels,
@@ -371,9 +410,20 @@ public sealed partial class FicheArticleViewModel(
         }
     }
 
+    public const int OngletStock = 4;
+    public const int OngletHistorique = 6;
+
+    /// <summary>Onglet affiché (Général, Références… Stock = 4, Historique = 6).</summary>
+    [ObservableProperty] private int _ongletIndex;
+
     public void Preparer(int? id, string? code)
     {
         _id = id;
+        if (!WeakReferenceMessenger.Default.IsRegistered<AfficherOngletArticleMessage>(this))
+            WeakReferenceMessenger.Default.Register<FicheArticleViewModel, AfficherOngletArticleMessage>(this, static (fiche, m) =>
+            {
+                if (fiche._id == m.ArticleId) fiche.OngletIndex = m.Onglet;
+            });
         Initialiser(new ModuleDefinition(
             id is null ? $"article-nouveau-{Guid.NewGuid():N}" : $"article-{id}",
             id is null ? "Nouvel article" : $"Article {code}",

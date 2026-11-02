@@ -8,6 +8,7 @@ using TruckParts.Domain;
 using TruckParts.Domain.Entities;
 using TruckParts.Services.Catalogue;
 using TruckParts.Services.Securite;
+using TruckParts.Services.Stock;
 using TruckParts.Services.Tiers;
 using TruckParts.Services.Ventes;
 
@@ -200,8 +201,11 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
     private int _numeroRecherche;
     private readonly TaskCompletionSource _pret = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, SessionUtilisateur session)
+    public VenteComptoirViewModel(VenteService ventes, ArticleService articles, ClientService clients, CaisseService caisse, StockService stock,
+        SessionUtilisateur session)
     {
+        _stock = stock;
+        PeutCorrigerStock = session.Peut(Permissions.StockAjuster);
         _ventes = ventes;
         _articles = articles;
         _clients = clients;
@@ -518,6 +522,55 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         FocusRecherche?.Invoke(this, EventArgs.Empty);
     }
 
+    // Stock insuffisant à l'ajout d'une pièce : on corrige le stock ici, sans quitter la vente, puis la pièce est ajoutée.
+    private readonly StockService _stock;
+    private (int ArticleId, decimal Quantite, decimal? Prix)? _ajoutEnAttente;
+    public bool PeutCorrigerStock { get; }
+    public event EventHandler? FocusCorrectionStock;
+    [ObservableProperty] private bool _correctionStockOuverte;
+    [ObservableProperty] private string _correctionTexte = "";
+    [ObservableProperty] private decimal _correctionQuantite;
+    [ObservableProperty] private string _correctionMotif = "Comptage : pièce trouvée en rayon";
+
+    [RelayCommand]
+    private Task CorrigerStockEtAjouter() => ExecuterAsync(async () =>
+    {
+        if (_ajoutEnAttente is not { } attente) return;
+        if (!PeutCorrigerStock)
+        {
+            Erreur("Vous n'avez pas le droit de corriger le stock : demandez au gérant.");
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(CorrectionMotif))
+        {
+            Erreur("Indiquez pourquoi le stock change (ex. comptage, erreur de saisie).");
+            return;
+        }
+        var r = await _stock.AjusterAsync(attente.ArticleId, CorrectionQuantite, TypeMouvement.Ajustement, CorrectionMotif.Trim());
+        if (!r.Ok)
+        {
+            Erreur(r.Erreur!);
+            return;
+        }
+        var nouveau = CorrectionQuantite;
+        FermerCorrection();
+        await AjouterArticleAsync(attente.ArticleId, attente.Quantite, attente.Prix);
+        Succes($"Stock corrigé ({nouveau:0.###} en stock) et pièce ajoutée.");
+    });
+
+    [RelayCommand]
+    private void AnnulerCorrectionStock()
+    {
+        FermerCorrection();
+        FocusRecherche?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void FermerCorrection()
+    {
+        CorrectionStockOuverte = false;
+        _ajoutEnAttente = null;
+    }
+
     private async Task AjouterArticleAsync(int articleId, decimal quantite = 1, decimal? prix = null)
     {
         if (Client is null) await DefinirClientAsync(await _clients.ComptoirAsync());
@@ -528,6 +581,22 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
             Erreur($"L'article {proposee.Code} est désactivé.");
             return;
         }
+        // Pas assez en stock pour une vente (pas un devis) : la correction du stock s'ouvre ici, la pièce n'est pas ajoutée avant.
+        var besoin = Lignes.Where(l => l.ArticleId == articleId).Sum(l => l.Quantite) + quantite;
+        if (!EstOffre && proposee.Stock < besoin)
+        {
+            _ajoutEnAttente = (articleId, quantite, prix);
+            CorrectionTexte = $"Stock insuffisant : {proposee.Code} — {proposee.Designation}. En stock : {proposee.Stock:0.###}, il en faut {besoin:0.###}. "
+                + "Si la pièce est bien là, corrigez le stock pour l'ajouter à la facture.";
+            CorrectionQuantite = besoin;
+            CorrectionStockOuverte = true;
+            Recherche = "";
+            ResultatsVisibles = false;
+            QuantiteChoisie = 1;
+            Message = null;
+            FocusCorrectionStock?.Invoke(this, EventArgs.Empty);
+            return;
+        }
         // Le même article une 2e fois : on augmente la quantité.
         if (Lignes.FirstOrDefault(l => l.ArticleId == articleId) is { } existante) existante.Quantite += quantite;
         else Lignes.Add(new LigneVente(proposee, quantite));
@@ -536,9 +605,7 @@ public sealed partial class VenteComptoirViewModel : ModuleViewModel, IRecipient
         Recherche = "";
         ResultatsVisibles = false;
         QuantiteChoisie = 1;
-        if (LigneSelection.StockApres < 0 && !EstOffre)
-            Erreur($"Attention : stock insuffisant pour {proposee.Code} (en stock : {proposee.Stock:0.###}).");
-        else Message = null;
+        Message = null;
         FocusRecherche?.Invoke(this, EventArgs.Empty);
     }
 

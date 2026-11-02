@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Not enough stock in a sale: fix it right there**: adding a part with too little stock (sale, not a quote) no
+  longer adds it with a warning at the bottom; a panel opens under the search box with the real quantity to set and
+  a reason, then « Corriger le stock et ajouter » (Entrée) adjusts the stock and adds the line (Échap cancels).
+  Accounts without the stock right are told to ask the manager.
+- **Right-click menu on articles** (Articles list): add to the sale, edit the card, correct the stock (opens the
+  card on Stock), see the history (opens on Historique), copy the code or the OE reference, new article, refresh.
 - **Two prices only on the article**: « Prix d'achat » and « Prix de vente » (was détail / garage / revendeur); the
   price is adjusted line by line while preparing the invoice. Clients set to garage/revendeur pricing get the sale
   price. The average cost (PMP) is shown as information; « Consigne » appears only for « Échange standard » parts.

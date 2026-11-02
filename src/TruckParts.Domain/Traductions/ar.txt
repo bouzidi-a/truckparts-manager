@@ -1277,3 +1277,11 @@ Marge → الهامش
 Coût moyen (PMP, calculé à chaque entrée de stock) : → متوسط التكلفة (يُحسب عند كل دخول للمخزون):
 Deux prix seulement : le prix d'achat et le prix de vente. Le prix se modifie ligne par ligne en préparant la facture. → سعران فقط: سعر الشراء وسعر البيع. يُعدَّل السعر سطرا بسطر عند تحضير الفاتورة.
 Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce. → مبلغ يُحصَّل زيادة على السعر عندما لا يُرجع الزبون قطعته القديمة.
+Actualiser la liste → تحديث القائمة
+Copier la réf. OE → نسخ المرجع الأصلي
+Copier le code → نسخ الرمز
+Voir l'historique → عرض السجل
+Corriger le stock et ajouter (Entrée) → تصحيح المخزون والإضافة (Enter)
+Pourquoi → السبب
+Quantité réelle en stock → الكمية الحقيقية في المخزون
+Votre compte ne peut pas corriger le stock : demandez au gérant. → حسابك لا يستطيع تصحيح المخزون: اطلب ذلك من المسير.

@@ -67,6 +67,86 @@
             <DataGrid.InputBindings>
                 <MouseBinding Gesture="LeftDoubleClick" Command="{Binding OuvrirCommand}"/>
             </DataGrid.InputBindings>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Command="{Binding VendreCommand}" Visibility="{Binding PeutVendre, Converter={StaticResource SiVrai}}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE7BF;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Ajouter à la vente" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="Ctrl+Entrée" Style="{StaticResource Secondaire}" FontSize="12" Margin="24,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Command="{Binding OuvrirCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Modifier la fiche" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="Ctrl+O" Style="{StaticResource Secondaire}" FontSize="12" Margin="24,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Command="{Binding CorrigerStockCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8F1;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Corriger le stock…" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Command="{Binding VoirHistoriqueCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE81C;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Voir l'historique" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <Separator/>
+                    <MenuItem Command="{Binding CopierCodeCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8C8;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Copier le code" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Command="{Binding CopierRefOECommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE8C8;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Copier la réf. OE" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <Separator/>
+                    <MenuItem Command="{Binding NouveauCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Nouvel article" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                    <MenuItem Command="{Binding RechercherCommand}">
+                        <MenuItem.Header>
+                            <Grid MinWidth="240">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="&#xE72C;" Style="{StaticResource Icone}" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Actualiser la liste" VerticalAlignment="Center"/>
+                            </Grid>
+                        </MenuItem.Header>
+                    </MenuItem>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
             <DataGrid.RowStyle>
                 <Style TargetType="DataGridRow">
                     <Style.Triggers>

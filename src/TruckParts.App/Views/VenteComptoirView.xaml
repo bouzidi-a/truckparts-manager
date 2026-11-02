@@ -107,8 +107,9 @@
             </Border>
         </Grid>
 
-        <!-- Recherche d'article -->
-        <DockPanel Grid.Row="2" Margin="0,0,0,8">
+        <!-- Recherche d'article (et, si le stock manque, sa correction juste en dessous) -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,8">
+        <DockPanel>
             <TextBlock DockPanel.Dock="Right" Text="{Binding Origine}" Style="{StaticResource Secondaire}" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <TextBox x:Name="ChampArticle" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" infra:Interface.Icone="&#xE8EC;" infra:Interface.Indice="Scannez ou tapez une réf. OE, un code, une désignation, une marque, un emplacement… puis Entrée" FontSize="18" Padding="10,8" FontFamily="Consolas"
                      ToolTip="Code, référence OE, code-barres ou désignation, puis Entrée. « 3*F1 » ajoute 3 pièces.">
@@ -118,6 +119,40 @@
                 </TextBox.InputBindings>
             </TextBox>
         </DockPanel>
+        <Border Style="{StaticResource BandeauAvertissement}" Margin="0,8,0,0" Padding="14,12"
+                Visibility="{Binding CorrectionStockOuverte, Converter={StaticResource SiVrai}}">
+            <StackPanel>
+                <TextBlock Text="{Binding CorrectionTexte}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <WrapPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Quantité réelle en stock" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <TextBox x:Name="ChampCorrectionStock" Text="{Binding CorrectionQuantite, Converter={StaticResource Nombre}}" Style="{StaticResource ChampNombre}"
+                                 Width="140" FontSize="16">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding CorrigerStockEtAjouterCommand}"/>
+                                <KeyBinding Key="Escape" Command="{Binding AnnulerCorrectionStockCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </StackPanel>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="Pourquoi" Style="{StaticResource Etiquette}" Margin="0,0,0,3"/>
+                        <TextBox Text="{Binding CorrectionMotif, UpdateSourceTrigger=PropertyChanged}" Width="320" FontSize="15">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding CorrigerStockEtAjouterCommand}"/>
+                                <KeyBinding Key="Escape" Command="{Binding AnnulerCorrectionStockCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </StackPanel>
+                    <Button Content="Corriger le stock et ajouter (Entrée)" Style="{StaticResource BoutonPrincipal}" VerticalAlignment="Bottom" Padding="14,8"
+                            Margin="0,0,8,0" Command="{Binding CorrigerStockEtAjouterCommand}"/>
+                    <Button Content="Annuler (Échap)" VerticalAlignment="Bottom" Padding="12,8" Command="{Binding AnnulerCorrectionStockCommand}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding PeutCorrigerStock, Converter={StaticResource SiFaux}}"
+                           Text="Votre compte ne peut pas corriger le stock : demandez au gérant."/>
+            </StackPanel>
+        </Border>
+        </StackPanel>
 
         <!-- Lignes -->
         <DataGrid x:Name="GrilleLignes" Grid.Row="3" ItemsSource="{Binding Lignes}" SelectedItem="{Binding LigneSelection}"

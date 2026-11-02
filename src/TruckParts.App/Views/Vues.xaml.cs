@@ -86,6 +86,13 @@ public partial class ArticlesView : UserControl
     public ArticlesView()
     {
         InitializeComponent();
+        // Clic droit sur une ligne : elle devient l'article choisi avant que le menu s'ouvre.
+        Grille.PreviewMouseRightButtonDown += (_, e) =>
+        {
+            var element = e.OriginalSource as System.Windows.DependencyObject;
+            while (element is not null and not DataGridRow) element = System.Windows.Media.VisualTreeHelper.GetParent(element);
+            if (element is DataGridRow ligne) ligne.IsSelected = true;
+        };
         // La case de recherche a le curseur dès que l'onglet s'affiche ; flèche bas → la liste.
         IsVisibleChanged += (_, e) =>
         {
@@ -215,6 +222,7 @@ public partial class VenteComptoirView : UserControl
                 _vm.FocusRecherche -= FocusRecherche;
                 _vm.FocusQuantite -= FocusQuantite;
                 _vm.FocusPrix -= FocusPrix;
+                _vm.FocusCorrectionStock -= FocusCorrection;
             }
             _vm = DataContext as VenteComptoirViewModel;
             // Le prix d'achat de chaque ligne, avant le prix de vente : seulement pour qui a le droit de voir les achats.
@@ -224,6 +232,7 @@ public partial class VenteComptoirView : UserControl
                 _vm.FocusRecherche += FocusRecherche;
                 _vm.FocusQuantite += FocusQuantite;
                 _vm.FocusPrix += FocusPrix;
+                _vm.FocusCorrectionStock += FocusCorrection;
             }
         };
         IsVisibleChanged += (_, e) =>
@@ -281,6 +290,13 @@ public partial class VenteComptoirView : UserControl
         {
             ChampPrix.Focus();
             ChampPrix.SelectAll();
+        }, System.Windows.Threading.DispatcherPriority.Input);
+
+    private void FocusCorrection(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(() =>
+        {
+            ChampCorrectionStock.Focus();
+            ChampCorrectionStock.SelectAll();
         }, System.Windows.Threading.DispatcherPriority.Input);
 }
 

@@ -36,7 +36,7 @@
             <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
         </Border>
 
-        <TabControl Grid.Row="2" Style="{StaticResource OngletsFiche}">
+        <TabControl Grid.Row="2" Style="{StaticResource OngletsFiche}" SelectedIndex="{Binding OngletIndex}">
             <TabControl.Resources>
                 <!-- Fiche article : champs grands et lisibles sur tous les onglets. -->
                 <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
