@@ -307,6 +307,8 @@ public sealed partial class FicheArticleViewModel(
     [ObservableProperty] private string _designation = "";
     [ObservableProperty] private FamilleResume? _famille;
     [ObservableProperty] private MarqueResume? _marque;
+    // Marque tapée au clavier : une marque connue se complète pendant la frappe ; une nouvelle est créée à l'enregistrement.
+    [ObservableProperty] private string _marqueTexte = "";
     [ObservableProperty] private Choix<EtatArticle>? _etat;
     [ObservableProperty] private string _unite = "U";
     [ObservableProperty] private string? _codeBarres;
@@ -409,6 +411,7 @@ public sealed partial class FicheArticleViewModel(
         Designation = f.Designation;
         Famille = Familles.FirstOrDefault(x => x.Id == f.FamilleId);
         Marque = Marques.FirstOrDefault(x => x.Id == f.MarqueFabricantId);
+        MarqueTexte = Marque?.Nom ?? "";
         Etat = Etats.First(e => e.Valeur == f.Etat);
         Unite = f.Unite;
         CodeBarres = f.CodeBarres;
@@ -454,9 +457,38 @@ public sealed partial class FicheArticleViewModel(
         if (ligne is not null) FournisseursViewModel.OuvrirFiche(services, ligne.FournisseurId, ligne.FournisseurCode);
     }
 
+    /// <summary>
+    /// Marque tapée : la marque connue du même nom (sans tenir compte des majuscules), sinon une nouvelle marque créée et
+    /// gardée pour les prochains articles. Case vide : pas de marque.
+    /// </summary>
+    private async Task<bool> ResoudreMarqueAsync()
+    {
+        var texte = (MarqueTexte ?? "").Trim();
+        if (texte.Length == 0)
+        {
+            Marque = null;
+            return true;
+        }
+        if (Marques.FirstOrDefault(m => string.Equals(m.Nom, texte, StringComparison.CurrentCultureIgnoreCase)) is { } connue)
+        {
+            Marque = connue;
+            return true;
+        }
+        var cree = await referentiels.CreerMarqueFabricantAsync(texte);
+        if (!cree.Ok)
+        {
+            Erreur(cree.Erreur!);
+            return false;
+        }
+        Marque = new MarqueResume(cree.Valeur, texte, 0);
+        Marques.Add(Marque);
+        return true;
+    }
+
     [RelayCommand]
     private Task Enregistrer() => ExecuterAsync(async () =>
     {
+        if (!await ResoudreMarqueAsync()) return;
         var fiche = new ArticleFiche
         {
             Id = _id,

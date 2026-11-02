@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Article brand typed in**: the « Marque » box takes text; a known brand completes while typing, a new one is
+  created at « Enregistrer » and remembered for the next articles (no duplicates: « BOSCH » reuses « Bosch »). Before,
+  it was a list only, empty on a new database, so no brand could be set.
 - **Article fiche: full width, large inputs on every tab**: Général, Références, Compatibilité, Prix, Stock and Kit
   fill the screen (no more width caps) and their fields use a larger font and height; the history and supplier
   tables use a larger font; bigger photo box.

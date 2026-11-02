@@ -100,7 +100,9 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Marque (fabricant de la pièce)" Style="{StaticResource GrandeEtiquette}"/>
-                                        <ComboBox ItemsSource="{Binding Marques}" DisplayMemberPath="Nom" SelectedItem="{Binding Marque}"/>
+                                        <ComboBox ItemsSource="{Binding Marques}" DisplayMemberPath="Nom" TextSearch.TextPath="Nom" IsEditable="True" IsTextSearchEnabled="True"
+                                                  Text="{Binding MarqueTexte, UpdateSourceTrigger=PropertyChanged}"
+                                                  ToolTip="Tapez la marque : une marque déjà utilisée se complète toute seule ; une nouvelle est gardée à l'enregistrement."/>
                                     </StackPanel>
                                 </Grid>
                                 <Grid Margin="0,0,0,16">
