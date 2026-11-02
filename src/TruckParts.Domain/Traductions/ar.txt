@@ -1285,3 +1285,4 @@ Corriger le stock et ajouter (Entrée) → تصحيح المخزون والإض�
 Pourquoi → السبب
 Quantité réelle en stock → الكمية الحقيقية في المخزون
 Votre compte ne peut pas corriger le stock : demandez au gérant. → حسابك لا يستطيع تصحيح المخزون: اطلب ذلك من المسير.
+Double-clic : ouvrir la fiche · Clic droit : autres actions · Ctrl+Entrée : ajouter à la vente → نقر مزدوج: فتح البطاقة · نقر يمين: إجراءات أخرى · Ctrl+Enter: إضافة إلى البيع

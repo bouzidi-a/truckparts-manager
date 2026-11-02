@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Articles list without the side box**: the « Article choisi » card is gone, the list takes the full width (stock,
+  location, sale price, state and family are columns); a hint under the list recalls double-click, right-click and
+  Ctrl+Entrée.
 - **Not enough stock in a sale: fix it right there**: adding a part with too little stock (sale, not a quote) no
   longer adds it with a warning at the bottom; a panel opens under the search box with the real quantity to set and
   a reason, then « Corriger le stock et ajouter » (Entrée) adjusts the stock and adds the line (Échap cancels).

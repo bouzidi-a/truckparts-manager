@@ -58,10 +58,6 @@
         </WrapPanel>
 
         <Grid Grid.Row="3">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
         <DataGrid x:Name="Grille" ItemsSource="{Binding Resultats}" SelectedItem="{Binding Selection}"
                   infra:Interface.TexteVide="Aucun article ne correspond : essayez une autre référence ou une partie de la désignation.">
             <DataGrid.InputBindings>
@@ -188,98 +184,17 @@
                 <DataGridTextColumn Header="Famille" Width="*" MinWidth="100" Binding="{Binding Famille}"/>
             </DataGrid.Columns>
         </DataGrid>
-
-        <!-- Article choisi : Entrée le choisit, la fiche ne s'ouvre qu'à la demande -->
-        <Border Grid.Column="1" Style="{StaticResource Carte}" Width="300" Margin="14,0,0,0" VerticalAlignment="Top"
-                DataContext="{Binding Selection}" Visibility="{Binding Converter={StaticResource SiRempli}}">
-            <StackPanel>
-                <TextBlock Text="Article choisi" Style="{StaticResource Etiquette}" Margin="0,0,0,6"/>
-                <TextBlock Text="{Binding Designation}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
-                <TextBlock FontFamily="Consolas" FontSize="15" FontWeight="Bold" Margin="0,6,0,0" Foreground="{DynamicResource B.AccentTexte}"
-                           Visibility="{Binding RefOE, Converter={StaticResource SiRempli}}">
-                    <Run Text="OE"/> <Run Text="{Binding RefOE, Mode=OneWay}"/>
-                </TextBlock>
-                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" Margin="0,2,0,0">
-                    <Run Text="Code du magasin :"/> <Run Text="{Binding Code, Mode=OneWay}" FontFamily="Consolas"/>
-                </TextBlock>
-                <Grid Margin="0,16,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Stock" Style="{StaticResource Etiquette}" Margin="0,0,0,2"/>
-                        <TextBlock x:Name="StockChoisi" Text="{Binding Stock, Converter={StaticResource Nombre}}" FontSize="22" FontWeight="Bold">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding EnRupture}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource B.Danger}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding SousMinimum}" Value="True">
-                                            <Setter Property="Foreground" Value="{DynamicResource B.Avertissement}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="Prix de vente" Style="{StaticResource Etiquette}" Margin="0,0,0,2"/>
-                        <TextBlock FontSize="22" FontWeight="Bold">
-                            <Run Text="{Binding PrixDetail, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <Run Text="DA" FontSize="13"/>
-                        </TextBlock>
-                    </StackPanel>
-                </Grid>
-                <Grid Margin="0,12,0,0" TextElement.FontSize="13">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="Emplacement" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Emplacement, TargetNullValue='—'}" FontFamily="Consolas" FontWeight="SemiBold" Margin="0,3"/>
-                    <TextBlock Grid.Row="1" Text="Code-barres" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CodeBarres, TargetNullValue='—'}" FontFamily="Consolas" Margin="0,3" TextWrapping="Wrap"/>
-                    <TextBlock Grid.Row="2" Text="Marque" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Marque, TargetNullValue='—'}" Margin="0,3"/>
-                    <TextBlock Grid.Row="3" Text="Famille" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Famille, TargetNullValue='—'}" Margin="0,3" TextWrapping="Wrap"/>
-                    <TextBlock Grid.Row="4" Text="État" Style="{StaticResource Secondaire}" Margin="0,3,12,3"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EtatLibelle}" Margin="0,3"/>
-                </Grid>
-                <Button Style="{StaticResource BoutonPrincipal}" Margin="0,18,0,0" HorizontalContentAlignment="Stretch"
-                        Command="{Binding DataContext.VendreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        Visibility="{Binding DataContext.PeutVendre, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource SiVrai}}">
-                    <DockPanel>
-                        <Border DockPanel.Dock="Right" CornerRadius="4" Padding="5,0" Background="#33FFFFFF" VerticalAlignment="Center">
-                            <TextBlock Text="Ctrl+Entrée" FontSize="11"/>
-                        </Border>
-                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Icone}" FontSize="14"/>
-                        <TextBlock Text="Ajouter à la vente" Margin="8,0" VerticalAlignment="Center"/>
-                    </DockPanel>
-                </Button>
-                <Button Margin="0,8,0,0" HorizontalContentAlignment="Stretch"
-                        Command="{Binding DataContext.OuvrirCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                    <DockPanel>
-                        <Border DockPanel.Dock="Right" Style="{StaticResource Touche}"><TextBlock Text="Ctrl+O"/></Border>
-                        <TextBlock Text="&#xE70F;" Style="{StaticResource Icone}" FontSize="14"/>
-                        <TextBlock Text="Modifier la fiche" Margin="8,0" VerticalAlignment="Center"/>
-                    </DockPanel>
-                </Button>
-                <TextBlock Text="Double-clic sur une ligne : ouvrir la fiche." Style="{StaticResource Secondaire}" FontSize="12" Margin="0,10,0,0"/>
-            </StackPanel>
-        </Border>
         </Grid>
 
         <DockPanel Grid.Row="4" Margin="0,8,0,0">
             <Border DockPanel.Dock="Right" Style="{StaticResource BandeauMessage}">
                 <TextBlock Text="{Binding Message}"/>
             </Border>
-            <TextBlock Text="{Binding Resume}" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Resume}" Style="{StaticResource Secondaire}" VerticalAlignment="Center"/>
+                <TextBlock Text="Double-clic : ouvrir la fiche · Clic droit : autres actions · Ctrl+Entrée : ajouter à la vente" Style="{StaticResource Secondaire}"
+                           FontSize="12" Margin="16,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
         </DockPanel>
     </Grid>
 </UserControl>
