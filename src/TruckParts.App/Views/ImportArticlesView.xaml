@@ -74,7 +74,7 @@
                 <DataGridTextColumn Header="Famille" Width="*" Binding="{Binding Famille}"/>
                 <DataGridTextColumn Header="Marque" Width="90" Binding="{Binding Marque}"/>
                 <DataGridTextColumn Header="Réf OE" Width="120" Binding="{Binding RefOE}"/>
-                <DataGridTextColumn Header="Prix détail" Width="90" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                <DataGridTextColumn Header="Prix de vente" Width="90" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                 <DataGridTextColumn Header="Stock" Width="60" Binding="{Binding Stock, Converter={StaticResource Nombre}}"/>
                 <DataGridTextColumn Header="Emplacement" Width="100" Binding="{Binding Emplacement}"/>
                 <DataGridTextColumn Header="Erreurs" Width="2*" Binding="{Binding ErreursTexte}"/>

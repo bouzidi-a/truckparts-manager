@@ -97,7 +97,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Emplacement" Width="110" Binding="{Binding Emplacement}" FontFamily="Consolas" FontWeight="SemiBold"/>
-                <DataGridTemplateColumn Header="Prix détail" Width="110">
+                <DataGridTemplateColumn Header="Prix de vente" Width="110">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Text="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}" HorizontalAlignment="Right"/>
@@ -145,7 +145,7 @@
                         </TextBlock>
                     </StackPanel>
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="Prix détail" Style="{StaticResource Etiquette}" Margin="0,0,0,2"/>
+                        <TextBlock Text="Prix de vente" Style="{StaticResource Etiquette}" Margin="0,0,0,2"/>
                         <TextBlock FontSize="22" FontWeight="Bold">
                             <Run Text="{Binding PrixDetail, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <Run Text="DA" FontSize="13"/>

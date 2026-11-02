@@ -1272,3 +1272,8 @@ Envoyez le code de ce PC au vendeur (téléphone, SMS, WhatsApp). Il vous renvoi
 Quitter → خروج
 Licence non vérifiée sur ce PC. Contactez le vendeur pour réactiver le programme. → رخصة غير مُتحقَّق منها على هذا الحاسوب. اتصل بالبائع لإعادة تفعيل البرنامج.
 Tapez la marque : une marque déjà utilisée se complète toute seule ; une nouvelle est gardée à l'enregistrement. → اكتب العلامة: العلامة المستعملة سابقا تكتمل تلقائيا؛ والجديدة تُحفظ عند التسجيل.
+Prix de vente → سعر البيع
+Marge → الهامش
+Coût moyen (PMP, calculé à chaque entrée de stock) : → متوسط التكلفة (يُحسب عند كل دخول للمخزون):
+Deux prix seulement : le prix d'achat et le prix de vente. Le prix se modifie ligne par ligne en préparant la facture. → سعران فقط: سعر الشراء وسعر البيع. يُعدَّل السعر سطرا بسطر عند تحضير الفاتورة.
+Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce. → مبلغ يُحصَّل زيادة على السعر عندما لا يُرجع الزبون قطعته القديمة.

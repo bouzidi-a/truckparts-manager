@@ -295,50 +295,37 @@
                     <Border Style="{StaticResource Carte}" IsEnabled="{Binding PeutModifier}" VerticalAlignment="Top">
                         <StackPanel>
                             <TextBlock Text="Prix en DA (sans TVA)" Style="{StaticResource SousTitre}"/>
-                            <Grid Visibility="{Binding PeutVoirAchats, Converter={StaticResource SiVrai}}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="Dernier prix d'achat" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding PrixAchat, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Prix moyen pondéré (PMP)" Style="{StaticResource GrandeEtiquette}" Margin="0,0,0,3"/>
-                                    <TextBox Text="{Binding Pmp, Converter={StaticResource Nombre}, ConverterParameter=2, Mode=OneWay}" Style="{StaticResource GrandNombre}"
-                                             IsReadOnly="True" ToolTip="Calculé à chaque entrée de stock"/>
-                                </StackPanel>
-                            </Grid>
+                            <TextBlock Style="{StaticResource Secondaire}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                       Text="Deux prix seulement : le prix d'achat et le prix de vente. Le prix se modifie ligne par ligne en préparant la facture."/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="16"/>
                                     <ColumnDefinition/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="Prix détail" Style="{StaticResource GrandeEtiquette}"/>
-                                    <TextBox Text="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}" FontWeight="SemiBold"/>
+                                <StackPanel Visibility="{Binding PeutVoirAchats, Converter={StaticResource SiVrai}}">
+                                    <TextBlock Text="Prix d'achat" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding PrixAchat, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Prix garage" Style="{StaticResource GrandeEtiquette}"/>
-                                    <TextBox Text="{Binding PrixGarage, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="4">
-                                    <TextBlock Text="Prix revendeur" Style="{StaticResource GrandeEtiquette}"/>
-                                    <TextBox Text="{Binding PrixRevendeur, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"/>
+                                    <TextBlock Text="Prix de vente" Style="{StaticResource GrandeEtiquette}"/>
+                                    <TextBox Text="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="{Binding Marges}" Style="{StaticResource Secondaire}" Margin="0,8,0,0" TextWrapping="Wrap"
+                            <TextBlock Style="{StaticResource Secondaire}" Margin="0,10,0,0" Visibility="{Binding PeutVoirAchats, Converter={StaticResource SiVrai}}">
+                                <Run Text="Coût moyen (PMP, calculé à chaque entrée de stock) :"/>
+                                <Run Text="{Binding Pmp, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" FontWeight="SemiBold"/>
+                                <Run Text="DA"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Marges}" Style="{StaticResource Secondaire}" Margin="0,4,0,0" TextWrapping="Wrap"
                                        Visibility="{Binding Marges, Converter={StaticResource SiRempli}}"/>
-                            <TextBlock Text="Consigne (échange standard)" Style="{StaticResource GrandeEtiquette}"/>
-                            <TextBox Text="{Binding MontantConsigne, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"
-                                     HorizontalAlignment="Left" Width="230"/>
-                            <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Text="Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce. Seulement pour l'état « Échange standard »."/>
+                            <StackPanel Visibility="{Binding EstEchangeStandard, Converter={StaticResource SiVrai}}" Margin="0,8,0,0">
+                                <TextBlock Text="Consigne (échange standard)" Style="{StaticResource GrandeEtiquette}"/>
+                                <TextBox Text="{Binding MontantConsigne, Converter={StaticResource Nombre}, ConverterParameter=2}" Style="{StaticResource GrandNombre}"
+                                         HorizontalAlignment="Left" Width="230"/>
+                                <TextBlock Style="{StaticResource Secondaire}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Text="Montant encaissé en plus du prix quand le client ne rend pas son ancienne pièce."/>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>

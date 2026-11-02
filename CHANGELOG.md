@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Two prices only on the article**: « Prix d'achat » and « Prix de vente » (was détail / garage / revendeur); the
+  price is adjusted line by line while preparing the invoice. Clients set to garage/revendeur pricing get the sale
+  price. The average cost (PMP) is shown as information; « Consigne » appears only for « Échange standard » parts.
+  Lists show « Prix de vente ».
 - **Article brand typed in**: the « Marque » box takes text; a known brand completes while typing, a new one is
   created at « Enregistrer » and remembered for the next articles (no duplicates: « BOSCH » reuses « Bosch »). Before,
   it was a list only, empty on a new database, so no brand could be set.

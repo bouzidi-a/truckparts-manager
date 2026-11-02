@@ -130,7 +130,7 @@
                             <DataGridTextColumn Header="Code" Width="110" Binding="{Binding Code}" FontWeight="SemiBold"/>
                             <DataGridTextColumn Header="Désignation" Width="*" Binding="{Binding Designation}"/>
                             <DataGridTextColumn Header="Coût fournisseur (DA)" Width="140" Binding="{Binding CoutDA, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
-                            <DataGridTextColumn Header="Prix détail" Width="110" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                            <DataGridTextColumn Header="Prix de vente" Width="110" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <DataGridTextColumn Header="Marge %" Width="80" Binding="{Binding MargePct}"/>
                         </DataGrid.Columns>
                     </DataGrid>

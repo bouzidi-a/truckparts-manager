@@ -309,7 +309,7 @@ public sealed partial class FicheArticleViewModel(
     [ObservableProperty] private MarqueResume? _marque;
     // Marque tapée au clavier : une marque connue se complète pendant la frappe ; une nouvelle est créée à l'enregistrement.
     [ObservableProperty] private string _marqueTexte = "";
-    [ObservableProperty] private Choix<EtatArticle>? _etat;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(EstEchangeStandard))] private Choix<EtatArticle>? _etat;
     [ObservableProperty] private string _unite = "U";
     [ObservableProperty] private string? _codeBarres;
     [ObservableProperty] private int _garantieMois;
@@ -357,17 +357,17 @@ public sealed partial class FicheArticleViewModel(
 
     public string? CheminPhoto => string.IsNullOrEmpty(Photo) ? null : images.Assurer(Photo);
 
-    /// <summary>Marge de chaque prix sur le coût (PMP, sinon dernier prix d'achat).</summary>
+    /// <summary>La consigne ne concerne que les pièces en échange standard.</summary>
+    public bool EstEchangeStandard => Etat?.Valeur == EtatArticle.EchangeStandard;
+
+    /// <summary>Marge du prix de vente sur le coût (PMP, sinon dernier prix d'achat).</summary>
     public string Marges
     {
         get
         {
             var cout = Pmp is > 0 ? Pmp.Value : PrixAchat ?? 0;
-            if (!PeutVoirAchats || cout <= 0) return "";
-            string Marge(string nom, decimal prix) =>
-                prix <= 0 ? "" : $"{nom} : {prix - cout:#,0.00} DA ({(prix - cout) / cout:P0})";
-            return string.Join("   ·   ", new[] { Marge("Détail", PrixDetail), Marge("Garage", PrixGarage), Marge("Revendeur", PrixRevendeur) }
-                .Where(m => m.Length > 0));
+            if (!PeutVoirAchats || cout <= 0 || PrixDetail <= 0) return "";
+            return $"{Traduction.T("Marge")} : {PrixDetail - cout:#,0.00} DA ({(PrixDetail - cout) / cout:P0})";
         }
     }
 

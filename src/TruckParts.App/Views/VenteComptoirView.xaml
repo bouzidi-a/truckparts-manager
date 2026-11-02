@@ -336,7 +336,7 @@
                         <DataGridTextColumn Header="Marque" Width="100" Binding="{Binding Marque}"/>
                         <DataGridTextColumn Header="Stock" Width="65" Binding="{Binding Stock, Converter={StaticResource Nombre}}"/>
                         <DataGridTextColumn Header="Empl." Width="90" Binding="{Binding Emplacement}"/>
-                        <DataGridTextColumn Header="Prix détail" Width="100" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
+                        <DataGridTextColumn Header="Prix de vente" Width="100" Binding="{Binding PrixDetail, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </DockPanel>
