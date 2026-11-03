@@ -178,7 +178,7 @@
                         <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding Designation}"/>
                         <DataGridTextColumn Header="Emplacement" Width="*" Binding="{Binding Emplacement}"/>
                         <DataGridTextColumn Header="Qté" Width="60" Binding="{Binding Quantite, Converter={StaticResource Nombre}}"/>
-                        <DataGridTextColumn Header="Depuis" Width="125" Binding="{Binding DepuisUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Depuis" Width="150" Binding="{Binding DepuisUtc, Converter={StaticResource DateLocale}}"/>
                         <DataGridTextColumn Header="À faire" Width="2*" Binding="{Binding Message}"/>
                     </DataGrid.Columns>
                 </DataGrid>

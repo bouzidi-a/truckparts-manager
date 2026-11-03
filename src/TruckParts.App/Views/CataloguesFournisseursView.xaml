@@ -106,7 +106,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Fournisseur" Width="*" Binding="{Binding FournisseurNom}" FontWeight="SemiBold"/>
                         <DataGridTextColumn Header="Fichier" Width="*" Binding="{Binding Fichier}"/>
-                        <DataGridTextColumn Header="Importé le" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Importé le" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                         <DataGridTextColumn Header="Devise" Width="55" Binding="{Binding Devise}"/>
                         <DataGridTextColumn Header="Taux" Width="70" Binding="{Binding TauxChange, Converter={StaticResource Nombre}, ConverterParameter=3}"/>
                         <DataGridTextColumn Header="Lignes" Width="70" Binding="{Binding Lignes}"/>

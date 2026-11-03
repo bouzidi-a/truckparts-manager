@@ -83,8 +83,8 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Rapport" Width="110" Binding="{Binding NumeroZ}" FontWeight="SemiBold"/>
                     <DataGridTextColumn Header="Caissier" Width="100" Binding="{Binding NomUtilisateur}"/>
-                    <DataGridTextColumn Header="Ouverture" Width="125" Binding="{Binding OuvertureUtc, Converter={StaticResource DateLocale}}"/>
-                    <DataGridTextColumn Header="Clôture" Width="125" Binding="{Binding ClotureUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Ouverture" Width="150" Binding="{Binding OuvertureUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Clôture" Width="150" Binding="{Binding ClotureUtc, Converter={StaticResource DateLocale}}"/>
                     <DataGridTextColumn Header="Attendu" Width="100" Binding="{Binding Attendu, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                     <DataGridTextColumn Header="Compté" Width="100" Binding="{Binding Compte, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                     <DataGridTextColumn Header="Écart" Width="*" Binding="{Binding Ecart, Converter={StaticResource Nombre}, ConverterParameter=2}"/>

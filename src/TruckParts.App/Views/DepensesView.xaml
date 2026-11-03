@@ -32,7 +32,7 @@
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding Total}" Style="{StaticResource Secondaire}" Margin="0,8,0,0"/>
             <DataGrid ItemsSource="{Binding Liste}">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                     <DataGridTextColumn Header="Catégorie" Width="*" Binding="{Binding Categorie}"/>
                     <DataGridTextColumn Header="Montant" Width="110" Binding="{Binding Montant, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                     <DataGridTextColumn Header="Mode" Width="80" Binding="{Binding ModeLibelle}"/>

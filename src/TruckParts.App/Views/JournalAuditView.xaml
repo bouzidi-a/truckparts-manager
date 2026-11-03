@@ -40,7 +40,7 @@
 
         <DataGrid Grid.Row="2" ItemsSource="{Binding Lignes}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Date" Width="130" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                 <DataGridTextColumn Header="Utilisateur" Width="110" Binding="{Binding NomUtilisateur}"/>
                 <DataGridTextColumn Header="Action" Width="250" Binding="{Binding Action}"/>
                 <DataGridTextColumn Header="Élément" Width="100" Binding="{Binding Entite}"/>

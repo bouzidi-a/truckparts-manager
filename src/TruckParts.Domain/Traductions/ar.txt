@@ -1288,3 +1288,8 @@ Votre compte ne peut pas corriger le stock : demandez au gérant. → حسابك
 Double-clic : ouvrir la fiche · Clic droit : autres actions · Ctrl+Entrée : ajouter à la vente → نقر مزدوج: فتح البطاقة · نقر يمين: إجراءات أخرى · Ctrl+Enter: إضافة إلى البيع
 U : vendu à l'unité · JEU : vendu par jeu → U: يُباع بالوحدة · JEU: يُباع بالطقم
 Gestion pièces poids lourds → تسيير قطع غيار الشاحنات
+Avoirs → الفواتير العكسية
+document(s) → وثيقة
+total → المجموع
+reste à encaisser → الباقي للتحصيل
+reste → الباقي

@@ -63,7 +63,7 @@
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
                 <DataGridTextColumn Header="Numéro" Width="130" Binding="{Binding Resume.Numero, Mode=OneWay, TargetNullValue='(brouillon)'}" IsReadOnly="True" FontWeight="SemiBold"/>
-                <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Fournisseur / motif" Width="2*" MinWidth="170" Binding="{Binding Resume.FournisseurNom, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Son n°" Width="100" Binding="{Binding Resume.ReferenceFournisseur, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Montant" Width="110" Binding="{Binding Resume.Montant, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>

@@ -23,7 +23,7 @@
         <DataGrid Grid.Row="2" ItemsSource="{Binding Liste}" SelectedItem="{Binding Selection}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Vente" Width="130" Binding="{Binding DocumentNumero}" FontWeight="SemiBold"/>
-                <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                 <DataGridTextColumn Header="Client" Width="*" Binding="{Binding ClientNom}"/>
                 <DataGridTextColumn Header="Article" Width="110" Binding="{Binding ArticleCode}"/>
                 <DataGridTextColumn Header="Désignation" Width="*" Binding="{Binding ArticleDesignation}"/>

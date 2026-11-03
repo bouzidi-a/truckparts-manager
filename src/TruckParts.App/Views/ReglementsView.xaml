@@ -79,7 +79,7 @@
                             <DataGrid.Columns>
                                 <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
                                 <DataGridTextColumn Header="Document" Width="130" Binding="{Binding Document.Numero, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Document.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding Document.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Net" Width="110" Binding="{Binding Document.NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Reste" Width="110" Binding="{Binding Document.Reste, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Payé maintenant" Width="*" Binding="{Binding Montant, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
@@ -139,7 +139,7 @@
                     </Border>
                     <DataGrid ItemsSource="{Binding LignesReleve}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                            <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                             <DataGridTextColumn Header="Pièce" Width="130" Binding="{Binding Piece}"/>
                             <DataGridTextColumn Header="Libellé" Width="2*" Binding="{Binding Libelle}"/>
                             <DataGridTextColumn Header="Débit" Width="110" Binding="{Binding Debit, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
@@ -154,7 +154,7 @@
                 <DataGrid ItemsSource="{Binding Recents}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Numéro" Width="120" Binding="{Binding Numero}" FontWeight="SemiBold"/>
-                        <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                         <DataGridTextColumn Header="Client" Width="2*" Binding="{Binding ClientNom}"/>
                         <DataGridTextColumn Header="Sens" Width="110" Binding="{Binding SensLibelle}"/>
                         <DataGridTextColumn Header="Mode" Width="80" Binding="{Binding ModeLibelle}"/>

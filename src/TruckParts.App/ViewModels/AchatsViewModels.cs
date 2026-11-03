@@ -316,7 +316,7 @@ public abstract partial class AchatsViewModel : ModuleViewModel, IRecipient<Acha
         Liste.Clear();
         foreach (var a in liste) Liste.Add(new AchatListe(a));
         var valides = liste.Where(a => a.Statut == StatutAchat.Valide).ToList();
-        Resume = $"{liste.Count} document(s) · total {valides.Sum(a => a.Montant):#,0.00} DA" + (AvecDette ? $" · reste {valides.Sum(a => a.Reste):#,0.00} DA" : "");
+        Resume = $"{liste.Count} {Traduction.T("document(s)")} · {Traduction.T("total")} {valides.Sum(a => a.Montant):#,0.00} DA" + (AvecDette ? $" · {Traduction.T("reste")} {valides.Sum(a => a.Reste):#,0.00} DA" : "");
     }
 }
 

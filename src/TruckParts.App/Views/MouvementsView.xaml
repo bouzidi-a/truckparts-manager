@@ -48,7 +48,7 @@
                 <KeyBinding Key="Return" Command="{Binding OuvrirArticleCommand}"/>
             </DataGrid.InputBindings>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Date" Width="130" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                 <DataGridTextColumn Header="Code" Width="110" Binding="{Binding ArticleCode}" FontWeight="SemiBold"/>
                 <DataGridTextColumn Header="Désignation" Width="2*" Binding="{Binding ArticleDesignation}"/>
                 <DataGridTextColumn Header="Mouvement" Width="120" Binding="{Binding TypeLibelle}"/>

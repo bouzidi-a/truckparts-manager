@@ -97,7 +97,7 @@
                     <DataGrid ItemsSource="{Binding Liste}" SelectedItem="{Binding Selection}">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="N°" Width="120" Binding="{Binding Numero}" FontWeight="SemiBold"/>
-                            <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                            <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                             <DataGridTextColumn Header="De" Width="*" Binding="{Binding DepotSourceNom}"/>
                             <DataGridTextColumn Header="Vers" Width="*" Binding="{Binding DepotDestinationNom}"/>
                             <DataGridTextColumn Header="Lignes" Width="60" Binding="{Binding NombreLignes}"/>

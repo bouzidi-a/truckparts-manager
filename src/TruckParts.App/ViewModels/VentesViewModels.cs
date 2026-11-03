@@ -59,15 +59,18 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
     public TypeDocument Type { get; }
     public bool PeutVendre { get; }
     public bool PeutRembourser { get; }
-    public string TitreListe => Type switch
+    public string TitreListe => Traduction.T(Type switch
     {
         TypeDocument.Avoir => "Avoirs",
         TypeDocument.BonLivraison => "Bons de livraison",
         TypeDocument.Proforma => "Factures proforma",
         TypeDocument.CommandeClient => "Commandes clients",
         TypeDocument.FactureAcompte => "Factures d'acompte",
-        _ => Libelles.Document(Type) + "s",
-    };
+        TypeDocument.Devis => "Devis",
+        TypeDocument.Facture => "Factures",
+        TypeDocument.Ticket => "Tickets",
+        _ => Libelles.Document(Type),
+    });
     public bool EstOffre => TypesDocument.EstOffre(Type);
     public bool PeutFacturer => Type is TypeDocument.Ticket or TypeDocument.BonLivraison;
     public bool PeutFaireAvoir => TypesDocument.EstVente(Type) || Type == TypeDocument.FactureAcompte;
@@ -368,8 +371,8 @@ public abstract partial class DocumentsViewModel : ModuleViewModel, IRecipient<D
         foreach (var d in liste) Liste.Add(new DocumentListe(d));
         Selection = Liste.FirstOrDefault(l => l.Resume.Id == selection) ?? Liste.FirstOrDefault();
         var valides = liste.Where(d => d.Statut == StatutDocument.Valide).ToList();
-        Resume = $"{liste.Count} document(s) · total {valides.Sum(d => d.NetAPayer):#,0.00} DA" +
-                 (AfficheNonPayes ? $" · reste à encaisser {valides.Sum(d => Math.Max(d.Reste, 0)):#,0.00} DA" : "");
+        Resume = $"{liste.Count} {Traduction.T("document(s)")} · {Traduction.T("total")} {valides.Sum(d => d.NetAPayer):#,0.00} DA" +
+                 (AfficheNonPayes ? $" · {Traduction.T("reste à encaisser")} {valides.Sum(d => Math.Max(d.Reste, 0)):#,0.00} DA" : "");
     }
 }
 

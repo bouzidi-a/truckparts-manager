@@ -77,7 +77,7 @@
                             <DataGrid.Columns>
                                 <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
                                 <DataGridTextColumn Header="Document" Width="130" Binding="{Binding Document.Numero, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
-                                <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Document.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding Document.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Son n°" Width="110" Binding="{Binding Document.ReferenceFournisseur, Mode=OneWay}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Montant" Width="110" Binding="{Binding Document.Montant, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
                                 <DataGridTextColumn Header="Reste" Width="110" Binding="{Binding Document.Reste, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
@@ -121,12 +121,12 @@
                 <DataGrid ItemsSource="{Binding Historique}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="N°" Width="130" Binding="{Binding Numero}" FontWeight="SemiBold"/>
-                        <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                         <DataGridTextColumn Header="Sens" Width="170" Binding="{Binding SensLibelle}"/>
                         <DataGridTextColumn Header="Mode" Width="90" Binding="{Binding ModeLibelle}"/>
                         <DataGridTextColumn Header="Montant" Width="110" Binding="{Binding Montant, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                         <DataGridTextColumn Header="Chèque" Width="100" Binding="{Binding NumeroCheque}"/>
-                        <DataGridTextColumn Header="Échéance" Width="125" Binding="{Binding DateEcheanceUtc, Converter={StaticResource DateLocale}}"/>
+                        <DataGridTextColumn Header="Échéance" Width="150" Binding="{Binding DateEcheanceUtc, Converter={StaticResource DateLocale}}"/>
                         <DataGridTextColumn Header="Documents" Width="*" Binding="{Binding Documents}"/>
                         <DataGridTextColumn Header="Par" Width="80" Binding="{Binding NomUtilisateur}"/>
                     </DataGrid.Columns>
@@ -136,7 +136,7 @@
             <TabItem Header="Chèques à échéance (tous fournisseurs)">
                 <DataGrid ItemsSource="{Binding Echeancier}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Échéance" Width="125" Binding="{Binding DateEcheanceUtc, Converter={StaticResource DateLocale}}" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Échéance" Width="150" Binding="{Binding DateEcheanceUtc, Converter={StaticResource DateLocale}}" FontWeight="SemiBold"/>
                         <DataGridTextColumn Header="Fournisseur" Width="2*" Binding="{Binding FournisseurNom}"/>
                         <DataGridTextColumn Header="Chèque" Width="110" Binding="{Binding NumeroCheque}"/>
                         <DataGridTextColumn Header="Banque" Width="100" Binding="{Binding Banque}"/>

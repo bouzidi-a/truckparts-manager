@@ -53,7 +53,7 @@
             <DataGrid.Columns>
                 <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
                 <DataGridTextColumn Header="Numéro" Width="130" Binding="{Binding Resume.Numero, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
-                <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Date" Width="150" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Client" Width="2*" Binding="{Binding Resume.ClientNom, Mode=OneWay}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Net" Width="110" Binding="{Binding Resume.NetAPayer, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
                 <DataGridTextColumn Header="Reste" Width="100" Binding="{Binding Resume.Reste, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>

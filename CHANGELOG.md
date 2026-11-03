@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.15.0 — Ready to sell: installer, activation, simpler article and sale screens (2026-11-03)
+
+- **Lists**: date and time columns wide enough for « jj/mm/aaaa hh:mm » everywhere; the Devis list title no longer reads
+  « Deviss »; list titles and totals lines translated in Arabic.
 - **Unit of an article: U or JEU**: a drop-down instead of free text, « U » by default (an older article with
   another unit keeps it as a third choice).
 - **Fixed product subtitle**: the sidebar and the login window show « Gestion pièces poids lourds » under the name;

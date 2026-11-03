@@ -278,7 +278,7 @@
                     <DataGrid.Columns>
                         <DataGridCheckBoxColumn Header="" Width="34" Binding="{Binding Coche, UpdateSourceTrigger=PropertyChanged}"/>
                         <DataGridTextColumn Header="Réception" Width="130" Binding="{Binding Resume.Numero, Mode=OneWay}" IsReadOnly="True" FontWeight="SemiBold"/>
-                        <DataGridTextColumn Header="Date" Width="125" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Date" Width="150" Binding="{Binding Resume.DateUtc, Mode=OneWay, Converter={StaticResource DateLocale}}" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Son BL" Width="*" Binding="{Binding Resume.ReferenceFournisseur, Mode=OneWay}" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Montant" Width="120" Binding="{Binding Resume.Montant, Mode=OneWay, Converter={StaticResource Nombre}, ConverterParameter=2}" IsReadOnly="True"/>
                     </DataGrid.Columns>

@@ -33,7 +33,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Poste" Width="*" Binding="{Binding Nom}" FontWeight="SemiBold"/>
                     <DataGridTextColumn Header="Adresse" Width="140" Binding="{Binding Adresse}"/>
-                    <DataGridTextColumn Header="Ouvert depuis" Width="140" Binding="{Binding DepuisUtc, Converter={StaticResource DateLocale}}"/>
+                    <DataGridTextColumn Header="Ouvert depuis" Width="150" Binding="{Binding DepuisUtc, Converter={StaticResource DateLocale}}"/>
                 </DataGrid.Columns>
             </DataGrid>
         </DockPanel>

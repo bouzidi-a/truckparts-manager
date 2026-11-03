@@ -30,7 +30,7 @@
                             <DataGridTextColumn Header="Échu" Width="110" Binding="{Binding MontantEchu, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
                             <DataGridTextColumn Header="Retard (j)" Width="75" Binding="{Binding JoursRetard}"/>
                             <DataGridTextColumn Header="Dernière relance" Width="110" Binding="{Binding DerniereRelance}"/>
-                            <DataGridTextColumn Header="Le" Width="125" Binding="{Binding DerniereRelanceUtc, Converter={StaticResource DateLocale}}"/>
+                            <DataGridTextColumn Header="Le" Width="150" Binding="{Binding DerniereRelanceUtc, Converter={StaticResource DateLocale}}"/>
                             <DataGridTextColumn Header="Proposé" Width="65" Binding="{Binding NiveauPropose}"/>
                         </DataGrid.Columns>
                     </DataGrid>
@@ -73,7 +73,7 @@
                     <Button DockPanel.Dock="Bottom" Content="Réimprimer la lettre" HorizontalAlignment="Right" Margin="0,8,0,0" Command="{Binding ReimprimerCommand}"/>
                     <DataGrid ItemsSource="{Binding Historique}" SelectedItem="{Binding RelanceChoisie}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Date" Width="125" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
+                            <DataGridTextColumn Header="Date" Width="150" Binding="{Binding DateUtc, Converter={StaticResource DateLocale}}"/>
                             <DataGridTextColumn Header="Client" Width="2*" Binding="{Binding ClientNom}" FontWeight="SemiBold"/>
                             <DataGridTextColumn Header="Lettre" Width="140" Binding="{Binding NiveauLibelle}"/>
                             <DataGridTextColumn Header="Échu" Width="110" Binding="{Binding MontantEchu, Converter={StaticResource Nombre}, ConverterParameter=2}"/>
