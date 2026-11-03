@@ -51,8 +51,7 @@
         <Grid Grid.Column="1" Margin="48,0">
             <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="Connexion" Style="{StaticResource Titre}" FontSize="24"/>
-                <TextBlock Text="{Binding NomSociete}" Style="{StaticResource Secondaire}" FontSize="14" Margin="0,0,0,6"
-                           Visibility="{Binding NomSociete, Converter={StaticResource SiRempli}}"/>
+                <TextBlock Text="Gestion pièces poids lourds" Style="{StaticResource Secondaire}" FontSize="14" Margin="0,0,0,6"/>
                 <TextBlock Text="Entrez votre nom d'utilisateur et votre mot de passe." Style="{StaticResource Secondaire}" Margin="0,0,0,14"/>
 
                 <TextBlock Text="Nom d'utilisateur" Style="{StaticResource Etiquette}"/>

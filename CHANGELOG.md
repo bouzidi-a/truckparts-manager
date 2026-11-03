@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Unit of an article: U or JEU**: a drop-down instead of free text, « U » by default (an older article with
+  another unit keeps it as a third choice).
+- **Fixed product subtitle**: the sidebar and the login window show « Gestion pièces poids lourds » under the name;
+  the store's own name (Paramètres › Société) stays on the dashboard and the printed documents.
 - **Articles list without the side box**: the « Article choisi » card is gone, the list takes the full width (stock,
   location, sale price, state and family are columns); a hint under the list recalls double-click, right-click and
   Ctrl+Entrée.

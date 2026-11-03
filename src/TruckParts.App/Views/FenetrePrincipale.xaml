@@ -235,7 +235,7 @@
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center"
                                     Visibility="{Binding MenuReduit, Converter={StaticResource SiFaux}}">
                             <TextBlock Text="TruckParts" FontFamily="{StaticResource Police.Titres}" FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                            <TextBlock Text="{Binding NomSociete}" FontSize="11" Foreground="{DynamicResource B.MenuTexteDiscret}"
+                            <TextBlock Text="Gestion pièces poids lourds" FontSize="11" Foreground="{DynamicResource B.MenuTexteDiscret}"
                                        TextTrimming="CharacterEllipsis" MaxWidth="170"/>
                         </StackPanel>
                     </StackPanel>

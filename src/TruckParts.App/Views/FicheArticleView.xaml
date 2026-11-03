@@ -119,7 +119,7 @@
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
                                         <TextBlock Text="Unité" Style="{StaticResource GrandeEtiquette}"/>
-                                        <TextBox Text="{Binding Unite, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" ToolTip="U, JEU, L, KG, M…"/>
+                                        <ComboBox ItemsSource="{Binding Unites}" SelectedItem="{Binding Unite}" ToolTip="U : vendu à l'unité · JEU : vendu par jeu"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="4">
                                         <TextBlock Text="Code-barres (EAN)" Style="{StaticResource GrandeEtiquette}"/>

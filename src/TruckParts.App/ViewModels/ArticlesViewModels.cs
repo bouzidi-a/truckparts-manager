@@ -350,6 +350,9 @@ public sealed partial class FicheArticleViewModel(
     [ObservableProperty] private string _marqueTexte = "";
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(EstEchangeStandard))] private Choix<EtatArticle>? _etat;
     [ObservableProperty] private string _unite = "U";
+
+    /// <summary>Unités proposées : à l'unité (U) ou par jeu (JEU). Une autre unité d'un ancien article reste affichée.</summary>
+    public ObservableCollection<string> Unites { get; } = ["U", "JEU"];
     [ObservableProperty] private string? _codeBarres;
     [ObservableProperty] private int _garantieMois;
     [ObservableProperty] private decimal? _poidsKg;
@@ -463,7 +466,9 @@ public sealed partial class FicheArticleViewModel(
         Marque = Marques.FirstOrDefault(x => x.Id == f.MarqueFabricantId);
         MarqueTexte = Marque?.Nom ?? "";
         Etat = Etats.First(e => e.Valeur == f.Etat);
-        Unite = f.Unite;
+        var unite = string.IsNullOrWhiteSpace(f.Unite) ? "U" : f.Unite.Trim().ToUpperInvariant();
+        if (!Unites.Contains(unite)) Unites.Add(unite);
+        Unite = unite;
         CodeBarres = f.CodeBarres;
         GarantieMois = f.GarantieMois;
         PoidsKg = f.PoidsKg;
