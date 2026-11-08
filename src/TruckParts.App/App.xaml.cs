@@ -55,6 +55,12 @@ public partial class App : Application
         try
         {
             var chemins = AppPaths.ParDefaut();
+            // Déjà ouvert sur ce PC : la fenêtre existante passe devant, cette copie s'arrête.
+            if (!InstanceUnique.Prendre(chemins.DossierDonnees))
+            {
+                Shutdown();
+                return;
+            }
             JournalErreurs.Dossier = chemins.DossierJournaux;
             // PC pas activé : la clé d'activation du vendeur, faite pour ce PC, est demandée avant tout.
             GardeLicence.Demarrer(chemins);
@@ -112,6 +118,7 @@ public partial class App : Application
     /// <summary>Relance l'application (utilisé après avoir programmé une restauration).</summary>
     public static void Redemarrer()
     {
+        InstanceUnique.Liberer(); // sinon la nouvelle copie se croirait en double et s'arrêterait
         if (Environment.ProcessPath is { } exe) Process.Start(exe);
         Current.Shutdown();
     }

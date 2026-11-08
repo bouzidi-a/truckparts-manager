@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **One copy at a time**: clicking the icon while TruckParts is already open brings the open window to the front
+  instead of opening a second copy. On a new PC, two copies started together (installer « Lancer » + desktop icon)
+  created the database at the same time and one failed with « Impossible d'ouvrir la base de données … Clients.Code ».
 ## 0.15.0 — Ready to sell: installer, activation, simpler article and sale screens (2026-11-03)
 
 - **Lists**: date and time columns wide enough for « jj/mm/aaaa hh:mm » everywhere; the Devis list title no longer reads
