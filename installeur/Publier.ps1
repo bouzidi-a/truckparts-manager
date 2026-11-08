@@ -61,5 +61,6 @@ Copy-Item $exe (Join-Path $Destination 'TruckParts Manager.exe') -Force
 (Get-Content (Join-Path $PSScriptRoot 'Lisez-moi.txt') -Raw -Encoding UTF8).Replace('{version}', $version) |
     Out-File (Join-Path $Destination 'Lisez-moi.txt') -Encoding utf8
 Get-Content (Join-Path $racine 'LICENSES.md') -Raw -Encoding UTF8 | Out-File (Join-Path $Destination 'Licences tierces.txt') -Encoding utf8
+Copy-Item (Join-Path $PSScriptRoot "TruckParts Manager - Worker's guide.pdf") $Destination -Force
 
 Get-ChildItem $Destination | Select-Object Name, @{ n = 'MB'; e = { [math]::Round($_.Length / 1MB, 1) } } | Format-Table -AutoSize
