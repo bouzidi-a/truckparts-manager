@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.15.1 — One copy at a time (2026-11-08)
+
 - **One copy at a time**: clicking the icon while TruckParts is already open brings the open window to the front
   instead of opening a second copy. On a new PC, two copies started together (installer « Lancer » + desktop icon)
   created the database at the same time and one failed with « Impossible d'ouvrir la base de données … Clients.Code ».
